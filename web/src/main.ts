@@ -263,6 +263,7 @@ function shell() {
         <a class="btn primary" href="#explore">▶ See tonight's answer</a>
         <a class="btn" href="#console">Run it live <span class="muted">· Relate WASM in your browser</span></a>
         <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn" href="https://youtu.be/hxMFouzZ7N0" target="_blank" rel="noopener noreferrer">Watch the 1:54 demo</a>
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
@@ -342,6 +343,7 @@ function shell() {
         <div class="row-gap"><button class="btn replay">▶ Replay</button><button class="btn showall">Show all</button></div>
       </div>
       <p class="lead">A recorded conversation where an AI agent answers a local question by calling the Relate MCP server on the same <code>${esc(m.storePath)}</code> file.</p>
+      <p>The recorded reader answered correctly on the current eight-receipt snapshot. Its ad-hoc receipt lookup was unordered, so this recording is not evidence for multi-receipt policy; that policy lives in the <a href="${REPO}/blob/main/queries/01_tonight.cypher" target="_blank" rel="noopener noreferrer">canonical queries</a> and <a href="${REPO}/blob/main/tests/test_recheck.py" target="_blank" rel="noopener noreferrer">deterministic tests</a>.</p>
       <div class="chat"></div>
     </section>
 
@@ -1028,7 +1030,7 @@ function renderVerifySession() {
   const s = D.verifySession;
   const section = app.querySelector("#recheck")!;
   const extras = s as unknown as Record<string, unknown> | null;
-  section.querySelector(".verify-session-meta")!.innerHTML = s ? `<p class="hint">${esc(s.client ?? "Verifier agent")}${extras?.costUsd != null ? ` · $${esc(extras.costUsd)}` : ""}${typeof extras?.durationMs === "number" ? ` · ${(extras.durationMs / 1000).toFixed(1)} s` : ""}${extras?.numTurns != null ? ` · ${esc(extras.numTurns)} turns` : ""} · recorded session</p>` : "";
+  section.querySelector(".verify-session-meta")!.innerHTML = s ? `<p class="hint">${esc(s.client ?? "Verifier agent")}${extras?.costUsd != null ? ` · $${esc(extras.costUsd)} (usage-equivalent, not an API charge)` : ""}${typeof extras?.durationMs === "number" ? ` · ${(extras.durationMs / 1000).toFixed(1)} s` : ""}${extras?.numTurns != null ? ` · ${esc(extras.numTurns)} turns` : ""} · recorded session</p>` : "";
   section.querySelector(".verify-chat")!.innerHTML = s?.steps?.length
     ? s.steps.map((step, i) => stepHtml(step, i, s.client ?? "Verifier agent")).join("")
     : `<p class="muted">No recorded verifier session in this build (verify_session.json is optional).</p>`;

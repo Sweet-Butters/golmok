@@ -16,6 +16,19 @@ minutes** via the Lantern Festival. The original facts stay unchanged.
 Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
 [Details](#why-relate-not-flat-files-not-a-neo4j-server) · [Limits](#limits)
 
+## Evidence index
+
+After [setup](#setup-and-run), run these from the repository root with the virtual environment active
+(`.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS/Linux).
+No model calls or new official-page checks are needed; guard writes use a disposable copy only.
+
+| Evidence | Command | Inspect |
+|---|---|---|
+| First result (6 Tonight rows; SeMA → Cheongsongok first) | `python -m golmok query queries/01_tonight.cypher --param date=2026-12-11` | [Canonical Tonight query](queries/01_tonight.cypher) · [live answer](https://golmok-seoul.vercel.app/#explore) |
+| Current reader transcript (12 / 28 estimated minutes) | `python scripts/check_recorded_sessions.py reader` | [Unchanged transcript](web/public/data/mcp_session.json) · [recording and its limits](#use-it-from-an-agent-mcp) |
+| Guard replay (three allowed writes, refused fact edit; copy 8 → 11 receipts, facts unchanged) | `python scripts/check_recorded_sessions.py guard` | [Replay script](scripts/check_recorded_sessions.py) · [verifier transcript](web/public/data/verify_session.json) · [guard](scripts/verifier_guard.py) |
+| Multi-receipt policy regression (including 23 → 28 minute reroute) | `python -m unittest -v tests.test_recheck.CommittedStoreTests` | [Deterministic tests](tests/test_recheck.py) · [copyable ordered exclusion](AGENT_NOTES.md#copyable-canonical-receipt-exclusion) |
+
 ### Why a graph
 
 The first answer to "tonight" joins four relationships around one event, all real records:
@@ -479,7 +492,14 @@ A real recorded session on the current graph is in `web/public/data/mcp_session.
 within walking legs of SeMA Seosomun, the agent writes one quantified path pattern over `read_cypher`, hits an
 `apoc` function Relate does not have, drops it, and answers with two destinations, excluding the disputed concert
 (including the two-leg, 28 estimated minute route to Gwanghwamun Market via the Lantern Festival and 대원집), the source and retrieval date for every stop, and
-"opening hours aren't in the graph". To record your own: `scripts/record_mcp_session.sh` (`MODEL=sonnet` to pick a
+"opening hours aren't in the graph".
+
+The recorded reader answered correctly on the current eight-receipt snapshot. Its ad-hoc receipt lookup was
+unordered, so this recording is not evidence for multi-receipt policy; that policy lives in the
+[canonical queries](queries/01_tonight.cypher) and [deterministic tests](tests/test_recheck.py).
+The transcript is unchanged. [Replay its current-snapshot result](#evidence-index) without a model call.
+
+To record your own: `scripts/record_mcp_session.sh` (`MODEL=sonnet` to pick a
 model).
 
 ### Rebuild the graph from source

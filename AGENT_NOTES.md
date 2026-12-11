@@ -75,3 +75,31 @@ behind each fact. The `golmok` MCP server (`.mcp.json`) serves it read-only with
 14. **Lock lifecycle:** stop the persistent read-only MCP before the verifier opens; close the verifier before
     restarting readers. Python CLI commands retry brief lock conflicts up to 10 s; stock Relate MCP does not.
     `python scripts/check_lock_handoff.py` reproduces the handoff on a disposable copy, without a model call.
+
+## Copyable canonical receipt exclusion
+
+Use this ordered lookup from `queries/01_tonight.cypher`, with `{"date": "2026-12-11"}` as parameters.
+It picks the latest receipt per Event on/before the query date, breaking timestamp ties by receipt id.
+For walk paths, apply `NOT e.id IN excluded` to the start and every intermediate/destination Event
+(see `queries/05_walk_chain.cypher`); course extensions use the same exclusion in `02`.
+Unchecked events remain candidates, not confirmed visits. Never use an unordered `head()` of receipts.
+
+```cypher
+WITH date($date) AS day
+WITH day, COLLECT {
+  MATCH (cv:Verification)-[:VERIFIES]->(fact:Event)
+  WHERE cv.checkedOn <= day
+  WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
+  WITH fact, collect(cv)[0] AS latest
+  WHERE latest.outcome IN ['changed', 'unreachable']
+  RETURN fact.id LIMIT 10000
+} AS excluded
+MATCH (e:Event)
+WHERE NOT e.id IN excluded
+RETURN e.id AS eventId
+ORDER BY eventId
+LIMIT 50;
+```
+
+This is the receipt filter only; add the date, weekday, evening and walk constraints from the canonical queries
+before recommending an event. Notes guide model behavior but do not guarantee that an ad-hoc query follows policy.
