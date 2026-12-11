@@ -21,8 +21,8 @@ npm run preview    # serves dist/ on http://localhost:4173
 
 ## Screens
 
-- **Hero**: "Seoul tonight, with receipts.", who it is for (visitors and their AI agents), what it answers and why receipts matter, links to the answer, the console and GitHub, and chips for the data snapshot date (`meta.snapshotDate`, else the latest event-listing `retrievedOn`), the demo date (`meta.demoDate` / `asOfDate`, a query parameter), counts and the store. A MOCK badge appears only if a file carries `"mock": true`, which the committed real data does not.
-- **What's in the graph / what isn't**: Seoul only, counts, covered neighbourhoods (`meta.coverage`, else `Area` nodes), the longest `NEAR` walk; no hours, menus, prices or reservations.
+- **Hero**: "Seoul tonight, with receipts.", who it is for (visitors and their AI agents), what it answers and why receipts matter, links to the answer, the console and GitHub. On the right, **what the agent tells a visitor**: the top row of the Tonight query written as plain English, a small path (free exhibition → walk → restaurant with its licence year → source) and links to the Seoul Open Data listing, the event's page on the Seoul culture portal and the licence record. Every fact in it is a field of that exported row. Below it, and chips for the data snapshot date (`meta.snapshotDate`, else the latest event-listing `retrievedOn`), the demo date (`meta.demoDate` / `asOfDate`, a query parameter), counts and the store. A MOCK badge appears only if a file carries `"mock": true`, which the committed real data does not.
+- **What's in the graph / what isn't** (under Explore): Seoul only, counts, covered neighbourhoods (`meta.coverage`, else `Area` nodes), the longest `NEAR` walk; no hours, menus, prices or reservations.
 - **Question cards** (`tonight`, `extend_course`, `trust_audit`, `walk_chain`): the question in English and Korean, query time and ranked answers. Each answer card shows:
   - the kind in English and the English name (MT badge when machine-translated, dotted underline when romanized), with the Korean original next to it;
   - walk time and "open since YYYY (city business licence)";
@@ -33,10 +33,10 @@ npm run preview    # serves dist/ on http://localhost:4173
 - **Map**: the path nodes that have lat/lon, numbered in hop order. Each `NEAR` walk is drawn as an animated line labelled with its walk time.
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
   - **▶ Run live in your browser** rebuilds `graph.json` in an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher with the question's `params`. It shows the live row count and timing next to the exported ones, as measured rather than promised: load time depends on the machine and grows with the graph. The WASM bundle (about 9.5 MB) downloads only on the first click.
-- **Try your own Cypher**: an editor over the whole graph on the same WASM store. Example chips: every fixed question (with its own `params`), a multi-hop quantified path, a full-text keyword search, "what's near X?", and vector SEARCH when `vectors.json` is present. `$date` comes from a date input; the other params of the selected example are bound too. Read-only: statements with write clauses are refused before they run, and the engine runs every statement in read mode. At most 200 rows are shown, a statement stops after 10 s, and errors show Relate's message. Nodes, relationships and paths in the rows are drawn as a graph. The WASM store adds the core's full-text indexes (`event_text`, `place_text`) and a `location` point on every node with lat/lon.
-- **Does it help an agent?** (`bench.json`, below Explore): arms left to right are Claude alone (no MCP, no web), **flat files** (same data as plain files, no graph) and With Golmok. A headline that says accuracy is about the same for flat files and the graph (0.875 vs 0.9), how cost, time and turns differ (`summary.perArm`; one run per question, arms run at different times), and what only the graph gives: receipts on every hop, multi-hop walk chains in one Cypher pattern, the same file in CLI, MCP and browser, a model-free agent path. Then average scores, pass counts per check, per-question cost/time/turns/tool calls, one example answer per arm, and footnotes from the core's structured `notes` (unanswerable questions, abstention credit, over-answering).
-- **Sources & trust audit**: one row per (answer, source) pair, with the facts that source supplied, its URL, publisher, `retrievedOn`, age and status.
-- **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. **▶ Replay** reveals the steps one by one, for filming.
+- **Try your own Cypher**: an editor over the whole graph on the same WASM store. Example chips: every fixed question, loaded from the exported `questions[].cypher` with its own `params` (so a chip and its question card cannot drift), a `SHORTEST` walk between two old restaurants through events on that evening, a full-text keyword search, "what's near X?", and vector SEARCH when `meta.indexes` lists a vector index. Before the first run, the panel shows the exported result of the selected question. `$date` comes from a date input; the other params of the selected example are bound too. Read-only: statements with write clauses are refused before they run, and the engine runs every statement in read mode. At most 200 rows are shown, a statement stops after 10 s, and errors show Relate's message. Nodes, relationships and paths in the rows are drawn as a graph. The WASM store adds the core's full-text indexes (`event_text`, `place_text`) and a `location` point on every node with lat/lon.
+- **Does it help an agent?** (`bench.json`, below Explore): first, **what only the graph gives** (a receipt on every hop, walk chains in one Cypher pattern, one file in CLI, MCP and browser, safe read-only MCP). Then **what we measured**, written from the data: a graph-vs-flat table for the multi-hop set (`multihop`, arms `graph`/`flat`, or ids b11+) and the one-hop set, with average score, cost, time and turns per answer and the number of runs. The text never says the graph is more accurate or cheaper in general; with the current data it says accuracy is equal on multi-hop and as good or slightly better with flat files on one-hop, and that the graph's measured edge is cost and time on multi-hop only. Without a `multihop` section the panel says multi-hop has not been benchmarked. Then the multi-hop questions one by one, and the one-hop arms (Claude alone, flat files, With Golmok) with pass counts per check, per-arm effort, one example answer per arm and footnotes from the core's structured `notes`.
+- **Sources & trust audit**: one row per answer, with its sources stacked inside it: publisher (linked), the facts that source supplied, `retrievedOn`, age and status.
+- **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. Results with `columns`/`rows` show as a table and a schema as a label table; the raw response is folded under "raw response". **▶ Replay** reveals the steps one by one, for filming.
 - **How it uses Relate**: the pipeline in six steps, plus facts from `meta.json`.
 
 Keys: `1`–`4` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
@@ -68,7 +68,7 @@ The validator accepts unknown extra fields. A label or relationship type outside
 
 ### vectors.json (optional)
 
-Stored embeddings, so vector `SEARCH` also runs in the browser. Without the file the vector example is hidden.
+Stored embeddings, so vector `SEARCH` also runs in the browser. The page never requests it on load: the worker fetches it only for a query that uses a vector index or `.embedding`. The vector example is offered when `meta.indexes` lists a vector index.
 
 ```json
 {"contractVersion": 1, "model": "...", "dims": 384,
@@ -94,3 +94,8 @@ Stored embeddings, so vector `SEARCH` also runs in the browser. Without the file
 | `NEAR` props | `walkMin` (or `meters`) | Walk labels |
 
 Dates shaped like `YYYY-MM-DD` in `graph.json` are loaded as Cypher `date` values in the live WASM run. An Event without lat/lon falls back to its `HELD_AT` venue on the map.
+
+## Social images
+
+`public/og.png` (1200×630, `og:image` and `twitter:image`), `public/thumbnail_1280x720.png` (YouTube, Devpost) and `public/thumbnail_3x2.png` (1200×800, Devpost gallery) are rendered from `scripts/og/template.html` with Playwright: `python scripts/render-og.py`.
+`python scripts/shoot_round3.py http://localhost:4173/` takes the review screenshots at 1920, 1366 and 390 px into `screenshots/round3_*.png` (run `npm run preview` first).
