@@ -51,7 +51,7 @@ no graph) tests how much that matters; see the bench.
 
 Our bench shows the graph is not more *accurate* than the same records as flat files. What it changes is the shape
 of the work. The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
-foot through decades-old restaurants to other events that are on that evening, 1 to 3 legs, each walk at most
+foot through decades-old restaurants to other events that are on that day (by weekday schedule), 1 to 3 legs, each walk at most
 10 minutes, and return every hop's source:
 
 ```cypher
@@ -80,7 +80,7 @@ each; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (5
 
 ## Why we built this
 
-We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant around the corner are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is a 13-minute walk from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968) and three other Ojang-dong naengmyeon and galbi restaurants licensed 1967–1990. Nothing older than 30 years in our public licence subset is closer than 881 m to DDP.
+We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant around the corner are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the Seoul night-economy hackathon "Dopamine Seoul 24" with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is 882 m in a straight line (about 13 minutes on foot, estimated) from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968), and three other restaurants in Ojang-dong and Jugyo-dong licensed 1967–1990 are 897–935 m away. No restaurant in our public licence subset (51 restaurants in five areas) is closer to DDP than 882 m.
 
 | | |
 |---|---|
@@ -111,7 +111,7 @@ Four fixed questions show it in the web view (all in `queries/`, all run without
 
 On 2026-12-11, "Tonight" returns 4 different events (SeMA exhibition until 21:00, Seoul Plaza concert until
 19:30, Seoul Lantern Festival and Gwanghwamun Market until 23:00) with 2 restaurants each. "Extend a course"
-returns 3 events, all in Mapo-gu, 980–1,150 m from a Sinchon or Hongdae course stop; that is all the listing has
+returns 3 rows (2 distinct events), all in Mapo-gu, 980–1,150 m from a Sinchon or Hongdae course stop; that is all the listing has
 within a walk of those stops that week. Two more queries: `04_more_like_this.cypher` (vector `SEARCH` from a stored
 embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"`).
 
@@ -356,9 +356,10 @@ Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOU
 ## Third-party tools and AI use
 
 - relate-db 1.6.0 and the relate CLI 1.6.0 (Apache-2.0), fastembed 0.9.1 with
-  `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0), Python 3.13.
+  `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0), Python 3.13. Web view:
+  `@relate/relate-wasm` 1.6.0, Cytoscape.js, Leaflet with OpenStreetMap tiles, Vite, TypeScript.
 - This project was built with significant AI assistance. I used Claude Code (Anthropic) agents to research
-  Relate, review the plan, write most of the Python and Cypher, and draft this README.
+  Relate, review the plan, write most of the Python, Cypher and web (TypeScript) code, and draft this README.
 - English names for events, venues and restaurants without an official English name in the public data were
   machine-translated once with `claude -p` (`scripts/translate_names.py`, result committed in
   `data/source/names_en.json`). They are marked `nameEnSource: "machine-translated"` on every node and in the
@@ -374,11 +375,12 @@ commit is 2026-12-11 11:39 KST. The history is short and dense because Claude Co
 worktrees (core and web UI) and committed after each working step, and the branches were then merged; many
 commits land minutes apart. What existed before is the TripPups data collection, disclosed below.
 
-| | Before (Sept–Nov 2026) | Built for this hackathon (from 2026-12-11 KST) |
+| | Before (Sept 2026 to early Dec 2026) | Built for this hackathon (from 2026-12-11 KST) |
 |---|---|---|
 | Code | TripPups (my earlier travel project; separate private repo, TypeScript MCP on Cloudflare) | All code in this repository, written new. No TripPups code copied |
 | Data | Collected Sept–Nov 2026 for TripPups from public and platform sources | A filtered, public-source-only subset reused (see "What we removed and why", DATA_SOURCES.md) |
 | Graph, queries, MCP setup, bench | — | New |
+| Idea | GolmokCall, a concept my team made at the Seoul night-economy hackathon "Dopamine Seoul 24" (December 2026; mock-up with fictional shops, no award claimed) | Golmok is a new implementation built for this contest |
 
 ## No paid APIs
 
