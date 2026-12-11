@@ -329,6 +329,7 @@ function startReplay(sc: ReplayScene, beforeMin: number, afterMin: number, from:
     set(0);
     rpTimers.push(window.setTimeout(() => set(1), 2600));
     rpTimers.push(window.setTimeout(() => { set(2); count(); toast(true); }, 5200));
+    rpTimers.push(window.setTimeout(() => toast(false), 5200 + 6000));
   };
   const close = () => { stopReplayTimers(); toast(false); bar!.remove(); panel.classList.remove("rp-on"); replayCleanup = null; graph.showQuestion(curQ); graph.highlight(curA); };
   bar.querySelector(".rp-reset")!.addEventListener("click", () => { stopReplayTimers(); toast(false); num.textContent = String(beforeMin); set(0); });
@@ -340,6 +341,12 @@ function startReplay(sc: ReplayScene, beforeMin: number, afterMin: number, from:
   run();
 }
 let replayCleanup: (() => void) | null = null;
+/** Switching dataset ends the replay: toast, banner and graph highlight go back to the current answer. */
+function resetReplay() {
+  if (!replayCleanup) return;
+  replayCleanup(); replayCleanup = null;
+  graph.showQuestion(curQ); graph.highlight(curA);
+}
 
 /* ---------- shell ---------- */
 function shell() {
@@ -1275,6 +1282,7 @@ async function main() {
   graph = new GraphView(document.getElementById("cy")!, D);
   map = new MapView(document.getElementById("map")!, D);
   wire();
+  app.querySelector(".dataset-switch")!.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("[data-dataset]")) resetReplay(); }, true);
   mountDatasets(app, () => { cx?.resize(); graph.resize(); map.resize(); });
   selectQuestion(curQ.id);
   const sec = hp.get("section");
