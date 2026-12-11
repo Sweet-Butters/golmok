@@ -14,11 +14,25 @@
 
 - **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
 - **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results.
-- **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source.
+- **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; the same pipeline loads all 109,260 open Seoul restaurants with coordinates into one Relate file in about a minute.
 - **Check it yourself:** One Relate file runs the same queries through the command line, AI tools and browser. You can check every answer yourself.
-- **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots, starting with Hongdae at night. No agreement or endorsement yet.
+- **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots. No agreement or endorsement yet.
 
-<!-- scale-check -->
+### All of Seoul, one file
+
+The demo is curated so every step can be checked by hand. The same pipeline also builds a separate Seoul-wide file from public data downloaded on 2026-12-12:
+
+| | Seoul-wide store |
+|---|---|
+| Data | 109,260 open restaurants with coordinates, including 8,973 licensed 30+ years; 294 current/upcoming events |
+| One Relate file | 110,213 nodes, 572,971 relationships; 100.3 MB, built in 63.8 s |
+| Tonight query | 237-325 ms, median of five runs on each of four dates, on one Windows laptop |
+
+Read-only, `--safe` MCP also returns Tonight answers and refuses unbounded reads. Hongdae now has an answer: Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away.
+
+The bottleneck is events, not restaurants: Seoul's official listing has 294 current events. [Measurements and details](docs/scale.md).
+
+Limits: no re-check receipts in the scale store yet; multi-stop walks are not supported at this scale yet; walks use straight-line distances; a licence date is not proof of continuous operation. Restaurant hours remain unknown. The browser still uses the curated demo.
 
 ![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
 
@@ -57,6 +71,7 @@ In December 2026 we also mocked up GolmokCall at the Seoul night-economy hackath
 
 **What's next**
 
+- Bring the Seoul-wide store to the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with Hongdae at night, where the curated demo has no answer but the Seoul-wide store does. No agreement or endorsement yet.
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
 - Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
