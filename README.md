@@ -1,5 +1,23 @@
 # Golmok
 
+**Seoul tonight, with receipts.**
+
+Built on real Seoul public data: 209 cultural events from Seoul Open Data Plaza (OA-23041) and 51 restaurants from the Ministry of the Interior and Safety's LOCALDATA licence records, in one Relate file where every fact keeps its public source.
+
+**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
+
+![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
+
+An agent queries it over MCP; a visitor explores it in the browser.
+
+**A receipt changes the answer.** A re-check found that the Seoul Plaza concert's official page now disagrees with our
+snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
+minutes** via the Lantern Festival. The original facts stay unchanged.
+
+**Why Relate:** one committed `.rl` file holds the facts, their sources and the agents' re-check receipts, and the same
+Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
+[Details](#why-relate-not-flat-files-not-a-neo4j-server) · [Limits](#limits)
+
 ## Why we built this
 
 ![Redacted TripPups messages about Korean-only booking, language and Korean phone-number barriers](docs/real_world/whatsapp_foreign_visitors_problems_202611.jpg)
@@ -8,7 +26,7 @@ Our TripPups WhatsApp community of foreign residents and visitors in Seoul (Nov 
 
 Korean-only, fragmented listings led us to build an agent data layer that answers in English with a checkable public source per step.
 
-At MMCA Seoul (2026-11-22) and in Sindang (2026-11-25) we ran in-person user tests of an earlier version of Golmok. Those records were lost, so we claim no measured outcomes. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
+Golmok started during the contest period. An early Golmok prototype was tested with foreign visitors on 2026-11-22 (MMCA meetup) and 2026-11-25 (Sindang); those records were lost. This Relate implementation (this repository) began on 2026-12-11. We claim no measured outcomes from those tests. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
 
 | | |
 |---|---|
@@ -30,22 +48,6 @@ The earlier GolmokCall concept at the Seoul night-economy hackathon "Dopamine Se
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
 - We are in discussions with the Seoul Metropolitan Government to use Golmok at Seoul night-economy programs, and with Mapo Police Station to pilot it with foreign visitors in Hongdae at night, so visitors get source-backed event and late-open restaurant information at help points and campaigns.
 - Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
-
-![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
-
-**Seoul tonight, with receipts.** Golmok is one Relate file of Seoul public records: tonight's events, restaurants
-licensed decades ago a short walk away, and the government source behind every fact. An agent queries it over MCP;
-a visitor explores it in the browser.
-
-**A receipt changes the answer.** A re-check found that the Seoul Plaza concert's official page now disagrees with our
-snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
-minutes** via the Lantern Festival. The original facts stay unchanged.
-
-**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
-
-**Why Relate:** one committed `.rl` file holds the facts, their sources and the agents' re-check receipts, and the same
-Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
-[Details](#why-relate-not-flat-files-not-a-neo4j-server) · [Limits](#limits)
 
 ## Evidence index
 
@@ -606,12 +608,13 @@ UI shows the same note next to these links.
 
 ## Project timeline and prior work
 
-Golmok is a new project, started on 2026-12-11 KST for this hackathon, inside the submission period. The first
-commit is 2026-12-11 11:39 KST. The history is short and dense because Claude Code agents worked in parallel
-worktrees (core and web UI) and committed after each working step, and the branches were then merged; many
-commits land minutes apart. What existed before is the TripPups data collection, disclosed below.
+Golmok started during the contest period. An early Golmok prototype was tested with foreign visitors on 2026-11-22 (MMCA meetup) and 2026-11-25 (Sindang); those records were lost. This Relate implementation (this repository) began on 2026-12-11.
 
-| | Before (Sept 2026 to early Dec 2026) | Built for this hackathon (from 2026-12-11 KST) |
+The first commit in this repository is 2026-12-11 11:39 KST. The history is short and dense because Claude Code agents worked in parallel
+worktrees (core and web UI) and committed after each working step, and the branches were then merged; many
+commits land minutes apart. The reused TripPups data collection and GolmokCall concept are disclosed below.
+
+| | Prior work (Sept 2026 to early Dec 2026) | This Relate implementation (from 2026-12-11 KST) |
 |---|---|---|
 | Code | TripPups (my earlier travel project; separate private repo, TypeScript MCP on Cloudflare) | All code in this repository, written new. No TripPups code copied |
 | Data | Collected Sept–Nov 2026 for TripPups from public and platform sources | A filtered, public-source-only subset reused (see "What we removed and why", DATA_SOURCES.md) |
