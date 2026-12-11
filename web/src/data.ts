@@ -24,6 +24,11 @@ export interface Graph {
   mock?: boolean;
   nodes: GNode[];
   edges: GEdge[];
+  verifications?: { nodes: GNode[]; edges: GEdge[] };
+}
+export interface Verification {
+  id: string; factId: string; outcome: "confirmed" | "changed" | "unreachable";
+  checkedAt: string; checker: string; method?: string; note: string; url: string;
 }
 export interface SourceRef {
   url: string;
@@ -63,6 +68,7 @@ export interface Answer {
   score?: number;
   path: { nodeIds: string[]; edgeIds: string[] };
   sources: SourceRef[];
+  verifications?: Verification[];
 }
 export interface Question {
   id: string;
@@ -79,6 +85,7 @@ export interface Questions {
   contractVersion: number;
   mock?: boolean;
   questions: Question[];
+  verifications?: Verification[];
 }
 export interface Meta {
   contractVersion: number;
@@ -115,6 +122,7 @@ export interface Data {
   questions: Questions;
   meta: Meta;
   session: Session | null;
+  verifySession: Session | null;
   bench: Bench | null;
   /** the store has a vector index (meta.indexes), so the vector SEARCH example is offered; vectors.json loads lazily */
   hasVectors: boolean;
@@ -133,12 +141,13 @@ async function getJson<T>(name: string, optional = false): Promise<T | null> {
 }
 
 export async function loadData(): Promise<Data> {
-  const [graph, questions, meta, session, bench] = await Promise.all([
+  const [graph, questions, meta, session, bench, verifySession] = await Promise.all([
     getJson<Graph>("graph.json"),
     getJson<Questions>("questions.json"),
     getJson<Meta>("meta.json"),
     getJson<Session>("mcp_session.json", true).catch(() => null),
     getJson<Bench>("bench.json", true).catch(() => null),
+    getJson<Session>("verify_session.json", true).catch(() => null),
   ]);
   const g = graph!;
   // No request for vectors.json at load time (it is ~0.9 MB): the core's meta.json says whether the store has a
@@ -150,6 +159,7 @@ export async function loadData(): Promise<Data> {
     questions: questions!,
     meta: meta!,
     session,
+    verifySession,
     bench,
     nodeById: new Map(g.nodes.map((n) => [n.id, n])),
     edgeById: new Map(g.edges.map((e) => [e.id, e])),

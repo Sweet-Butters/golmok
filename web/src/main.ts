@@ -8,6 +8,8 @@ import { GraphView } from "./graph";
 import { MapView } from "./map";
 import { runRelate } from "./engine";
 import { mountConsole } from "./console";
+import { mountStoreUi, modeText, storeWording } from "./store-ui";
+import { changedWarning, receiptCards } from "./receipts";
 
 const app = document.getElementById("app")!;
 const fmt = new Intl.NumberFormat("en-US");
@@ -218,6 +220,7 @@ function shell() {
         <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes · <b>${fmt.format(m.counts.relationships)}</b> relationships</span>
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
       </div>
+      <div class="store-status"></div>
     </div>
     <aside class="agent-says" aria-label="What the agent tells a visitor"></aside>
   </header>
@@ -256,7 +259,7 @@ function shell() {
         <div class="phead">
           <h3>Cypher <span class="muted cyfile"></span></h3>
           <div class="cymeta"></div>
-          <button class="btn live" title="Rebuilds the graph from graph.json (exported from data/golmok.rl) in an in-memory Relate database compiled to WebAssembly, then runs this exact query. The .rl file itself is not opened in the browser.">▶ Run live in your browser</button>
+          <button class="btn live" title="${esc(storeWording)}">▶ Run live in your browser</button>
           <button class="btn copy">Copy</button>
         </div>
         <pre class="cypher"><code></code></pre>
@@ -291,6 +294,13 @@ function shell() {
       <div class="chat"></div>
     </section>
 
+    <section id="recheck" class="panel">
+      <h2>Re-check with receipts</h2>
+      <p class="lead">A verifier fetches the official page and adds a Verification receipt. Facts stay as published; a changed receipt warns that the page disagrees.</p>
+      <p>One writer at a time: the single-file store allows one writer or many readers. Readers opening after commit and writer close see the receipts. The verifier MCP session holds the writer lock until it exits; read-only MCP cannot start during it. The browser sees the committed, exported clone after it is refreshed.</p>
+      <p>The verifier guard hook refuses fact edits and non-receipt writes; <code>facts-check</code> compares facts before and after. The recorded agent never attempted a forbidden write, so the hook did not fire in that run. Checks cover official event titles and dates, not opening hours or availability.</p>
+      <div class="verify-session-meta"></div><div class="verify-chat"></div>
+    </section>
     <section id="relate" class="panel">
       <h2>How it uses Relate</h2>
       <div class="relate-grid">
@@ -300,7 +310,7 @@ function shell() {
             <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (70 m a minute, allowing for detours), so “within a 7-minute walk” is a graph hop, not a guess.</li>
             <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
-            <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> and <b>Try your own Cypher</b> rebuild the exported graph (<code>graph.json</code>) in an in-memory Relate database compiled to WebAssembly and run Cypher on it, so you can check the answers yourself. The browser does not open the <code>.rl</code> file itself${D.hasVectors ? "; stored embeddings come from <code>vectors.json</code>" : ", and vector SEARCH needs the stored embeddings, so it runs in the CLI and MCP only"}.</li>
+            <li><b>Show, don’t fake.</b> This page renders exported answers. ${esc(storeWording)} Run live, Verify and the console execute Cypher on that store. If OPFS is unavailable, the UI labels the graph.json rebuild as a fallback.</li>
             <li><b>Serve agents.</b> The same file is opened by Relate’s MCP server (read-only), so Claude Code or any MCP client gets the same connected, sourced context.</li>
           </ol>
           ${D.isMock ? `<p class="warn-note">Current files are <b>mock</b> placeholders (marked <code>"mock": true</code>). Running <code>python -m golmok export</code> overwrites them with real results.</p>` : ""}
@@ -574,7 +584,9 @@ function answerLines(a: Answer): string {
     const n = (k: string) => (typeof audit[k] === "number" ? (audit[k] as number) : null);
     return `<div class="al"><span class="kpill" style="--c:${colorOf("Source")}">${esc(String(audit.sourceKind ?? "source"))}</span><span class="nm">${esc(src?.publisher ?? "Source")}</span></div>
       <div class="al sub"><span class="walk ${due ? "due" : "okk"}" title="Golmok re-checks this kind of source every ${n("recheckDays") ?? "?"} days">${due ? "check before relying on it" : "current"}</span>
-        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-checked every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="warn-text">${n("staleFacts")} older than that</b>` : ""}</span></div>`;
+        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-checked every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="warn-text">${n("staleFacts")} due for re-check</b>` : ""}</span></div>
+      ${n("checkedFacts") != null ? `<div class="al sub">${n("checkedFacts")} checked · ${n("confirmedFacts") ?? 0} confirmed · <b class="warn-text">${n("changedFacts") ?? 0} changed</b> · ${n("unreachableFacts") ?? 0} unreachable</div>` : ""}
+      ${audit.lastCheckedAt ? `<div class="al sub">last checked ${esc(audit.lastCheckedAt)}</div>` : ""}`;
   }
   const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
   const edges = a.path.edgeIds.map((id) => D.edgeById.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof D.edgeById.get>>[];
@@ -673,6 +685,7 @@ function renderQuestion() {
         <div class="rank">${a.rank}</div>
         <div class="abody">
           ${answerLines(a)}
+          ${changedWarning(D, a, String(q.params?.date ?? q.ranAt))}
           <div class="ameta">${pathChips(a)}
             <span class="srcn">${a.sources.length} receipt${a.sources.length === 1 ? "" : "s"}</span>
             ${stale ? `<span class="stale-pill" title="${stale} of this answer's sources are older than their re-check period (event listings: 14 days). The facts are still the public record; confirm them on the linked page before going.">${stale === 1 ? "1 source to re-check" : `${stale} sources to re-check`}</span>` : ""}
@@ -741,7 +754,7 @@ function renderReceipts() {
   box.innerHTML = `
     <div class="phead"><h3>Receipts <span class="muted">· answer ${a.rank}</span></h3>
       <span class="hint">${facts ? `${facts} facts · ` : ""}${a.sources.length} public source${a.sources.length === 1 ? "" : "s"}</span></div>
-    <div class="rcpt-list">${items || `<p class="muted">This answer lists no sources.</p>`}</div>`;
+    <div class="rcpt-list">${receiptCards(D, a, String(curQ.params?.date ?? curQ.ranAt))}${items || `<p class="muted">This answer lists no sources.</p>`}</div>`;
 }
 
 function renderLegend() {
@@ -838,7 +851,9 @@ function renderFacts() {
       <dt>Nodes / rels</dt><dd>${fmt.format(m.counts.nodes)} / ${fmt.format(m.counts.relationships)}</dd>
       ${m.embeddingModel ? `<dt>Embeddings</dt><dd class="mono">${esc(m.embeddingModel)}</dd>` : ""}
       ${(m.indexes ?? []).length ? `<dt>Indexes</dt><dd>${(m.indexes ?? []).map((i) => `<span class="mono">${esc(i.name)}</span> <span class="muted">(${esc(i.kind)}${i.dims ? `, ${i.dims}d` : ""})</span>`).join("<br>")}</dd>` : ""}
-      <dt>In-browser</dt><dd><span class="mono">@relate/relate-wasm</span> <span class="muted">(graph.json → :memory: store; Run live and the Cypher console)</span></dd>
+      <dt>In-browser</dt><dd>${esc(storeWording)}</dd>
+      ${typeof m.verificationCount === "number" ? `<dt>Verification receipts</dt><dd>${m.verificationCount}</dd>` : ""}
+      ${m.verifierMcp ? `<dt>Verifier MCP</dt><dd class="mono">${esc(m.verifierMcp)}</dd>` : ""}
     </dl>
     ${byLabel.length ? `<h4>Nodes by label</h4>${bars(byLabel, maxL, true)}` : ""}
     ${byType.length ? `<h4>Relationships by type</h4>${bars(byType, maxT, false)}` : ""}`;
@@ -878,7 +893,7 @@ async function runLive() {
   lo.innerHTML = `
     <div class="live-compare">
       <div class="lc exported"><div class="lc-k">Exported from ${esc(D.meta.storePath)}</div><div class="lc-v">${q.answers.length} <small>answers</small> · ${q.elapsedMs} <small>ms</small></div><div class="lc-s">Relate ${esc(D.meta.relateVersion)} (CLI) · ran ${esc(fmtTime(q.ranAt))}</div></div>
-      <div class="lc live"><div class="lc-k">Live in your browser</div><div class="lc-v">${m.totalRows} <small>rows</small> · ${(m.engineMs ?? m.wallMs).toFixed(1)} <small>ms</small></div><div class="lc-s">@relate/relate-wasm, graph.json rebuilt in a :memory: store · ${fmt.format(m.counts.nodes)} nodes / ${fmt.format(m.counts.relationships)} rels in ${(m.loadMs / 1000).toFixed(2)} s · total ${((performance.now() - t0) / 1000).toFixed(1)} s</div></div>
+      <div class="lc live"><div class="lc-k">Live in your browser</div><div class="lc-v">${m.totalRows} <small>rows</small> · ${(m.engineMs ?? m.wallMs).toFixed(1)} <small>ms</small></div><div class="lc-s">${esc(modeText(m.store))} · ${fmt.format(m.counts.nodes)} nodes / ${fmt.format(m.counts.relationships)} rels opened in ${(m.loadMs / 1000).toFixed(2)} s · total ${((performance.now() - t0) / 1000).toFixed(1)} s</div></div>
       <div class="lc verdict ${same ? "ok" : "warn"}">${same ? "✓ same number of results" : `row count differs from exported answers (${m.totalRows} vs ${q.answers.length})`}</div>
     </div>
     <div class="table-wrap live-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}${m.columns.length > cols.length ? `<th>+${m.columns.length - cols.length} cols</th>` : ""}</tr></thead>
@@ -893,9 +908,9 @@ function mdLite(s: string) {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\n/g, "<br>");
 }
-function stepHtml(s: SessionStep, i: number) {
+function stepHtml(s: SessionStep, i: number, client = D.session?.client ?? "Agent") {
   if (s.role === "user") return `<div class="msg user" data-i="${i}"><div class="who">User</div><div class="bubble">${mdLite(s.text ?? "")}</div></div>`;
-  if (s.role === "assistant") return `<div class="msg assistant" data-i="${i}"><div class="who">${esc(D.session?.client ?? "Agent")}</div><div class="bubble">${mdLite(s.text ?? "")}</div></div>`;
+  if (s.role === "assistant") return `<div class="msg assistant" data-i="${i}"><div class="who">${esc(client)}</div><div class="bubble">${mdLite(s.text ?? "")}</div></div>`;
   if (s.role === "tool_call") {
     const inp = (s.input ?? {}) as Record<string, unknown>;
     const query = typeof inp.query === "string" ? inp.query : null;
@@ -954,11 +969,20 @@ function renderSession() {
     return;
   }
   sec.querySelector(".sess-client")!.textContent = `· ${D.session.client ?? "MCP client"} ↔ Relate MCP`;
-  sec.querySelector(".chat")!.innerHTML = D.session.steps.map(stepHtml).join("");
+  sec.querySelector(".chat")!.innerHTML = D.session.steps.map((s, i) => stepHtml(s, i)).join("");
+}
+function renderVerifySession() {
+  const s = D.verifySession;
+  const section = app.querySelector("#recheck")!;
+  const extras = s as unknown as Record<string, unknown> | null;
+  section.querySelector(".verify-session-meta")!.innerHTML = s ? `<p class="hint">${esc(s.client ?? "Verifier agent")}${extras?.costUsd != null ? ` · $${esc(extras.costUsd)}` : ""}${typeof extras?.durationMs === "number" ? ` · ${(extras.durationMs / 1000).toFixed(1)} s` : ""}${extras?.numTurns != null ? ` · ${esc(extras.numTurns)} turns` : ""} · recorded session</p>` : "";
+  section.querySelector(".verify-chat")!.innerHTML = s?.steps?.length
+    ? s.steps.map((step, i) => stepHtml(step, i, s.client ?? "Verifier agent")).join("")
+    : `<p class="muted">No recorded verifier session in this build (verify_session.json is optional).</p>`;
 }
 let replayTimer = 0;
 function replay() {
-  const msgs = [...app.querySelectorAll<HTMLElement>(".chat .msg")];
+  const msgs = [...app.querySelectorAll<HTMLElement>("#session .chat .msg")];
   window.clearTimeout(replayTimer);
   msgs.forEach((m) => m.classList.add("hidden"));
   let i = 0;
@@ -1074,6 +1098,8 @@ async function main() {
   renderLegend();
   renderFacts();
   renderSession();
+  renderVerifySession();
+  void mountStoreUi(app.querySelector<HTMLElement>(".store-status")!, D);
   cx = mountConsole(app.querySelector<HTMLElement>("#console")!, D, demoDate(), (n) => nameHtml(n));
   graph = new GraphView(document.getElementById("cy")!, D);
   map = new MapView(document.getElementById("map")!, D);

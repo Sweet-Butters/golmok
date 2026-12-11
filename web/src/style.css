@@ -652,3 +652,20 @@ ul.bl-list b { color: #fff; }
   ul.hero-why b { min-width: 0; margin-right: 6px; }
   .hero .badge:nth-child(n+4) { display: none; }
 }
+/* Browser store proof and re-check receipts. */
+.store-status { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.store-status .store-badge { white-space: normal; overflow-wrap: anywhere; font-size: 11px; }
+.store-verdict { width: 100%; font-size: 12px; line-height: 1.7; }
+.store-verdict[data-state="passed"] { color: #6ee7b7; }
+.store-verdict[data-state="failed"], .store-badge[data-mode="fallback"] { color: #fbbf24; }
+.changed-warning { background: #382812; border: 1px solid #c68a26; color: #ffe0a0; border-radius: 7px; padding: 9px 11px; margin: 9px 0; font-size: 12px; line-height: 1.55; }
+.changed-warning div { margin-top: 4px; }
+.verification { border-left: 3px solid #34d399; padding: 9px 11px; background: #112522; margin: 9px 0; border-radius: 4px; font-size: 12px; overflow-wrap: anywhere; }
+.verification.changed { border-color: #fbbf24; background: #332716; }
+.verification.unreachable { border-color: #fb7185; background: #301d28; }
+.verification-meta { color: var(--muted); margin-top: 5px; font-size: 11px; }
+.verification p { margin: 6px 0; }
+#recheck { margin-top: 22px; }
+.verify-chat { max-height: 650px; overflow: auto; padding: 10px 0; }
+.verify-chat .msg { max-width: 100%; }
+.verify-chat pre, .verify-chat .tc-args { white-space: pre-wrap; overflow-wrap: anywhere; }

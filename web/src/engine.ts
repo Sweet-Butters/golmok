@@ -4,14 +4,11 @@ import type { WorkerIn, WorkerOut } from "./relate-worker";
 
 export type RunResult = Extract<WorkerOut, { type: "result" }>;
 export type RunError = Extract<WorkerOut, { type: "error" }>;
-type Req = Omit<WorkerIn, "type" | "id" | "graphUrl" | "vectorsUrl">;
+type Req = Omit<WorkerIn, "type" | "id" | "storeUrl">;
 
 let worker: Worker | null = null;
 let seq = 0;
 const pending = new Map<number, { progress: (t: string) => void; done: (m: RunResult | RunError) => void }>();
-
-/** Only queries that use the stored embeddings need vectors.json (~0.9 MB); everything else never fetches it. */
-export const needsVectors = (query: string) => /\bVECTOR\s+INDEX\b|\.embedding\b|_embedding\b/i.test(query.replace(/\/\/[^\n]*/g, ""));
 
 export function runRelate(req: Req, progress: (t: string) => void = () => {}): Promise<RunResult | RunError> {
   if (!worker) {
@@ -22,6 +19,7 @@ export function runRelate(req: Req, progress: (t: string) => void = () => {}): P
       if (!p) return;
       if (m.type === "progress") return p.progress(m.text);
       pending.delete(m.id);
+      if (m.type === "result") window.dispatchEvent(new CustomEvent("relate-store", { detail: m }));
       p.done(m);
     };
     worker.onerror = (e) => {
@@ -37,8 +35,7 @@ export function runRelate(req: Req, progress: (t: string) => void = () => {}): P
     pending.set(id, { progress, done });
     worker!.postMessage({
       type: "run", id, ...req,
-      graphUrl: new URL("./data/graph.json", base).href,
-      vectorsUrl: needsVectors(req.query) ? new URL("./data/vectors.json", base).href : null,
+      storeUrl: new URL("./store/golmok/", base).href,
     } satisfies WorkerIn);
   });
 }

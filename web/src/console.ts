@@ -5,6 +5,8 @@ import { ResultGraph, type ResultEls } from "./graph";
 import { runRelate } from "./engine";
 import { EXAMPLES } from "./examples";
 import type { RNode, RRel } from "./relate-worker";
+import receiptsCypher from "../../queries/07_receipts.cypher?raw";
+import { modeText } from "./store-ui";
 
 const MAX_ROWS = 200;
 const fmt = new Intl.NumberFormat("en-US");
@@ -17,17 +19,16 @@ interface Ex { id: string; label: string; hint: string; query: string; params?: 
 export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameHtml: (n: GNode) => string) {
   const examples: Ex[] = [
     ...D.questions.questions.map((q, i) => ({
-      // Use the exported query. Evening walk already binds p through its final
-      // WITH; projecting it also gives the console a graph without changing rows.
-      id: q.id, label: `${i + 1}. ${q.title}`, hint: `the same query as question ${i + 1}${q.id === "walk_chain" ? ", also returning its path" : ""}: ${q.questionEn}`,
-      query: q.id === "walk_chain" ? q.cypher.trim().replace(/^RETURN /m, "RETURN p, ") : q.cypher.trim(), params: q.params as Record<string, unknown>,
+      id: q.id, label: `${i + 1}. ${q.title}`, hint: `the same query as question ${i + 1}: ${q.questionEn}`,
+      query: q.cypher.trim(), params: q.params as Record<string, unknown>,
     })),
+    { id: "receipts", label: "Re-check receipts", hint: "queries/07_receipts.cypher: verification receipts from the committed store", query: receiptsCypher, params: { date: demoDate } },
     ...EXAMPLES.filter((e) => (!e.needsVectors || D.hasVectors) && !D.questions.questions.some((q) => q.id === e.id)),
   ];
   root.innerHTML = `
     <div class="phead">
       <h2>Try your own Cypher <span class="muted">· Relate WASM in your browser, read-only</span></h2>
-      <span class="hint">${fmt.format(D.meta.counts.nodes)} nodes · ${fmt.format(D.meta.counts.relationships)} relationships, rebuilt from graph.json${D.hasVectors ? " + stored embeddings" : ""}</span>
+      <span class="hint">Relate-native clone of data/golmok.rl · opened from OPFS · indexes and embeddings preserved</span>
     </div>
     <div class="cx-chips" role="group" aria-label="Example queries">
       ${examples.map((e) => `<button class="cx-chip" data-ex="${esc(e.id)}" title="${esc(e.hint)}">${esc(e.label)}</button>`).join("")}
@@ -211,7 +212,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     status.className = "cx-status ok";
     status.innerHTML = `<b>${fmt.format(m.totalRows)}</b> row${m.totalRows === 1 ? "" : "s"} · <b>${(m.engineMs ?? m.wallMs).toFixed(1)}</b> ms in Relate WASM` +
       (m.totalRows > m.rows.length ? ` · <span class="warn-text">showing the first ${m.rows.length}; add LIMIT to narrow it</span>` : "") +
-      ` <span class="muted">· graph rebuilt in memory in ${(m.loadMs / 1000).toFixed(2)} s${m.vectors ? `, ${m.vectors.loaded} embeddings` : ""}${+total >= 0.1 ? ` · ${total} s including start-up` : ""}</span>`;
+      ` <span class="muted">· ${esc(modeText(m.store))} · opened in ${(m.loadMs / 1000).toFixed(2)} s${+total >= 0.1 ? ` · ${total} s including start-up` : ""}</span>`;
     out.hidden = false;
     root.querySelector(".cx-table")!.innerHTML = m.rows.length
       ? `<table class="srctable"><thead><tr>${m.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${m.rows

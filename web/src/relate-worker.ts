@@ -1,12 +1,18 @@
-// Dedicated worker: runs Relate (WASM, in-memory) off the page thread.
-// Loads the exported graph.json once (plus optional vectors.json), then runs Cypher on request:
-// the exported fixed queries ("Run live") and the read-only "Try your own Cypher" console.
+// Opens the committed Relate-native clone read-only in OPFS, off the page thread.
 import init, { RelateDb } from "@relate/relate-wasm";
 import wasmUrl from "@relate/relate-wasm/relate_bg.wasm?url";
 import { loadGraph, addSearchIndexes, loadVectors, type VectorFile } from "./relate-load";
+import { seedOpfsStore, OpfsUnavailable } from "./opfs-seed";
+
+export interface StoreLock {
+  relate_version: string; rl_sha256: string; checkpoint_lsn: number; nodes: number; relationships: number;
+  files: { path: string; bytes: number; sha256: string }[];
+  query_export: { path: string; sha256: string };
+}
+export type StoreMode = { rl_sha256: string; checkpoint_lsn: number; opened: "opfs" | "fallback"; reason?: string };
 
 export type WorkerIn = {
-  type: "run"; id: number; graphUrl: string; vectorsUrl?: string | null;
+  type: "run"; id: number; storeUrl: string;
   query: string; params: Record<string, unknown>;
   /** console runs: guard against writes, cap rows, bound time */
   console?: boolean; maxRows?: number;
@@ -21,52 +27,82 @@ export type WorkerOut =
       columns: string[]; rows: Record<string, unknown>[]; error: string | null;
       totalRows: number; engineMs: number | null; wallMs: number; initMs: number; loadMs: number;
       counts: { nodes: number; relationships: number }; vectors: { loaded: number; indexes: string[] } | null;
+      store: StoreMode;
     }
   | { type: "error"; id: number; message: string };
 
 interface Ready {
   db: RelateDb; initMs: number; loadMs: number; counts: { nodes: number; relationships: number };
   gidOf: Map<number, string>; vectors: { loaded: number; indexes: string[] } | null;
+  store: StoreMode;
 }
 let ready: Promise<Ready> | null = null;
 const post = (m: WorkerOut) => (self as unknown as Worker).postMessage(m);
 
-function boot(id: number, graphUrl: string) {
+async function json(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Store request failed: ${res.status} ${url}`);
+  return res.json();
+}
+async function storeFiles(storeUrl: string, lock: StoreLock) {
+  return Promise.all(lock.files.map(async f => {
+    if (!/^(manifest\.json|graph\.json|wal\/[\w.-]+\.log)$/.test(f.path)) throw new Error("Unexpected native store path");
+    const res = await fetch(new URL(f.path, storeUrl));
+    if (!res.ok) throw new Error(`Native store file unavailable: ${f.path}`);
+    const buffer = await res.arrayBuffer(), bytes = new Uint8Array(buffer);
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buffer))].map(x => x.toString(16).padStart(2, "0")).join("");
+    if (hash !== f.sha256 || bytes.length !== f.bytes) throw new Error(`Native store checksum mismatch: ${f.path}`);
+    return { path: f.path, bytes };
+  }));
+}
+function execute(db: RelateDb, query: string) {
+  const env = JSON.parse(db.execute(query, null, { readOnly: true }));
+  if (env.error) throw new Error(env.error);
+  return env;
+}
+function boot(id: number, storeUrl: string) {
   ready ??= (async () => {
     post({ type: "progress", id, text: "Loading the Relate WASM engine…" });
     let t = performance.now();
-    await init(wasmUrl);
-    const db = new RelateDb(); // ":memory:" store
+    await init({ module_or_path: wasmUrl });
     const initMs = performance.now() - t;
-    post({ type: "progress", id, text: "Loading graph.json into an in-memory Relate store…" });
-    const g = await (await fetch(graphUrl)).json();
     t = performance.now();
-    const counts = loadGraph(db, g);
-    addSearchIndexes(db);
+    const lock: StoreLock = await json(new URL("store.lock.json", storeUrl).href);
+    if (lock.relate_version !== "1.6.0") throw new Error("Native OPFS store requires Relate 1.6.0");
+    let db: RelateDb;
+    let vectors: Ready["vectors"] = null;
+    const store: StoreMode = { rl_sha256: lock.rl_sha256, checkpoint_lsn: lock.checkpoint_lsn, opened: "opfs" };
+    try {
+      post({ type: "progress", id, text: "Seeding the checksum-verified Relate clone into OPFS…" });
+      const files = await storeFiles(storeUrl, lock);
+      for (let attempt = 0; ; attempt++) {
+        const name = `golmok-${lock.rl_sha256.slice(0, 8)}-${crypto.randomUUID().slice(0, 8)}`;
+        await seedOpfsStore(name, files);
+        try { db = await RelateDb.open(`opfs://${name}`, true); break; }
+        catch (e) { if (attempt === 0 && /storage locked/i.test(String(e))) continue; throw e; }
+      }
+    } catch (e) {
+      if (!(e instanceof OpfsUnavailable)) throw e;
+      store.opened = "fallback";
+      store.reason = e.message;
+      post({ type: "progress", id, text: "fallback: rebuilt from export (OPFS unavailable)…" });
+      db = new RelateDb();
+      const g = await json(new URL("../../data/graph.json", storeUrl).href);
+      loadGraph(db, { nodes: [...g.nodes, ...(g.verifications?.nodes ?? [])], edges: [...g.edges, ...(g.verifications?.edges ?? [])] });
+      addSearchIndexes(db);
+      // Fallback only: the native clone already contains its embeddings and indexes.
+      vectors = loadVectors(db, await json(new URL("../../data/vectors.json", storeUrl).href) as VectorFile);
+    }
+    const counts = { nodes: execute(db, "MATCH (n) RETURN count(n) AS c").rows[0].c,
+      relationships: execute(db, "MATCH ()-[r]->() RETURN count(r) AS c").rows[0].c };
+    if (counts.nodes !== lock.nodes || counts.relationships !== lock.relationships) throw new Error("Opened store counts differ from the locked clone");
     const loadMs = performance.now() - t;
-    const env = JSON.parse(db.execute("MATCH (n) RETURN id(n) AS i, n.gid AS g"));
+    const env = execute(db, "MATCH (n) RETURN id(n) AS i, labels(n)[0] + ':' + n.id AS g");
     const gidOf = new Map<number, string>((env.rows ?? []).map((r: { i: number; g: string }) => [r.i, r.g]));
-    return { db, initMs, loadMs, counts, gidOf, vectors: null };
+    return { db, initMs, loadMs, counts, gidOf, vectors, store };
   })();
   ready.catch(() => (ready = null));
   return ready;
-}
-
-/** Stored embeddings (vectors.json), fetched once and only for the first query that uses vector SEARCH. */
-let vecReady: Promise<Ready["vectors"]> | null = null;
-function bootVectors(id: number, R: Ready, vectorsUrl: string) {
-  vecReady ??= (async () => {
-    post({ type: "progress", id, text: "Loading stored embeddings (vectors.json)…" });
-    const res = await fetch(vectorsUrl);
-    if (!res.ok) throw new Error(`vectors.json is not available (HTTP ${res.status}), so vector SEARCH cannot run in the browser`);
-    const t = performance.now();
-    const v = loadVectors(R.db, (await res.json()) as VectorFile);
-    R.loadMs += performance.now() - t;
-    R.vectors = v;
-    return v;
-  })();
-  vecReady.catch(() => (vecReady = null));
-  return vecReady;
 }
 
 /** Strip comments and string literals, then look for clauses that write. The engine's read mode is the real guard. */
@@ -85,7 +121,7 @@ function convert(v: unknown, gidOf: Map<number, string>): unknown {
     if (o.kind === "node" && typeof o.id === "number") {
       const props: Record<string, unknown> = {};
       for (const [k, x] of Object.entries((o.properties ?? {}) as Record<string, unknown>)) if (!HIDDEN_PROPS.has(k)) props[k] = x;
-      const gid = String((o.properties as Record<string, unknown>)?.gid ?? gidOf.get(o.id) ?? `?:${o.id}`);
+      const gid = gidOf.get(o.id) ?? `?:${o.id}`;
       return { $n: gid, labels: (o.labels as string[]) ?? [], props } satisfies RNode;
     }
     if (o.kind === "relationship" && typeof o.type === "string") {
@@ -112,8 +148,7 @@ self.onmessage = async (ev: MessageEvent<WorkerIn>) => {
         return;
       }
     }
-    const R = await boot(m.id, m.graphUrl);
-    if (m.vectorsUrl) await bootVectors(m.id, R, m.vectorsUrl);
+    const R = await boot(m.id, m.storeUrl);
     post({ type: "progress", id: m.id, text: "Running the Cypher…" });
     R.db.setStatementTimeout(m.console ? 10_000 : 0);
     const t = performance.now();
@@ -126,7 +161,7 @@ self.onmessage = async (ev: MessageEvent<WorkerIn>) => {
       rows: all.slice(0, cap).map((r) => convert(r, R.gidOf) as Record<string, unknown>),
       totalRows: all.length, error: env.error ?? null,
       engineMs: typeof env.elapsed_ms === "number" ? env.elapsed_ms : null, wallMs,
-      initMs: R.initMs, loadMs: R.loadMs, counts: R.counts, vectors: R.vectors,
+      initMs: R.initMs, loadMs: R.loadMs, counts: R.counts, vectors: R.vectors, store: R.store,
     });
   } catch (e) {
     post({ type: "error", id: m.id, message: (e as Error).message ?? String(e) });

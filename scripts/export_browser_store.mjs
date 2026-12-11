@@ -46,6 +46,7 @@ try {
     checkpoint_lsn: info.checkpoint_lsn, nodes: info.node_count, relationships: info.rel_count, files,
     query_export: { path: 'queries.json', sha256: sha(join(staging, 'queries.json')) } };
   writeFileSync(join(staging, 'store.lock.json'), JSON.stringify(lock, null, 2) + '\n');
+  writeFileSync(join(staging, '.gitignore'), '# The empty native WAL is required even though global Git rules ignore logs.\n!wal/\n!wal/*.log\n');
   if (sha(source) !== sourceHash) throw new Error('Source changed during export; retry after the writer closes');
   const destination = join(root, 'web/public/store/golmok');
   // Fixed destination inside this worktree; never delete a computed external path.
