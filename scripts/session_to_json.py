@@ -55,7 +55,7 @@ def main() -> int:
                     steps.append({"role": "tool_result", "tool": name, "output": text})
     out = {"contractVersion": 1, "client": "Claude Code", "model": model,
            "server": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe", "steps": steps}
-    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(steps)} steps -> {a.out}")
     return 0
 
