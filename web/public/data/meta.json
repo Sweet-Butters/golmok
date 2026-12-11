@@ -1,0 +1,67 @@
+{
+ "contractVersion": 1,
+ "relateVersion": "1.6.0",
+ "mode": "single file",
+ "storePath": "data/golmok.rl",
+ "storeBytes": 1945600,
+ "builtAt": "2026-12-11T11:48:02+09:00",
+ "asOfDate": "2026-12-11",
+ "counts": {
+  "nodes": 557,
+  "relationships": 2393,
+  "byLabel": {
+   "District": 26,
+   "Place": 99,
+   "Heritage": 1,
+   "Area": 6,
+   "Kind": 9,
+   "Source": 23,
+   "Event": 209,
+   "Course": 2,
+   "Venue": 182
+  },
+  "byType": {
+   "HAS_HERITAGE": 6,
+   "HAS_STOP": 10,
+   "HELD_AT": 209,
+   "IN_AREA": 99,
+   "IN_DISTRICT": 182,
+   "NEAR": 412,
+   "OF_KIND": 209,
+   "PART_OF": 6,
+   "SIMILAR_TO": 924,
+   "SOURCED_FROM": 336
+  }
+ },
+ "indexes": [
+  {
+   "name": "event_embedding",
+   "kind": "vector",
+   "label": "Event",
+   "properties": "embedding, free, startDate, endDate",
+   "dims": 384
+  },
+  {
+   "name": "event_text",
+   "kind": "fulltext",
+   "label": "Event",
+   "properties": "name, nameKo, nameRomanized, kind, kindKo, venueKo"
+  },
+  {
+   "name": "place_embedding",
+   "kind": "vector",
+   "label": "Place",
+   "properties": "embedding, type, yearsInBusiness",
+   "dims": 384
+  },
+  {
+   "name": "place_text",
+   "kind": "fulltext",
+   "label": "Place",
+   "properties": "name, nameKo, category, addressKo"
+  }
+ ],
+ "embeddingModel": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+ "embeddingDims": 384,
+ "mcp": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe"
+}
