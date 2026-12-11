@@ -10,7 +10,7 @@ WITH day, until, COLLECT {
   WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
   WITH fact, collect(cv)[0] AS latest
   WHERE latest.outcome IN ['changed', 'unreachable']
-  RETURN fact.id
+  RETURN fact.id LIMIT 10000
 } AS excluded
 MATCH (c:Course)-[st:HAS_STOP]->(stop:Place)
 WHERE stop.location IS NOT NULL

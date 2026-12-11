@@ -20,6 +20,8 @@ from golmok.db import default_params, statement  # noqa: E402
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     cfg = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["golmok"]
     relate = shutil.which("relate")
     if not relate:

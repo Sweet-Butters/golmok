@@ -29,7 +29,7 @@ WITH day, COLLECT {
   WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
   WITH fact, collect(cv)[0] AS latest
   WHERE latest.outcome IN ['changed', 'unreachable']
-  RETURN fact.id
+  RETURN fact.id LIMIT 10000
 } AS excluded
 MATCH p = SHORTEST 1 (a:Place {id: $from})
       ((x)-[n:NEAR]-(y) WHERE n.walkMin <= 10
