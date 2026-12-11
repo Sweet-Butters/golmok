@@ -97,6 +97,28 @@ needs a per-leg cut (keep the nearest k restaurants per hop) before it can run S
 
 The probe is in `scripts/build_scale_store.py mcp`, and its output is in `data/scale/mcp_check.json`.
 
+## 100-task coverage, demo store vs scale store
+
+The same 100 scripted tasks (seed 20261212; 11 areas, 10 dates between 2026-12-05 and 2027-01-31, five interests,
+free/paid, 5/10/15-minute walk, 30-year rule on/off) were run through the natural-language `ask` path on both stores.
+A task counts as answered when one of the top 5 answers matches its area, interest, walk limit and rule.
+
+| | Demo store | Scale store |
+|---|---|---|
+| Answered | 3 / 100 | 7 / 100 |
+| Areas the demo store covers (46 tasks) | 2 | 2 |
+| Areas it does not cover (54 tasks) | 1 | 5 |
+| Graph has a qualifying pair at all | 3% | 14% |
+| Median seconds per question (fresh process, model load included) | 4.37 | 5.32 |
+
+Most misses on the scale store (83 of 93) are tasks where no event in the listing matches the area and interest on
+that evening. Restaurants are not what limits the answers. The listing has 294 current events for all of Seoul. Two
+things differ from the demo run:
+
+- On the scale store, a task counts as being in its area when the event or the restaurant is within 1 km of the
+  same area centre. The scale store's Area nodes are 법정동, not the demo's five named areas.
+- Tasks dated 2026-12-05 and 12-09 fall before the store's as-of date, so those two dates under-count.
+
 ## Limits
 
 - Walk minutes are straight-line metres / 70, not a routed walk.
