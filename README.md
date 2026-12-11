@@ -1,14 +1,26 @@
 # Golmok
 
-**Seoul tonight, with receipts.**
+**Seoul tonight, in English, with an official source for every step.**
 
-Built on real Seoul public data: 209 cultural events from Seoul Open Data Plaza (OA-23041) and 51 restaurants from the Ministry of the Interior and Safety's LOCALDATA licence records, in one Relate file where every fact keeps its public source.
+**Our mission:** Open Seoul's nights to every visitor, whatever language they speak.
+
+**The problem:** Events, venues and restaurants are listed separately, mostly in Korean, and often out of date. We hear about this language wall at our TripPups meetups and in our WhatsApp community.
+
+**What Golmok does:** An agent or visitor asks "what can I do tonight?" and gets an English answer: an evening event and a long-running restaurant a short walk away, with official public sources for each step. A re-check changes one route from **23 to 28 estimated walking minutes**; restaurant hours remain unknown.
 
 **[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
-![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
+**Why trust this**
 
-An agent queries it over MCP; a visitor explores it in the browser.
+- **Built from the field:** We keep meeting foreign visitors through TripPups meetups and Seoul street events. Our problem list and data grew from those meetings and our WhatsApp community of foreign residents and visitors ([redacted messages below](#why-we-built-this)).
+- **Tested with people:** Early Golmok tests with foreign visitors: 2026-11-22 (MMCA) and 2026-11-25 (Sindang); records lost. On this build, [five visitor-based personas](docs/user-scenarios.md) were **agent-run, not measured visitor data**.
+- **Real public data, with sources:** The demo store has **209 Seoul Open Data events and 51 LOCALDATA-licensed restaurants**. Every fact keeps its public source.
+- **Proof built in:** One Relate file runs the same queries in the CLI, MCP and browser (Verify). Re-check receipts change what the agent recommends.
+- **Next with the city:** We are **in discussions** with the **Seoul Metropolitan Government and Mapo Police Station** about visitor pilots: Hongdae at night and Seoul night-economy programs.
+
+<!-- scale-check -->
+
+![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
 
 **A receipt changes the answer.** A re-check found that the Seoul Plaza concert's official page now disagrees with our
 snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
@@ -24,9 +36,7 @@ Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the br
 
 Our TripPups WhatsApp community of foreign residents and visitors in Seoul (Nov 2026, redacted): 'the cinema website is all in Korean so I couldn't [book]'; 'language barrier'; 'too many services require a Korean phone number'.
 
-Korean-only, fragmented listings led us to build an agent data layer that answers in English with a checkable public source per step.
-
-Golmok started during the contest period. An early Golmok prototype was tested with foreign visitors on 2026-11-22 (MMCA meetup) and 2026-11-25 (Sindang); those records were lost. This Relate implementation (this repository) began on 2026-12-11. We claim no measured outcomes from those tests. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
+Golmok started during the contest period; this Relate implementation began on 2026-12-11. We claim no measured outcomes from the early visitor tests. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
 
 | | |
 |---|---|
@@ -37,7 +47,7 @@ Golmok started during the contest period. An early Golmok prototype was tested w
 | ![Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
 | Campaign with local police for foreign visitors, Sinchon Station (2026-11-28) | |
 
-On the current build, an AI agent ran **5 anonymized composite personas** based on the 5 foreign visitors at our TripPups MMCA meetup (2026-11-22). These are scenario results, not measured visitor data: three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed. The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
+The five anonymized composite personas draw on the foreign visitors at our MMCA meetup. In the agent-run scenarios, three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed. The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
 
 [Five-persona summary and run limitations](docs/user-scenarios.md) · [Full CSV](docs/personas.csv).
 
@@ -46,7 +56,6 @@ The earlier GolmokCall concept at the Seoul night-economy hackathon "Dopamine Se
 **What's next**
 
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
-- We are in discussions with the Seoul Metropolitan Government to use Golmok at Seoul night-economy programs, and with Mapo Police Station to pilot it with foreign visitors in Hongdae at night, so visitors get source-backed event and late-open restaurant information at help points and campaigns.
 - Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
 ## Evidence index
