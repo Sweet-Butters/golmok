@@ -1,0 +1,216 @@
+import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
+import { type Data, type Question, type Answer, colorOf, hopText } from "./data";
+
+const SHAPES: Record<string, string> = {
+  Event: "diamond",
+  Venue: "round-rectangle",
+  Place: "ellipse",
+  Source: "round-tag",
+  Course: "hexagon",
+  Heritage: "star",
+};
+const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨"];
+
+const short = (s: string, n = 30) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+export type GraphMode = "answers" | "full";
+
+export class GraphView {
+  private cy: Core;
+  private dashTimer = 0;
+  private offset = 0;
+  private fullPositions: Record<string, { x: number; y: number }> | null = null;
+  mode: GraphMode = "answers";
+  onNodeClick: (id: string) => void = () => {};
+
+  constructor(private el: HTMLElement, private d: Data) {
+    this.cy = cytoscape({
+      container: el,
+      minZoom: 0.2,
+      maxZoom: 2.5,
+      wheelSensitivity: 0.25,
+      style: [
+        {
+          selector: "node",
+          style: {
+            "background-color": "data(color)",
+            shape: "data(shape)" as any,
+            width: 34,
+            height: 34,
+            label: "data(short)",
+            color: "#e2e8f0",
+            "font-size": 13,
+            "font-family": "Inter, Segoe UI, system-ui, sans-serif",
+            "text-valign": "bottom",
+            "text-margin-y": 6,
+            "text-wrap": "wrap",
+            "text-max-width": "150px",
+            "text-outline-color": "#0b1220",
+            "text-outline-width": 3,
+            "border-width": 2,
+            "border-color": "#0b1220",
+            "transition-property": "opacity, width, height, border-width",
+            "transition-duration": 250,
+          } as any,
+        },
+        { selector: "node.ctx", style: { width: 18, height: 18, "font-size": 10, opacity: 0.55 } as any },
+        {
+          selector: "edge",
+          style: {
+            width: 1.6,
+            "line-color": "#475569",
+            "target-arrow-color": "#475569",
+            "target-arrow-shape": "triangle",
+            "arrow-scale": 0.9,
+            "curve-style": "bezier",
+            opacity: 0.7,
+            "transition-property": "opacity, width, line-color",
+            "transition-duration": 250,
+          } as any,
+        },
+        { selector: ".faded", style: { opacity: 0.12 } as any },
+        { selector: "edge.faded", style: { opacity: 0.08 } as any },
+        {
+          selector: "node.hl",
+          style: { width: 50, height: 50, "border-color": "#f8fafc", "border-width": 4, "font-size": 15, "font-weight": 700, opacity: 1, "z-index": 10 } as any,
+        },
+        {
+          selector: "edge.hl",
+          style: {
+            width: 5,
+            "line-color": "#f8fafc",
+            "target-arrow-color": "#f8fafc",
+            "line-style": "dashed",
+            "line-dash-pattern": [12, 7],
+            opacity: 1,
+            label: "data(hop)",
+            color: "#0b1220",
+            "font-size": 14,
+            "font-weight": 800,
+            "text-background-color": "#fde68a",
+            "text-background-opacity": 1,
+            "text-background-padding": "5px",
+            "text-background-shape": "round-rectangle",
+            "text-rotation": "none",
+            "z-index": 20,
+          } as any,
+        },
+        { selector: "edge.hl.near", style: { "line-color": "#fde68a", "target-arrow-color": "#fde68a", width: 6 } as any },
+      ],
+    });
+    this.cy.on("tap", "node", (ev) => this.onNodeClick(ev.target.id()));
+    this.cy.on("mouseover", "node", (ev) => {
+      const n = ev.target;
+      n.style("label", n.data("full"));
+    });
+    this.cy.on("mouseout", "node", (ev) => ev.target.removeStyle("label"));
+  }
+
+  private nodeEl(id: string, extraClass = ""): ElementDefinition | null {
+    const n = this.d.nodeById.get(id);
+    if (!n) return null;
+    return {
+      group: "nodes",
+      data: { id, label: n.label, color: colorOf(n.label), shape: SHAPES[n.label] ?? "ellipse", short: short(n.name), full: n.name },
+      classes: extraClass,
+    };
+  }
+  private edgeEl(id: string): ElementDefinition | null {
+    const e = this.d.edgeById.get(id);
+    if (!e) return null;
+    return { group: "edges", data: { id, source: e.source, target: e.target, type: e.type, hop: hopText(e) }, classes: e.type === "NEAR" ? "near" : "" };
+  }
+
+  /** Answer subgraph: union of all answer paths + edges among those nodes; columns = hop index. */
+  showQuestion(q: Question) {
+    const col = new Map<string, number>();
+    const order: string[] = [];
+    for (const a of q.answers)
+      a.path.nodeIds.forEach((id, i) => {
+        if (!col.has(id)) order.push(id);
+        col.set(id, Math.min(col.get(id) ?? i, i));
+      });
+    if (this.mode === "full") return this.showFull(order);
+
+    const els: ElementDefinition[] = [];
+    for (const id of order) {
+      const el = this.nodeEl(id);
+      if (el) els.push(el);
+    }
+    const inSet = new Set(order);
+    const edgeIds = new Set(q.answers.flatMap((a) => a.path.edgeIds));
+    for (const e of this.d.graph.edges) if (inSet.has(e.source) && inSet.has(e.target)) edgeIds.add(e.id);
+    for (const id of edgeIds) {
+      const el = this.edgeEl(id);
+      if (el && inSet.has(el.data.source!) && inSet.has(el.data.target!)) els.push(el);
+    }
+    // preset layout: x by hop column, y by order of first appearance
+    const perCol = new Map<number, string[]>();
+    for (const id of order) {
+      const c = col.get(id)!;
+      perCol.set(c, [...(perCol.get(c) ?? []), id]);
+    }
+    const pos: Record<string, { x: number; y: number }> = {};
+    for (const [c, ids] of perCol) ids.forEach((id, i) => (pos[id] = { x: c * 260, y: (i - (ids.length - 1) / 2) * 110 }));
+
+    this.cy.elements().remove();
+    this.cy.add(els);
+    this.cy.layout({ name: "preset", positions: (n: any) => pos[n.id()], fit: true, padding: 60 } as any).run();
+  }
+
+  private showFull(focus: string[]) {
+    if (this.cy.nodes().length !== this.d.graph.nodes.length) {
+      this.cy.elements().remove();
+      const els: ElementDefinition[] = [];
+      for (const n of this.d.graph.nodes) els.push(this.nodeEl(n.id, focus.includes(n.id) ? "" : "ctx")!);
+      for (const e of this.d.graph.edges) els.push(this.edgeEl(e.id)!);
+      this.cy.add(els);
+      if (this.fullPositions) {
+        this.cy.layout({ name: "preset", positions: (n: any) => this.fullPositions![n.id()], fit: true, padding: 30 } as any).run();
+      } else {
+        const l = this.cy.layout({ name: "cose", animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, numIter: 1500, padding: 30 } as any);
+        l.run();
+        this.fullPositions = {};
+        this.cy.nodes().forEach((n) => { this.fullPositions![n.id()] = { ...n.position() }; });
+      }
+    }
+    const f = new Set(focus);
+    this.cy.nodes().forEach((n) => {
+      n.toggleClass("ctx", !f.has(n.id()));
+    });
+  }
+
+  highlight(a: Answer | null) {
+    const cy = this.cy;
+    cy.elements().removeClass("hl faded");
+    cy.edges().forEach((e) => { e.data("hop", hopText(this.d.edgeById.get(e.id())!)); });
+    window.clearInterval(this.dashTimer);
+    if (!a) return;
+    cy.elements().addClass("faded");
+    const nodes = cy.collection();
+    for (const id of a.path.nodeIds) nodes.merge(cy.getElementById(id));
+    const edges = cy.collection();
+    a.path.edgeIds.forEach((id, i) => {
+      const e = cy.getElementById(id);
+      if (e.empty()) return;
+      e.data("hop", `${CIRCLED[i] ?? i + 1} ${hopText(this.d.edgeById.get(id)!)}`);
+      edges.merge(e);
+    });
+    nodes.removeClass("faded").addClass("hl");
+    edges.removeClass("faded").addClass("hl");
+    cy.animate({ fit: { eles: nodes.union(edges), padding: this.mode === "full" ? 120 : 70 }, duration: 450, easing: "ease-in-out-cubic" } as any);
+    this.dashTimer = window.setInterval(() => {
+      this.offset = (this.offset - 2) % 1000;
+      edges.style("line-dash-offset", this.offset);
+    }, 40);
+  }
+
+  setMode(m: GraphMode) {
+    this.mode = m;
+    this.cy.elements().remove();
+  }
+
+  resize() {
+    this.cy.resize();
+  }
+}
