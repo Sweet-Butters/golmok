@@ -5,7 +5,7 @@
 // "On in the evening" uses the same rule as 01_tonight: $date is within the event's dates, and the latest time
 // its own schedule lists for that weekday (latestTimeByDay, Mon..Sun) is after 18:00, or "?" (listed, no time).
 // Every node on the path carries its own receipts: the sources it is SOURCED_FROM, with the retrieval date and
-// the fields. Shortest chain per destination; ties are broken by the node ids on the path, so the CLI, MCP and
+// the fields, plus lastCheck: its latest re-check receipt (Verification) on or before $date, if any. Shortest chain per destination; ties are broken by the node ids on the path, so the CLI, MCP and
 // the browser (WASM) return the same rows in the same order. In SQL this is a recursive CTE over an
 // event-place-event table with a visited list, a depth bound and a schedule check on every step, then a join
 // to sources for every hop.
@@ -34,6 +34,10 @@ RETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedu
           receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)
                               RETURN {sourceId: s.id, url: s.url, publisher: s.publisher,
                                       retrievedOn: toString(sf.retrievedOn), fields: sf.fields}
-                              ORDER BY s.id LIMIT 5 }}] AS hops
+                              ORDER BY s.id LIMIT 5 },
+          lastCheck: COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(x) WHERE cv.checkedOn <= day
+                               RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt),
+                                       checker: cv.checker, note: cv.note, url: cv.url}
+                               ORDER BY cv.checkedAt DESC LIMIT 1 }}] AS hops
 ORDER BY legs, walkMin, eventId
 LIMIT 8;

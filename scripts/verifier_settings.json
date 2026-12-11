@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__golmok_verifier__write_cypher",
+        "hooks": [{"type": "command", "command": "python scripts/verifier_guard.py"}]
+      }
+    ]
+  }
+}

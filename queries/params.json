@@ -5,5 +5,6 @@
  "03_trust_audit.cypher": {"date": "2026-12-11"},
  "04_more_like_this.cypher": {"date": "2026-12-11", "eventId": "seoul-159756"},
  "05_walk_chain.cypher": {"date": "2026-12-11", "eventId": "seoul-159756", "maxWalkMin": 10},
- "06_keyword.cypher": {"date": "2026-12-11", "keyword": "축제"}
+ "06_keyword.cypher": {"date": "2026-12-11", "keyword": "축제"},
+ "07_receipts.cypher": {"date": "2026-12-11"}
 }

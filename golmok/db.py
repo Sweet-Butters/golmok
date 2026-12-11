@@ -1,4 +1,4 @@
-"""Read-only access to the committed store."""
+"""Read-only access to the committed store (writes happen only in build and recheck)."""
 from __future__ import annotations
 
 import time
@@ -15,11 +15,21 @@ def resolve(path: Path) -> Path:
 
 
 @contextmanager
-def open_read_only(path: Path = DB_PATH):
+def open_read_only(path: Path = DB_PATH, wait_s: float = 10.0):
     p = resolve(path)
     if not p.exists():
         raise SystemExit(f"{path} not found. Run: python -m golmok build")
-    conn = relate.connect(str(p), read_only=True)
+    # Relate's single-file store is one writer OR many readers. While `recheck` commits a receipt (a few ms) the
+    # store is locked; wait a little instead of failing.
+    deadline = time.monotonic() + wait_s
+    while True:
+        try:
+            conn = relate.connect(str(p), read_only=True)
+            break
+        except Exception as e:
+            if "storage locked" not in str(e).lower() or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.2)
     try:
         yield conn
     finally:

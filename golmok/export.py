@@ -11,13 +11,14 @@ from pathlib import Path
 
 from .common import (AS_OF, DB_PATH, EMBED_DIMS, EMBED_MODEL, EXTEND_MAX_METERS, NEAR_MAX_METERS, SNAPSHOT_DATE,
                      WEB_DATA_DIR)
-from .db import default_params, open_read_only, read_query, resolve, rows, timed
+from .db import default_params, open_read_only, read_query, resolve, rows, statement, timed
 
 CONTRACT_VERSION = 1
 DATA_NOTE = (f"Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved {SNAPSHOT_DATE}; the demo date is "
              f"{AS_OF}. Every query takes the date as the $date parameter.")
 KST = dt.timezone(dt.timedelta(hours=9))
-LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source"]
+LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source", "Verification"]
+RECEIPT_TYPES = ["VERIFIES", "USED_SOURCE"]   # re-check receipts: exported under graph.json "verifications"
 
 
 def nid(label: str, key: str) -> str:
@@ -45,34 +46,50 @@ def scalar(v):
     return str(v)
 
 
-def export_graph(conn) -> dict:
-    nodes = []
-    for r in rows(conn, "MATCH (n) RETURN labels(n) AS labels, properties(n) AS p ORDER BY n.id"):
-        label = primary_label(r["labels"])
-        p = dict(r["p"])
-        p.pop("embedding", None)
-        loc = p.pop("location", None)
-        node = {"id": nid(label, p["id"]), "label": label, "name": p.get("name") or p["id"]}
-        if p.get("nameKo"):
-            node["nameKo"] = p["nameKo"]
-        if loc is not None:
-            node["lat"], node["lon"] = round(loc.y, 6), round(loc.x, 6)
-        skip = {"id", "name", "nameKo"}
-        node["props"] = {k: scalar(v) for k, v in sorted(p.items()) if k not in skip}
-        extra = [x for x in r["labels"] if x != label]
-        if extra:
-            node["props"]["extraLabels"] = ", ".join(extra)
-        nodes.append(node)
-    edges = []
-    for r in rows(conn, """MATCH (a)-[r]->(b)
+def _node(r: dict) -> dict:
+    label = primary_label(r["labels"])
+    p = dict(r["p"])
+    p.pop("embedding", None)
+    loc = p.pop("location", None)
+    node = {"id": nid(label, p["id"]), "label": label, "name": p.get("name") or p["id"]}
+    if p.get("nameKo"):
+        node["nameKo"] = p["nameKo"]
+    if loc is not None:
+        node["lat"], node["lon"] = round(loc.y, 6), round(loc.x, 6)
+    skip = {"id", "name", "nameKo"}
+    node["props"] = {k: scalar(v) for k, v in sorted(p.items()) if k not in skip}
+    extra = [x for x in r["labels"] if x != label]
+    if extra:
+        node["props"]["extraLabels"] = ", ".join(extra)
+    return node
+
+
+def _edges(conn, where: str) -> list[dict]:
+    out = []
+    for r in rows(conn, f"""MATCH (a)-[r]->(b) WHERE {where}
         RETURN labels(a) AS la, a.id AS a, type(r) AS t, properties(r) AS p, labels(b) AS lb, b.id AS b
-        ORDER BY t, a, b"""):
+        ORDER BY t, a, b""", {"receiptTypes": RECEIPT_TYPES}):
         s, t = nid(primary_label(r["la"]), r["a"]), nid(primary_label(r["lb"]), r["b"])
-        edges.append({"id": eid(r["t"], s, t), "type": r["t"], "source": s, "target": t,
-                      "props": {k: scalar(v) for k, v in sorted(r["p"].items())}})
-    ids = [e["id"] for e in edges]
+        out.append({"id": eid(r["t"], s, t), "type": r["t"], "source": s, "target": t,
+                    "props": {k: scalar(v) for k, v in sorted(r["p"].items())}})
+    return out
+
+
+def export_graph(conn) -> dict:
+    """The fact graph, plus re-check receipts kept apart under the optional "verifications" key (same node and
+    edge shapes), so a reader that knows only the fact labels sees the same graph as before."""
+    nodes = [_node(r) for r in rows(conn, "MATCH (n) WHERE NOT n:Verification "
+                                          "RETURN labels(n) AS labels, properties(n) AS p ORDER BY n.id")]
+    edges = _edges(conn, "NOT type(r) IN $receiptTypes")
+    v_nodes = [_node(r) for r in rows(conn, "MATCH (n:Verification) RETURN labels(n) AS labels, properties(n) AS p "
+                                            "ORDER BY n.checkedAt, n.id")]
+    v_edges = _edges(conn, "type(r) IN $receiptTypes")
+    ids = [e["id"] for e in edges + v_edges]
     assert len(ids) == len(set(ids)), "duplicate edge ids"
-    return {"contractVersion": CONTRACT_VERSION, "nodes": nodes, "edges": edges}
+    out = {"contractVersion": CONTRACT_VERSION, "nodes": nodes, "edges": edges}
+    if v_nodes:
+        out["verifications"] = {"nodes": v_nodes, "edges": v_edges}
+    return out
 
 
 def _src(url, publisher, retrieved, fields=None, **extra):
@@ -80,6 +97,15 @@ def _src(url, publisher, retrieved, fields=None, **extra):
     if fields:
         out["fields"] = fields
     out.update({k: v for k, v in extra.items() if v is not None})
+    return out
+
+
+def _check(c: dict, fact_node: str) -> dict:
+    """One re-check receipt (a Verification) in the shape of questions.json `verifications[]`."""
+    out = {"id": c.get("id") or c.get("verificationId"), "factId": fact_node, "outcome": c["outcome"],
+           "checkedAt": c["checkedAt"], "checker": c.get("checker"), "note": c.get("note"), "url": c.get("url")}
+    if c.get("httpStatus") is not None:
+        out["httpStatus"] = c["httpStatus"]
     return out
 
 
@@ -114,6 +140,8 @@ def q_tonight(res: list[dict]) -> list[dict]:
                         _src(r["placeSource"], r["placePublisher"], r["placeRetrievedOn"], r["placeFields"],
                              forNode=p)],
         })
+        if r.get("eventCheck"):
+            out[-1]["verifications"] = [_check(c, e) for c in r["eventCheck"]]
     return out
 
 
@@ -156,6 +184,9 @@ def q_walk(res: list[dict]) -> list[dict]:
                     "schedule": {"text": r["schedule"], "runsUntil": r["runsUntil"]},
                     "score": round(1 / r["legs"], 3), "path": {"nodeIds": ids, "edgeIds": edges},
                     "sources": sources})
+        checks = [_check(c, ids[k]) for k, h in enumerate(hops) for c in (h.get("lastCheck") or [])]
+        if checks:
+            out[-1]["verifications"] = checks
     return out
 
 
@@ -171,6 +202,9 @@ def q_audit(res: list[dict]) -> list[dict]:
         node_ids.append(s)
         verdict = (f"{r['staleFacts']} of {r['facts']} are due for a re-check" if r["needsRecheck"]
                    else "all within the re-check period")
+        if r["checkedFacts"]:
+            verdict += (f" ({r['checkedFacts']} re-checked: {r['confirmedFacts']} confirmed, {r['changedFacts']} "
+                        f"changed, {r['unreachableFacts']} unreachable)")
         out.append({
             "rank": i,
             "summaryEn": (f"{r['publisher']} ({r['sourceKind']}, re-check every {r['recheckDays']} days): "
@@ -178,12 +212,17 @@ def q_audit(res: list[dict]) -> list[dict]:
             "score": round(r["staleFacts"] / r["facts"], 3),
             "audit": {"facts": r["facts"], "staleFacts": r["staleFacts"], "oldestDays": r["oldestDays"],
                       "newestDays": r["newestDays"], "recheckDays": r["recheckDays"],
-                      "sourceKind": r["sourceKind"], "needsRecheck": r["needsRecheck"]},
+                      "sourceKind": r["sourceKind"], "needsRecheck": r["needsRecheck"],
+                      "checkedFacts": r["checkedFacts"], "confirmedFacts": r["confirmedFacts"],
+                      "changedFacts": r["changedFacts"], "unreachableFacts": r["unreachableFacts"],
+                      "lastCheckedAt": r["lastCheckedAt"]},
             "path": {"nodeIds": node_ids, "edgeIds": edge_ids},
             "sources": [_src(r["url"], r["publisher"], r["oldestRetrieval"],
                              "; ".join(sorted({ex["fields"] for ex in r["examples"]})),
                              recheckDays=r["recheckDays"])],
         })
+        if r["receipts"]:
+            out[-1]["verifications"] = [_check(c, nid(c["label"], c["factId"])) for c in r["receipts"]]
     return out
 
 
@@ -222,7 +261,14 @@ def export_questions(conn) -> dict:
         out.append({"id": qid, "title": title, "questionEn": en, "questionKo": ko, "cypher": text,
                     "queryFile": f"queries/{fname}", "params": params, "ranAt": ran, "elapsedMs": ms,
                     "dataNote": DATA_NOTE, "answers": fn(res)})
-    return {"contractVersion": CONTRACT_VERSION, "questions": out}
+    result = {"contractVersion": CONTRACT_VERSION, "questions": out}
+    receipts = rows(conn, statement(read_query("07_receipts.cypher")), default_params("07_receipts.cypher"))
+    if receipts:
+        result["verifications"] = [{**_check({**c, "url": c["checkedUrl"]}, nid(c["factLabel"], c["factId"])), "method": c["method"],
+                                    "factName": c["factName"], "factNameKo": c["factNameKo"],
+                                    "storedDates": c["storedDates"], "sourceId": nid("Source", c["sourceId"]),
+                                    "retrievedOn": c["retrievedOn"]} for c in receipts]
+    return result
 
 
 def export_meta(conn, graph: dict) -> dict:
@@ -262,6 +308,9 @@ def export_meta(conn, graph: dict) -> dict:
         "embeddingModel": EMBED_MODEL,
         "embeddingDims": EMBED_DIMS,
         "mcp": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe",
+        "verifierMcp": "relate serve --mcp stdio --database data/golmok.rl --safe  (.mcp.verifier.json: writes, "
+                       "but only CREATE of Verification receipts is allowed by its guard hook)",
+        "verificationCount": len((graph.get("verifications") or {}).get("nodes", [])),
     }
 
 
@@ -290,6 +339,9 @@ def check(graph: dict, questions: dict) -> None:
             missing = [x for x in a["path"]["nodeIds"] if x not in node_ids] + \
                       [x for x in a["path"]["edgeIds"] if x not in edge_ids]
             assert not missing, f"{q['id']} rank {a['rank']}: ids missing from graph.json: {missing}"
+    v_ids = {n["id"].split(":", 1)[1] for n in (graph.get("verifications") or {}).get("nodes", [])}
+    for v in questions.get("verifications", []):
+        assert v["id"] in v_ids and v["factId"] in node_ids, v["id"]
 
 
 def export(out_dir: Path = WEB_DATA_DIR) -> dict:

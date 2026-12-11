@@ -2,7 +2,8 @@
 
 The build writes to a temporary store, checks it, closes the writer and only
 then moves it into place, so readers (CLI, MCP, Python) never see a half-built
-file and never share the store with a writer.
+file and never share the store with a writer. Re-check receipts (Verification
+nodes) in the store being replaced are copied into the new one.
 """
 from __future__ import annotations
 
@@ -229,7 +230,11 @@ def build(db_path: Path = DB_PATH, *, embed: bool = True, verbose: bool = True) 
                       RETURN b, s ORDER BY s DESC LIMIT {SIMILAR_K}
                     }}
                     CREATE (a)-[:SIMILAR_TO {{score: round(s, 4)}}]->(b)""")
+        # Re-check receipts are not in data/source: carry them over from the store being replaced.
+        from .recheck import copy_receipts
+        receipts = copy_receipts(db_path, conn)
         stats = graph_counts(conn)
+        stats["receiptsCarriedOver"] = receipts
     finally:
         conn.close()
     os.replace(tmp, db_path)

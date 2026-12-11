@@ -93,6 +93,8 @@ class QueryTests(unittest.TestCase):
         with open_read_only() as conn:
             for q in QUERIES:
                 res = rows(conn, statement(q.read_text(encoding="utf-8")), default_params(q.name))
+                if q.name == "07_receipts.cypher":  # empty until a re-check ran; tests/test_recheck.py covers it
+                    continue
                 self.assertTrue(res, f"{q.name} returned no rows")
 
     def run_query(self, name):
@@ -151,7 +153,8 @@ class QueryTests(unittest.TestCase):
                 p = subprocess.run([RELATE, "query", "--database", "data/golmok.rl", "--read-only", "--json", *args],
                                    stdin=fh, capture_output=True, cwd=ROOT, timeout=60)
             self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
-            self.assertIn(b"eventId" if "audit" not in q.name else b"sourceId", p.stdout)
+            if "receipts" not in q.name:
+                self.assertIn(b"eventId" if "audit" not in q.name else b"sourceId", p.stdout)
 
     @unittest.skipUnless(RELATE, "relate CLI not on PATH")
     def test_mcp_safe_mode_accepts_query_files(self):

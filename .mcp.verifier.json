@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "golmok_verifier": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "data/golmok.rl", "--safe"],
+      "env": {"RELATE_TELEMETRY": "0"}
+    }
+  }
+}

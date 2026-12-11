@@ -4,6 +4,8 @@
 // with the source of every fact. At most 2 restaurants per event, so each answer is a different pairing
 // and events stay distinct. Data: Seoul Open Data event listing retrieved 2026-11-04 (a snapshot).
 // latestTimeByDay = latest time the schedule lists per weekday (Mon..Sun), "-" not listed/closed, "?" no time.
+// eventCheck: the latest re-check receipt of the event on or before $date (a Verification written by
+// `python -m golmok recheck` or the verifier agent), or [] when it was never re-checked.
 WITH date($date) AS day
 MATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)
 WHERE e.free AND e.startDate <= day AND day <= e.endDate
@@ -28,6 +30,10 @@ RETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,
        es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,
        toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,
        ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,
-       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields
+       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields,
+       COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(e) WHERE cv.checkedOn <= day
+                 RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt), checker: cv.checker,
+                         httpStatus: cv.httpStatus, note: cv.note, url: cv.url}
+                 ORDER BY cv.checkedAt DESC LIMIT 1 } AS eventCheck
 ORDER BY closest, eventId, meters
 LIMIT 10;

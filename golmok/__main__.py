@@ -6,6 +6,9 @@
     python -m golmok ask "quiet free traditional music tonight" --date 2026-12-11   # needs requirements-embed.txt
     python -m golmok build                      # rebuild data/golmok.rl from data/source (needs requirements-embed.txt)
     python -m golmok export                     # write web/public/data/{graph,questions,meta}.json
+    python -m golmok recheck --limit 3          # re-check stale facts, write Verification receipts (single writer)
+    python -m golmok probe <url> --expect TEXT  # fetch one official page politely, no store access
+    python -m golmok facts-check --against HEAD # facts in data/golmok.rl == facts in the committed store?
 """
 from __future__ import annotations
 
@@ -50,6 +53,20 @@ def main(argv=None) -> int:
     a.add_argument("--json", action="store_true")
     e = sub.add_parser("export", help="write web/public/data JSON for the web UI")
     e.add_argument("--out", default=None)
+    rc = sub.add_parser("recheck", help="re-check stale facts against their official page; adds Verification receipts")
+    rc.add_argument("--limit", type=int, default=3)
+    rc.add_argument("--date", default=AS_OF, help="which facts are stale is judged on this date")
+    rc.add_argument("--ids", nargs="*", default=None, help="re-check these event ids instead of the stalest")
+    rc.add_argument("--hold-lock", action="store_true", help="keep the writer open for the whole run (lock demo)")
+    rc.add_argument("--wait", type=float, default=10.0, help="seconds to wait for the store lock (then exit 5)")
+    rc.add_argument("--interval", type=float, default=None, help="seconds between requests to one host (default 2)")
+    rc.add_argument("--dry-run", action="store_true", help="fetch and classify, write nothing")
+    rc.add_argument("--db", default=None, help="store path (default data/golmok.rl)")
+    pr = sub.add_parser("probe", help="fetch one URL politely (robots.txt, timeout, rate) and report what is on it")
+    pr.add_argument("url")
+    pr.add_argument("--expect", action="append", default=[], help="text that should be on the page (repeatable)")
+    fc = sub.add_parser("facts-check", help="compare the fact fingerprint of the store with a git revision")
+    fc.add_argument("--against", default="HEAD", help="git revision of data/golmok.rl (default HEAD)")
     args = ap.parse_args(argv)
 
     if args.cmd == "build":
@@ -77,6 +94,26 @@ def main(argv=None) -> int:
         from .export import export
         kw = {"out_dir": Path(args.out)} if args.out else {}
         print(json.dumps(export(**kw), indent=1))
+    elif args.cmd == "recheck":
+        from .common import DB_PATH
+        from .recheck import EXIT_LOCKED, Fetcher, StoreLocked, recheck
+        fetcher = Fetcher() if args.interval is None else Fetcher(min_interval=args.interval)
+        try:
+            res = recheck(args.limit, date=args.date, ids=args.ids, db_path=Path(args.db) if args.db else DB_PATH,
+                          fetcher=fetcher, hold_lock=args.hold_lock, wait_s=args.wait, dry_run=args.dry_run)
+        except StoreLocked as e:
+            print(f"recheck: {e} (another process holds the store; Relate allows one writer or many readers)",
+                  file=sys.stderr)
+            return EXIT_LOCKED
+        print(json.dumps({"checked": res["checked"], "outcomes": res["outcomes"]}, ensure_ascii=False))
+    elif args.cmd == "probe":
+        from .recheck import probe
+        print(json.dumps(probe(args.url, args.expect), ensure_ascii=False, indent=1))
+    elif args.cmd == "facts-check":
+        from .recheck import facts_check
+        res = facts_check(args.against)
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+        return 0 if res["factsUnchanged"] else 1
     return 0
 
 
