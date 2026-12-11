@@ -10,8 +10,7 @@ a visitor explores it in the browser.
 snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
 minutes** via the Lantern Festival. The original facts stay unchanged.
 
-**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:53](https://youtu.be/p1m95K9J84w)** (only the MCP agent
-clip at about 1:17 predates receipt-aware routing) · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
+**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:53](https://youtu.be/p1m95K9J84w)** (v2; its MCP clip is superseded by the session below) · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
 **Why Relate:** one committed `.rl` file holds the facts, their sources and the agents' re-check receipts, and the same
 Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
@@ -125,13 +124,15 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
 - **A verifier agent.** `.mcp.verifier.json` opens the store **without** `--read-only` but with `--safe`.
   `VERIFIER_NOTES.md` allows only `CREATE` of receipts. Relate's `--safe` does not refuse `SET` or `DELETE`
   (measured on 1.6.0), so a Claude Code PreToolUse hook (`scripts/verifier_guard.py`) accepts only the exact parameterized
-  receipt statement documented in `VERIFIER_NOTES.md` (bound value names, types, outcomes and field scope are validated), and `facts-check` detects changes afterwards. This hook is not a database ACL. One real session (`scripts/record_verifier_session.sh`, `claude -p`, Claude Sonnet 5.5, **$0.23**,
-  31 s, 8 turns) found 3 stale events, fetched each page with `python -m golmok probe`, and wrote 3 `confirmed`
-  receipts in 3 `write_cypher` calls. The transcript is `web/public/data/verify_session.json`. Right after it exited,
-  the read-only MCP server (`scripts/check_mcp.py`) returned all 8 receipts from `07_receipts.cypher`. The agent never
-  tried a forbidden write, so the hook did not fire in that session; `tests/test_recheck.py` tests the hook itself.
-  That session predates the exact-template hook: its statement wrote `method`, `checker` and `fieldsChecked` as
-  literals, which the current hook refuses (exit 2). It has not been re-recorded (that needs a paid run).
+  receipt statement documented in `VERIFIER_NOTES.md` (bound value names, types, outcomes and field scope are validated), and `facts-check` detects changes afterwards. This hook is not a database ACL. The re-recorded session (`scripts/record_verifier_session.sh` procedure, `claude -p`, Claude Sonnet 5.5,
+  40.1 s, 8 turns) ran on a **disposable store copy** with the current hook. It fetched 3 due events with
+  `python -m golmok probe` and created 3 `confirmed` Verification nodes (`seoul-153315`, `seoul-157098`,
+  `seoul-157363`), each with `VERIFIES` and `USED_SOURCE` links, in 3 guarded `write_cypher` calls.
+  The transcript is `web/public/data/verify_session.json`; its read-back includes 3 older agent receipts too.
+  The copy's receipt count rose from 8 to 11; `facts-check --against HEAD` returned `factsUnchanged: true`.
+  The published store remains at 8 receipts. All 3 recorded statements pass the current guard; a separate
+  fact-edit check exits 2. The session itself attempted no forbidden write. Claude reported $0.2609 usage
+  equivalent on the authenticated subscription; this is not an API charge or a new benchmark result.
 - **Limits.** Only event listings are re-checked (they are the only facts past their re-check period), against the
   title and date range on the event's official page; a page that rewords the title shows as `changed`. While the
   verifier session runs it holds the writer lock, so the read-only MCP server cannot start until it exits. A rebuild
@@ -173,8 +174,8 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
   cost was lower only in the recorded multi-hop aggregate, under the stated tool restrictions.
   [Results and limits](bench/results.md) · [46-answer prose review](bench/semantic_review.md), including all four b11
   prose failures.
-- **Agent sessions.** The recorded MCP session predates receipt exclusion (its answer still routes via the concert);
-  the recorded verifier session predates the exact-template guard hook. Neither has been re-recorded.
+- **Agent sessions.** Both were re-recorded with current notes and guard, separately from the historical bench.
+  The verifier's 3 new receipts exist only on its disposable store copy; the published graph is unchanged.
 - **Users.** No user outcomes are measured yet; the [user validation protocol](docs/user-validation.md) is written but
   not run.
 
@@ -474,10 +475,10 @@ areas; event listings snapshot 2026-11-04; no opening hours, menus, prices or re
 `{"date": "2026-12-11"}` as a parameter, to use the full-text index for keywords, and to stop when nothing fits.
 
 A real recorded session on the current graph is in `web/public/data/mcp_session.json` (`claude -p` with
-`.mcp.json`, Claude Sonnet 5.5, $0.21, trimmed only by the converter): asked for every event still on that evening
+`.mcp.json`, Claude Sonnet 5.5, 47.3 s, $0.224 usage equivalent on the subscription, trimmed only by the converter): asked for every event still on that evening
 within walking legs of SeMA Seosomun, the agent writes one quantified path pattern over `read_cypher`, hits an
-`apoc` function Relate does not have, drops it, and answers with three snapshot routes (the recording predates receipt exclusions; current `05` returns two routes)
-(including the two-leg one to Gwanghwamun Market via 대원집), the source and retrieval date for every stop, and
+`apoc` function Relate does not have, drops it, and answers with two destinations, excluding the disputed concert
+(including the two-leg, 28 estimated minute route to Gwanghwamun Market via the Lantern Festival and 대원집), the source and retrieval date for every stop, and
 "opening hours aren't in the graph". To record your own: `scripts/record_mcp_session.sh` (`MODEL=sonnet` to pick a
 model).
 

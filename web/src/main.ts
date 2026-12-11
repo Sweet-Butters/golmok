@@ -349,7 +349,7 @@ function shell() {
       <h2>Re-check with receipts</h2>
       <p class="lead">A verifier fetches the official page and adds a Verification receipt. Facts stay as published; a changed receipt warns that the page disagrees.</p>
       <p>One writer OR many readers. Stop the persistent reader MCP → run and close the verifier → restart the reader MCP. Python CLI reads retry brief lock conflicts for up to 10 seconds, then exit 5 with handoff instructions. Stock Relate MCP has no such wrapper. The browser sees new receipts after export and clone refresh.</p>
-      <p>The verifier guard hook refuses fact edits and non-receipt writes; <code>facts-check</code> compares facts before and after. The recorded agent never attempted a forbidden write, so the hook did not fire in that run. That run predates today's exact-template hook: its statement wrote method, checker and fieldsChecked as literals, which the current hook would refuse; it has not been re-recorded. Checks cover official event titles and dates, not opening hours or availability.</p>
+      <p>This session ran on a disposable store copy with the current verifier guard hook. It created 3 confirmed Verification nodes, each linked by VERIFIES and USED_SOURCE; the copy went from 8 to 11 receipts and <code>facts-check</code> reported unchanged facts. The published store still has 8 receipts. All 3 writes passed the exact-template guard; a separate fact-edit check was refused (exit 2). The agent attempted no forbidden write in this session. Checks cover official event titles and dates, not opening hours or availability.</p>
       <div class="verify-session-meta"></div><div class="verify-chat"></div>
     </section>
     <section id="relate" class="panel">
