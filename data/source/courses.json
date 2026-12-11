@@ -35,19 +35,13 @@
   ],
   "sources": [
    {
-    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
-    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-    "retrievedOn": "2026-09-13",
+    "url": "https://github.com/Sweet-Butters/golmok/blob/main/data/source/courses.json",
+    "publisher": "Golmok author (TripPups course curation)",
+    "retrievedOn": "2026-09-16",
     "fields": [
-     "stop places"
-    ]
-   },
-   {
-    "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
-    "publisher": "Visit Seoul (Seoul Tourism Organization)",
-    "retrievedOn": "2026-09-13",
-    "fields": [
-     "stop places"
+     "title",
+     "theme",
+     "stop order"
     ]
    }
   ]
@@ -88,43 +82,13 @@
   ],
   "sources": [
    {
-    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
-    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-    "retrievedOn": "2026-09-13",
+    "url": "https://github.com/Sweet-Butters/golmok/blob/main/data/source/courses.json",
+    "publisher": "Golmok author (TripPups course curation)",
+    "retrievedOn": "2026-09-16",
     "fields": [
-     "stop places"
-    ]
-   },
-   {
-    "url": "https://english.visitseoul.net/nature/Gyeongui-Line-Forest-Park_/37216",
-    "publisher": "Visit Seoul (Seoul Tourism Organization)",
-    "retrievedOn": "2026-09-13",
-    "fields": [
-     "stop places"
-    ]
-   },
-   {
-    "url": "https://english.visitseoul.net/attractions/Hongdae%20R1%20Red%20Culture%20Market_/48932",
-    "publisher": "Visit Seoul (Seoul Tourism Organization)",
-    "retrievedOn": "2026-09-13",
-    "fields": [
-     "stop places"
-    ]
-   },
-   {
-    "url": "https://english.visitseoul.net/attractions/Hongdae%20R2%20Busking%20Street_/48933",
-    "publisher": "Visit Seoul (Seoul Tourism Organization)",
-    "retrievedOn": "2026-09-13",
-    "fields": [
-     "stop places"
-    ]
-   },
-   {
-    "url": "https://english.visitkorea.or.kr/svc/sp/HallyuNew/contentsView.do?dataSetId=70&vcontsId=228864",
-    "publisher": "VisitKorea (Korea Tourism Organization)",
-    "retrievedOn": "2026-09-13",
-    "fields": [
-     "stop places"
+     "title",
+     "theme",
+     "stop order"
     ]
    }
   ]

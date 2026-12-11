@@ -3,34 +3,43 @@
  "relateVersion": "1.6.0",
  "mode": "single file",
  "storePath": "data/golmok.rl",
- "storeBytes": 1949696,
- "builtAt": "2026-12-11T11:53:37+09:00",
+ "storeBytes": 2068480,
+ "builtAt": "2026-12-11T14:04:22+09:00",
  "asOfDate": "2026-12-11",
+ "snapshotDate": "2026-11-04",
+ "demoDate": "2026-12-11",
+ "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
+ "coverage": {
+  "region": "Seoul only (Chuncheon/Nami places are kept in data/source but left out of the graph)",
+  "restaurantAreas": "Euljiro, Myeongdong, Namdaemun (Jung-gu), Sinchon (Seodaemun-gu), Hongdae (Mapo-gu)",
+  "notInGraph": "opening hours of places, menus, prices, reservations",
+  "nearMaxMeters": 1000
+ },
  "counts": {
-  "nodes": 557,
-  "relationships": 2393,
+  "nodes": 503,
+  "relationships": 2797,
   "byLabel": {
-   "District": 26,
-   "Place": 99,
+   "District": 25,
+   "Place": 90,
    "Heritage": 1,
-   "Area": 6,
    "Kind": 9,
-   "Source": 23,
+   "Area": 5,
+   "Source": 19,
    "Event": 209,
    "Course": 2,
-   "Venue": 182
+   "Venue": 143
   },
   "byType": {
-   "HAS_HERITAGE": 6,
+   "HAS_HERITAGE": 5,
    "HAS_STOP": 10,
    "HELD_AT": 209,
-   "IN_AREA": 99,
-   "IN_DISTRICT": 182,
-   "NEAR": 412,
+   "IN_AREA": 90,
+   "IN_DISTRICT": 143,
+   "NEAR": 910,
    "OF_KIND": 209,
-   "PART_OF": 6,
-   "SIMILAR_TO": 924,
-   "SOURCED_FROM": 336
+   "PART_OF": 5,
+   "SIMILAR_TO": 897,
+   "SOURCED_FROM": 319
   }
  },
  "indexes": [
@@ -45,7 +54,7 @@
    "name": "event_text",
    "kind": "fulltext",
    "label": "Event",
-   "properties": "name, nameKo, nameRomanized, kind, kindKo, venueKo"
+   "properties": "name, nameKo, nameRomanized, kind, kindKo, venueKo, schedule"
   },
   {
    "name": "place_embedding",

@@ -15,8 +15,11 @@ from pathlib import Path
 
 import relate
 
-from .common import (AREAS, AS_OF, DB_PATH, DISTRICTS_EN, EMBED_DIMS, HERITAGE, KINDS_KO, NEAR_MAX_METERS,
-                     ROOT, SIMILAR_K, SOURCE_DIR, WALK_METERS_PER_MIN, romanize, short_hash, slug, source_policy)
+from .common import (AREAS, DB_PATH, DISTRICTS_EN, EMBED_DIMS, HERITAGE, KINDS_KO, NEAR_MAX_METERS,
+                     OUT_OF_COVERAGE_AREAS, ROOT, SIMILAR_K, SOURCE_DIR, WALK_METERS_PER_MIN, parse_schedule,
+                     romanize, short_hash, slug, source_policy, venue_key)
+
+MT = "machine-translated"
 
 LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source"]
 
@@ -34,6 +37,11 @@ def _source_rows(owner_label: str, owner_id: str, sources: list[dict]):
 def prepare() -> dict:
     """Turn source JSON into row lists for UNWIND."""
     events, places, courses = _load("events"), _load("places"), _load("courses")
+    places = [p for p in places if p["area"] not in OUT_OF_COVERAGE_AREAS]
+    names_path = ROOT / SOURCE_DIR / "names_en.json"
+    names = json.loads(names_path.read_text(encoding="utf-8")) if names_path.exists() else {}
+    ven_ko, ven_en = names.get("venuesKo", {}), names.get("venues", {})
+    ev_en, pl_en = names.get("events", {}), names.get("places", {})
     districts: dict[str, dict] = {}
 
     def district(ko: str) -> str:
@@ -44,18 +52,27 @@ def prepare() -> dict:
     venues: dict[str, dict] = {}
     kinds: dict[str, dict] = {}
     ev_rows, src_rows = [], []
+    rooms: dict[str, set] = {}
     for e in events:
-        vid = "v_" + short_hash(e["venueKo"] + "|" + e["districtKo"])
+        rooms.setdefault(venue_key(e), set()).add(e["venueKo"])
+    for e in events:
+        vid = venue_key(e)
         dist = district(e["districtKo"])
-        venues.setdefault(vid, {"id": vid, "name": romanize(e["venueKo"]), "nameKo": e["venueKo"],
+        building = ven_ko.get(vid) or sorted(rooms[vid])[0]
+        venues.setdefault(vid, {"id": vid, "name": ven_en.get(vid) or romanize(building), "nameKo": building,
+                                "nameEn": ven_en.get(vid), "nameEnSource": MT if vid in ven_en else "romanized by Golmok",
+                                "rooms": " | ".join(sorted(rooms[vid])),
                                 "lat": e["lat"], "lon": e["lon"], "district": dist})
         kid = slug(e["kind"])
         kinds.setdefault(kid, {"id": kid, "name": e["kind"], "nameKo": KINDS_KO.get(e["kind"], "")})
         kind_title = e["kind"][:1].upper() + e["kind"][1:]
-        text = (f"{e['nameKo']}. {KINDS_KO.get(e['kind'], '')} ({e['kind']}). {e['venueKo']}, {e['districtKo']}. "
-                f"{'무료 free' if e['free'] else '유료 paid'}")
+        title_en = ev_en.get(e["id"])
+        text = f"{e['nameKo']}. {title_en or ''}. {KINDS_KO.get(e['kind'], '')} ({e['kind']})"
+        latest, parsed = parse_schedule(e["schedule"])
         ev_rows.append({
-            "id": e["id"], "name": f"{kind_title} at {venues[vid]['name']}", "nameKo": e["nameKo"],
+            "id": e["id"], "name": title_en or f"{kind_title} at {venues[vid]['name']}", "nameKo": e["nameKo"],
+            "nameEn": title_en, "nameEnSource": MT if title_en else None,
+            "latestTimeByDay": latest, "scheduleParsed": parsed,
             "nameRomanized": romanize(e["nameKo"]), "kind": e["kind"], "kindKo": KINDS_KO.get(e["kind"], ""),
             "startDate": e["startDate"], "endDate": e["endDate"], "schedule": e["schedule"], "free": e["free"],
             "venueKo": e["venueKo"], "officialUrl": e["officialUrl"], "lat": e["lat"], "lon": e["lon"],
@@ -67,13 +84,13 @@ def prepare() -> dict:
     for p in places:
         an, adk = AREAS.get(p["area"], (p["area"].title(), None))
         areas.setdefault(p["area"], {"id": p["area"], "name": an, "district": district(adk) if adk else None})
-        name = p["nameEn"] or (romanize(p["nameKo"]) if p["nameKo"] else p["id"])
-        text = (f"{p['nameKo'] or ''} {p['nameEn'] or ''}. {p['type']} {p['category'] or ''}. {an}. "
-                + (f"{p['yearsInBusiness']}년 된 노포, in business {p['yearsInBusiness']} years."
-                   if p["yearsInBusiness"] else ""))
+        name_en = p["nameEn"] or pl_en.get(p["id"])
+        name_src = "public source" if p["nameEn"] else (MT if name_en else "romanized by Golmok")
+        name = name_en or (romanize(p["nameKo"]) if p["nameKo"] else p["id"])
+        text = f"{p['nameKo'] or ''} {name_en or ''}. {p['type']} {p['category'] or ''}"
         pl_rows.append({
-            "id": p["id"], "type": p["type"], "name": name, "nameKo": p["nameKo"], "nameEn": p["nameEn"],
-            "nameSource": "public source" if p["nameEn"] else "romanized by Golmok",
+            "id": p["id"], "type": p["type"], "name": name, "nameKo": p["nameKo"], "nameEn": name_en,
+            "nameEnSource": name_src,
             "category": p["category"], "addressKo": p["addressKo"], "lat": p["lat"], "lon": p["lon"],
             "licensedSince": p["licensedSince"], "yearsInBusiness": p["yearsInBusiness"],
             "lastCheckedOn": p["lastCheckedOn"], "area": p["area"], "text": text})
@@ -140,8 +157,9 @@ def build(db_path: Path = DB_PATH, *, embed: bool = True, verbose: bool = True) 
         _x(conn, "UNWIND $rows AS r CREATE (:Source {id: r.id, name: r.name, url: r.url, publisher: r.publisher, kind: r.kind, recheckDays: r.recheckDays})",
            {"rows": rows["sources"]})
         _x(conn, """UNWIND $rows AS r
-            CREATE (v:Venue {id: r.id, name: r.name, nameKo: r.nameKo,
-                             location: point({latitude: r.lat, longitude: r.lon})})
+            CREATE (v:Venue {id: r.id, name: r.name, nameKo: r.nameKo, nameEn: r.nameEn, nameEnSource: r.nameEnSource,
+                             rooms: r.rooms,
+                             location: CASE WHEN r.lat IS NULL THEN null ELSE point({latitude: r.lat, longitude: r.lon}) END})
             WITH v, r MATCH (d:District {id: r.district}) CREATE (v)-[:IN_DISTRICT]->(d)""", {"rows": rows["venues"]})
         _x(conn, """UNWIND $rows AS r
             CREATE (a:Area {id: r.id, name: r.name})
@@ -149,16 +167,18 @@ def build(db_path: Path = DB_PATH, *, embed: bool = True, verbose: bool = True) 
         emb = "embedding: vector(r.embedding, %d, FLOAT32)," % EMBED_DIMS if embed else ""
         _x(conn, f"""UNWIND $rows AS r
             CREATE (e:Event {{id: r.id, name: r.name, nameKo: r.nameKo, nameRomanized: r.nameRomanized,
+                    nameEn: r.nameEn, nameEnSource: r.nameEnSource,
+                    latestTimeByDay: r.latestTimeByDay, scheduleParsed: r.scheduleParsed,
                     kind: r.kind, kindKo: r.kindKo, venueKo: r.venueKo,
                     startDate: date(r.startDate), endDate: date(r.endDate), schedule: r.schedule, free: r.free,
                     officialUrl: r.officialUrl, {emb}
-                    location: point({{latitude: r.lat, longitude: r.lon}})}})
+                    location: CASE WHEN r.lat IS NULL THEN null ELSE point({{latitude: r.lat, longitude: r.lon}}) END}})
             WITH e, r
             MATCH (v:Venue {{id: r.venue}}), (k:Kind {{id: r.kindId}})
             CREATE (e)-[:HELD_AT]->(v), (e)-[:OF_KIND]->(k)""", {"rows": rows["events"]})
         _x(conn, f"""UNWIND $rows AS r
             CREATE (p:Place {{id: r.id, type: r.type, name: r.name, nameKo: r.nameKo, nameEn: r.nameEn,
-                    nameSource: r.nameSource, category: r.category, addressKo: r.addressKo,
+                    nameEnSource: r.nameEnSource, category: r.category, addressKo: r.addressKo,
                     licensedSince: CASE WHEN r.licensedSince IS NULL THEN null ELSE date(r.licensedSince) END,
                     yearsInBusiness: r.yearsInBusiness, {emb}
                     lastCheckedOn: date(r.lastCheckedOn),
@@ -179,13 +199,13 @@ def build(db_path: Path = DB_PATH, *, embed: bool = True, verbose: bool = True) 
                 CREATE (o)-[:SOURCED_FROM {{retrievedOn: date(r.retrievedOn), fields: r.fields}}]->(s)""",
                {"rows": rows["sourced"]})
         # NEAR: straight-line distance from each event to each place with public coordinates
-        _x(conn, f"""MATCH (e:Event), (p:Place) WHERE p.location IS NOT NULL
+        _x(conn, f"""MATCH (e:Event), (p:Place) WHERE p.location IS NOT NULL AND e.location IS NOT NULL
             WITH e, p, point.distance(e.location, p.location) AS m WHERE m <= {NEAR_MAX_METERS}
             CREATE (e)-[:NEAR {{meters: toInteger(round(m)),
                                 walkMin: toInteger(ceil(m / {WALK_METERS_PER_MIN}.0))}}]->(p)""")
         # Indexes
         _x(conn, "CREATE FULLTEXT INDEX event_text IF NOT EXISTS FOR (e:Event) "
-                 "ON EACH [e.name, e.nameKo, e.nameRomanized, e.kind, e.kindKo, e.venueKo]")
+                 "ON EACH [e.name, e.nameKo, e.nameRomanized, e.kind, e.kindKo, e.venueKo, e.schedule]")
         _x(conn, "CREATE FULLTEXT INDEX place_text IF NOT EXISTS FOR (p:Place) "
                  "ON EACH [p.name, p.nameKo, p.category, p.addressKo]")
         if embed:

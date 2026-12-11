@@ -9,10 +9,13 @@ import json
 from importlib.metadata import version
 from pathlib import Path
 
-from .common import AS_OF, DB_PATH, EMBED_DIMS, EMBED_MODEL, WEB_DATA_DIR
-from .db import open_read_only, read_query, resolve, rows, timed
+from .common import (AS_OF, DB_PATH, EMBED_DIMS, EMBED_MODEL, EXTEND_MAX_METERS, NEAR_MAX_METERS, SNAPSHOT_DATE,
+                     WEB_DATA_DIR)
+from .db import default_params, open_read_only, read_query, resolve, rows, timed
 
 CONTRACT_VERSION = 1
+DATA_NOTE = (f"Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved {SNAPSHOT_DATE}; the demo date is "
+             f"{AS_OF}. Every query takes the date as the $date parameter.")
 KST = dt.timezone(dt.timedelta(hours=9))
 LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source"]
 
@@ -90,13 +93,18 @@ def q_tonight(res: list[dict]) -> list[dict]:
     for i, r in enumerate(res, 1):
         e, v, p = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("Place", r["placeId"])
         es, ps = nid("Source", r["eventSourceId"]), nid("Source", r["placeSourceId"])
+        until = f"until {r['runsUntil']}" if r["runsUntil"] not in ("?", None) else "time not listed"
         out.append({
             "rank": i,
-            "summaryEn": (f"{r['kind'].capitalize()} (free) \u201c{r['event']}\u201d at {r['venueName']} ({r['venue']}) "
-                          f"-> {r['walkMin']} min walk ({r['meters']} m) -> {r['restaurant']} ({r['restaurantKo']}), "
-                          f"licensed {r['licensedSince']}, {r['years']} years"),
+            "summaryEn": (f"{r['kind'].capitalize()} (free) \u201c{r['eventName']}\u201d ({r['event']}) at {r['venueName']} "
+                          f"({r['venue']}), {until} that evening -> {r['walkMin']} min walk ({r['meters']} m) -> "
+                          f"{r['restaurant']} ({r['restaurantKo']}), open since {r['licensedSince'][:4]} "
+                          f"(licence record), {r['years']} years"),
             "labelsEn": {"kind": r["kind"], "event": r["eventName"], "venue": r["venueName"],
                          "place": r["restaurant"]},
+            "nameEnSource": {"event": "machine-translated", "venue": "machine-translated",
+                             "place": r["restaurantNameSource"]},
+            "schedule": {"text": r["schedule"], "runsUntil": r["runsUntil"]},
             "score": round(1 - r["meters"] / 700, 3),
             "path": {"nodeIds": [e, v, p, es, ps],
                      "edgeIds": [eid("HELD_AT", e, v), eid("NEAR", e, p),
@@ -113,31 +121,47 @@ def q_extend(res: list[dict]) -> list[dict]:
     out = []
     for i, r in enumerate(res, 1):
         c, p = nid("Course", r["courseId"]), nid("Place", r["placeId"])
-        now, v, d, s = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("District", r["district"]), \
-            nid("Source", r["sourceId"])
+        now, v, s = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("Source", r["sourceId"])
         stop = f"stop {r['stopOrder']} {r['stopPlace']}" + (f" ({r['stopPlaceKo']})" if r["stopPlaceKo"] else "")
-        event = (f"{r['kind']} \u201c{r['event']}\u201d at {r['venue']} ({r['district']}), "
-                 f"{r['startDate']} .. {r['endDate']}, {r['status']}{', free' if r['free'] else ''}")
+        event = (f"{r['kind']} \u201c{r['eventName']}\u201d ({r['event']}) at {r['venueName']} ({r['venue']}, "
+                 f"{r['district']}), {r['startDate']} .. {r['endDate']}, {r['status']}{', free' if r['free'] else ''}")
+        nodes = [c, p, v, now, s]
+        edges = [eid("HAS_STOP", c, p), eid("HELD_AT", now, v), eid("SOURCED_FROM", now, s)]
+        summary = f"{r['course']}: {stop} -> {r['meters']} m, about {r['walkMin']} min on foot -> {event}"
+        route = "within a walk of a stop"
         if r["pastEventId"]:
             past = nid("Event", r["pastEventId"])
-            nodes = [c, p, past, now, v, d, s]
-            edges = [eid("HAS_STOP", c, p), eid("NEAR", past, p), eid("SIMILAR_TO", past, now),
-                     eid("HELD_AT", now, v), eid("IN_DISTRICT", v, d), eid("SOURCED_FROM", now, s)]
-            summary = (f"{r['course']}: {stop} <- an event once held nearby (\u201c{r['pastEvent']}\u201d) "
-                       f"-> similar ({r['similarity']}) -> {event}")
-            score = r["similarity"]
-        else:
-            a = nid("Area", r["areaId"])
-            nodes = [c, p, a, d, v, now, s]
-            edges = [eid("HAS_STOP", c, p), eid("IN_AREA", p, a), eid("PART_OF", a, d),
-                     eid("IN_DISTRICT", v, d), eid("HELD_AT", now, v), eid("SOURCED_FROM", now, s)]
-            summary = f"{r['course']}: {stop} is in {r['district']} -> {event}"
-            score = 1.0
-        out.append({"rank": i, "summaryEn": summary, "route": r["route"], "status": r["status"],
+            nodes.insert(2, past)
+            edges += [eid("NEAR", past, p), eid("SIMILAR_TO", past, now)]
+            summary += f"; similar ({r['similarity']}) to \u201c{r['pastEvent']}\u201d, once held next to that stop"
+            route = "within a walk of a stop, and similar to an event once held next to it"
+        out.append({"rank": i, "summaryEn": summary, "route": route, "status": r["status"],
                     "labelsEn": {"kind": r["kind"], "event": r["eventName"], "course": r["course"],
-                                 "place": r["stopPlace"]},
-                    "score": score, "path": {"nodeIds": nodes, "edgeIds": edges},
+                                 "place": r["stopPlace"], "venue": r["venueName"]},
+                    "walk": {"fromNodeId": p, "toNodeId": v, "meters": r["meters"], "walkMin": r["walkMin"],
+                             "computed": "point.distance at query time (no stored edge)"},
+                    "score": round(1 - r["meters"] / EXTEND_MAX_METERS, 3), "path": {"nodeIds": nodes, "edgeIds": edges},
                     "sources": [_src(r["source"], r["publisher"], r["retrievedOn"], r["fields"], forNode=now)]})
+    return out
+
+
+def q_walk(res: list[dict]) -> list[dict]:
+    out = []
+    for i, r in enumerate(res, 1):
+        hops = r["hops"]
+        ids = [nid(h["label"], h["id"]) for h in hops]
+        edges = []
+        for k in range(1, len(ids), 2):  # Event, Place, Event, Place, Event: each Place is reached by NEAR from both sides
+            edges += [eid("NEAR", ids[k - 1], ids[k]), eid("NEAR", ids[k + 1], ids[k])]
+        sources = [_src(x["url"], x["publisher"], x["retrievedOn"], x["fields"], forNode=ids[k])
+                   for k, h in enumerate(hops) for x in h["receipts"]]
+        names = " -> ".join(f"{h['name']}" + (f" ({h['nameKo']})" if h["nameKo"] and h["nameKo"] != h["name"] else "")
+                            for h in hops)
+        out.append({"rank": i, "summaryEn": f"{r['legs']} leg(s), {r['walkMin']} min on foot in all: {names}",
+                    "labelsEn": {"event": r["eventName"]}, "legs": r["legs"], "legMinutes": r["legMinutes"],
+                    "schedule": {"text": r["schedule"]},
+                    "score": round(1 / r["legs"], 3), "path": {"nodeIds": ids, "edgeIds": edges},
+                    "sources": sources})
     return out
 
 
@@ -171,29 +195,37 @@ def q_audit(res: list[dict]) -> list[dict]:
 
 QUESTIONS = [
     ("tonight", "Tonight", "01_tonight.cypher",
-     "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 7-minute walk, with sources",
-     "오늘 무료 전통음악/전시 + 걸어서 7분 안의 30년 넘은 식당, 출처 포함", {"date": AS_OF}, q_tonight),
+     "Which free events are on this evening (by their own weekly schedule), and which restaurants licensed 30+ years ago "
+     "are within a 10-minute walk? At most two restaurants per event, with sources",
+     "오늘 저녁(행사 자체 요일·시간 기준) 무료 행사 + 걸어서 10분 안의 30년 넘은 식당(행사당 최대 2곳), 출처 포함",
+     q_tonight),
     ("extend_course", "Extend a course", "02_extend_course.cypher",
-     "What is on this week that fits our two walking courses? Same district as a stop, or similar to an event once held next to a stop",
-     "이번 주(진행 중 우선) 걷기 course에 붙일 행사: stop과 같은 구, 또는 stop 옆에서 열렸던 행사와 비슷한 행사",
-     {"date": AS_OF, "until": "2026-12-17"},
+     f"What is on this week within a {EXTEND_MAX_METERS:,} m walk of a stop on one of our two walking courses?",
+     f"이번 주 걷기 course의 stop에서 {EXTEND_MAX_METERS:,} m 안(걸어서)에서 열리는 행사",
      q_extend),
     ("trust_audit", "Trust audit", "03_trust_audit.cypher",
-     "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180)",
-     "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일)",
-     {"date": AS_OF, "recheckDays": "per source (Source.recheckDays)"}, q_audit),
+     "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, "
+     "tourism data 180, course curation 365)",
+     "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
+     q_audit),
+    ("walk_chain", "Evening walk (multi-hop)", "05_walk_chain.cypher",
+     "Starting from the DDP night light show, which other events on this evening can I reach on foot through decades-old "
+     "restaurants, one leg at a time (1-3 legs, each walk 15 minutes or less), with the source of every stop?",
+     "DDP 야간 행사에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 15분 이하, 1~3구간) 갈 수 있는 오늘 저녁 행사, 경로 전체 출처 포함",
+     q_walk),
 ]
 
 
 def export_questions(conn) -> dict:
     out = []
     ran = dt.datetime.now(KST).replace(microsecond=0).isoformat()
-    for qid, title, fname, en, ko, params, fn in QUESTIONS:
+    for qid, title, fname, en, ko, fn in QUESTIONS:
         text = read_query(fname)
-        res, ms = timed(conn, text)
+        params = default_params(fname)
+        res, ms = timed(conn, text, params)
         out.append({"id": qid, "title": title, "questionEn": en, "questionKo": ko, "cypher": text,
                     "queryFile": f"queries/{fname}", "params": params, "ranAt": ran, "elapsedMs": ms,
-                    "answers": fn(res)})
+                    "dataNote": DATA_NOTE, "answers": fn(res)})
     return {"contractVersion": CONTRACT_VERSION, "questions": out}
 
 
@@ -221,6 +253,13 @@ def export_meta(conn, graph: dict) -> dict:
         "storeBytes": db.stat().st_size,
         "builtAt": dt.datetime.fromtimestamp(db.stat().st_mtime, KST).replace(microsecond=0).isoformat(),
         "asOfDate": AS_OF,
+        "snapshotDate": SNAPSHOT_DATE,
+        "demoDate": AS_OF,
+        "dataNote": DATA_NOTE,
+        "coverage": {"region": "Seoul only (Chuncheon/Nami places are kept in data/source but left out of the graph)",
+                     "restaurantAreas": "Euljiro, Myeongdong, Namdaemun (Jung-gu), Sinchon (Seodaemun-gu), Hongdae (Mapo-gu)",
+                     "notInGraph": "opening hours of places, menus, prices, reservations",
+                     "nearMaxMeters": NEAR_MAX_METERS},
         "counts": {"nodes": len(graph["nodes"]), "relationships": len(graph["edges"]),
                    "byLabel": by_label, "byType": by_type},
         "indexes": indexes,
@@ -228,6 +267,20 @@ def export_meta(conn, graph: dict) -> dict:
         "embeddingDims": EMBED_DIMS,
         "mcp": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe",
     }
+
+
+def export_vectors(conn) -> dict:
+    """Optional vectors.json: stored embeddings (rounded to 4 decimals) so the browser can build the vector indexes."""
+    out = {"contractVersion": CONTRACT_VERSION, "model": EMBED_MODEL, "dims": EMBED_DIMS, "similarity": "cosine",
+           "decimals": 4, "indexes": [
+               {"name": "event_embedding", "label": "Event", "property": "embedding", "with": ["free", "startDate", "endDate"]},
+               {"name": "place_embedding", "label": "Place", "property": "embedding", "with": ["type", "yearsInBusiness"]}],
+           "vectors": {}}
+    for label in ("Event", "Place"):
+        for r in rows(conn, f"MATCH (n:{label}) WHERE n.embedding IS NOT NULL RETURN n.id AS id, n.embedding AS v "
+                            "ORDER BY n.id"):
+            out["vectors"][nid(label, r["id"])] = [round(float(x), 4) for x in r["v"].values]
+    return out
 
 
 def check(graph: dict, questions: dict) -> None:
@@ -248,11 +301,15 @@ def export(out_dir: Path = WEB_DATA_DIR) -> dict:
         graph = export_graph(conn)
         questions = export_questions(conn)
         meta = export_meta(conn, graph)
+        vectors = export_vectors(conn)
     check(graph, questions)
+    assert all(v in {n["id"] for n in graph["nodes"]} for v in vectors["vectors"]), "vector for an unknown node"
     out = resolve(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     for name, data in (("graph", graph), ("questions", questions), ("meta", meta)):
-        (out / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (out / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
+                                          newline="\n")
+    (out / "vectors.json").write_text(json.dumps(vectors, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     summary = {"out": str(out_dir), "nodes": len(graph["nodes"]), "edges": len(graph["edges"]),
                "answers": {q["id"]: len(q["answers"]) for q in questions["questions"]}}
     return summary
