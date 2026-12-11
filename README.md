@@ -92,17 +92,15 @@ Next, we want to observe foreign visitors using All of Seoul at TripPups meetups
 
 ## Setup and run
 
-Query the committed demo store with Python 3.11+; no API key or model download is needed.
+**No server, no API key.** Query the committed demo store with Python 3.11+ in three commands; no model download is needed.
 
 ```bash
-git clone https://github.com/Sweet-Butters/golmok
-cd golmok
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+git clone https://github.com/Sweet-Butters/golmok && cd golmok
 pip install -r requirements.txt
 python -m golmok query queries/01_tonight.cypher --param date=2026-12-11
 ```
+
+A virtual environment is recommended: `python -m venv .venv`, then `source .venv/bin/activate` (macOS/Linux) or `.venv\Scripts\Activate.ps1` (Windows PowerShell).
 
 [Full setup, CLI and natural-language questions](docs/submission-evidence.md#setup-and-run) · [Build the website](web/README.md) · [Rebuild from source](docs/submission-evidence.md#rebuild-the-graph-from-source).
 
