@@ -11,7 +11,7 @@ The five composites draw on the 5 foreign visitors at the MMCA Seoul meetup. Ori
 | P1 | Returning meetup visitor leaving MMCA Seoul | Desktop 1440 × 900 | Candidate pair | 5.84 s | Seoul Lantern Festival → La Cantina (6 min) | 4 / 3 / 3 | MMCA is not in graph; fixed demo date; LOCALDATA 403 |
 | P2 | Short-stay visitor avoiding Korean-only booking | Phone 390 × 844 + console | Candidate pair; booking unknown | 4.40 s | SeMA Seosomun exhibition → Cheongsongok (2 min) | 4 / 3 / 3 | Korean-only page cannot establish booking requirements; exhibition is for the fixed Friday demo date |
 | P3 | Resident asking an AI agent about Gwanghwamun | CLI `ask --json` | Candidate pair | 2.68 s | Gwanghwamun Market → Daewonjip (10 min) | 3 / 2 / 2 | JSON gives dataset URL, not event page; restaurant hours unknown |
-| P4 | Resident staying in Hongdae | Phone + console + CLI | **No Hongdae answer** | n/a | None in Hongdae | 4 / 3 / 3 | Hongdae search: 0 rows; `ask` silently returns Cheonggyecheon instead |
+| P4 | Resident staying in Hongdae | Phone + console + CLI | **No Hongdae answer** | n/a | None in Hongdae | 4 / 3 / 3 | Hongdae search: 0 rows; the original `ask` run returned Cheonggyecheon without a warning; fixed in `91620ab`, prompted by this scenario test: it now warns that Hongdae has no answer before showing other areas |
 | P5 | Short-stay visitor in Sindang near DDP | CLI + follow-up queries | **Event only; dinner rule unmet** | 3.10 s* | DDP Dream in Light → nearest Ojangdong Heungnamjip (13 min; **outside** 10-minute limit) | 2 / 2 / 2 | `ask` ignores DDP; keyword and ad-hoc query needed |
 
 Full source-derived rows: [personas.csv](personas.csv). `answered=y` means the agent obtained an answer, including the partial P5 result; it does not mean the whole visitor task was completed. `would_go` is an illustrative agent judgment, not a visitor's stated intention. Demographics marked "illustrative" in the CSV were not measured.
@@ -26,9 +26,9 @@ The live site's fixed demo date was 2026-12-11, while the agent ran on 2026-12-1
 
 At MMCA Seoul (2026-11-22) and in Sindang (2026-11-25) we ran in-person user tests of an earlier version of Golmok. Those records were lost, so we claim no measured outcomes. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
 
-**Why this data scope.** For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answers under these rules on 2026-12-12; the next step is to extend coverage district by district.
+**Why this data scope.** For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answers under these rules on the demo date (2026-12-11); the next step is to extend coverage district by district.
 
-The next real-participant protocol will record anonymous task outcomes and source openings. We are in discussions with the Seoul Metropolitan Government to use Golmok at Seoul night-economy programs, and with Mapo Police Station to pilot it with foreign visitors in Hongdae at night, so visitors get source-backed event and late-open restaurant information at help points and campaigns.
+The next real-participant protocol will record anonymous task outcomes and source openings. We are in discussions with the Seoul Metropolitan Government about Seoul night-economy programs, and with Mapo Police Station about a visitor pilot in Hongdae at night. No agreement or endorsement yet. The aim is to offer event and restaurant candidates with sources at help points and campaigns; restaurant hours remain unknown.
 
 ## Supplementary earlier walkthrough logs (3 tasks, not additional personas)
 
@@ -106,8 +106,8 @@ this evening and an old local place to eat nearby, with sources."
 **Cross-check (CLI, same graph).** The Hongdae area holds 12 places: 7 attractions and 5 restaurants or cafés. The
 oldest is Hongdae Udon, licensed 1993. The later scope check found one `NEAR` edge from an active event to a Hongdae-area
 place on 2026-12-12, but it closes at 18:00 and is 14 estimated minutes away; it cannot produce a *Tonight* answer.
-`python -m golmok ask "something to do in Hongdae tonight" --date 2026-12-12` answers with the Lantern
-Festival in Jongno-gu. It does not say that nothing matched in Hongdae. Two Hongdae attraction source links on
+The original run of `python -m golmok ask "something to do in Hongdae tonight" --date 2026-12-12` answered with the Lantern
+Festival in Jongno-gu without saying that nothing matched in Hongdae. This scenario prompted the warning added in `91620ab`; the current command warns before showing other areas. Two Hongdae attraction source links on
 english.visitseoul.net (R1 Red Culture Market, R2 Busking Street) return **404**.
 
 **What the persona would choose.** The task fails for Hongdae. The only answers are about 6 km away, and Golmok gives no
@@ -145,7 +145,7 @@ Cantina (licensed 1986) is about 6 minutes away. Event pages are in Korean; chec
 
 **Friction**
 
-- `ask` does not filter by the place named in the question, and it does not say when that place has no match.
+- In the original run, `ask` did not filter by the place named in the question or say when it had no match. Since `91620ab`, recognized areas such as Hongdae get a warning; DDP remains an event/venue keyword that needs a separate query.
 - The agent needed a second query and a hand-written one to answer about DDP.
 - `receipts` defaults to the demo date (2026-12-11).
 - Walking times are straight-line estimates, not routed.
@@ -163,9 +163,9 @@ each once with a plain GET.
 | english.visitseoul.net (attractions) | 5 | 3 × 200, 2 × 404 (Hongdae R1, R2) |
 | file.localdata.go.kr (licence files) | 3 | All **403** |
 
-## Fixes these walkthroughs suggest (not applied)
+## Fixes these walkthroughs prompted
 
-The walkthroughs found these issues but did not change the code, the data or the deployed site:
+The original walkthroughs recorded these issues; the status below records the fixes that followed:
 
 1. Next to the licence link, say that the direct download may be refused. Point to the dataset page,
    <https://www.data.go.kr/data/15045016/fileData.do> (HTTP 200 when checked).
@@ -178,5 +178,12 @@ The walkthroughs found these issues but did not change the code, the data or the
 **Status after the final repo fixes (2026-12-12).** Applied in the web UI: 1 (a note next to every LOCALDATA licence
 link points to the data.go.kr dataset page), 2 (a visible "MT" key above the ranked answers, so touch screens see it),
 3 (the answer card labels the date "fixed demo date, not today") and 5 (the two Visit Seoul links are marked as
-returning 404). Korean-only official pages are marked "(page in Korean)". Not applied: 4, because it changes how `ask`
-selects and reports answers, which is query logic. The stored `Source` nodes and the graph are unchanged.
+returning 404). Korean-only official pages are marked "(page in Korean)". Item 4 is fixed for recognized areas such as Hongdae in `91620ab`, prompted by this scenario test: `ask` warns before showing fallback answers, which are also labeled as other areas. DDP still needs a keyword query. The stored `Source` nodes and the graph are unchanged.
+
+**P4 CLI re-check (2026-12-12).** Ran `.venv/Scripts/python.exe -m golmok ask "Something free near Hongdae this evening and an old local place to eat nearby"` (the P4 question, default demo date 2026-12-11). Its first line is:
+
+```text
+No answer in Hongdae under tonight's rules (data covers: Euljiro, Hongdae, Myeongdong, Namdaemun, Sinchon). Showing the best matches from other areas:
+```
+
+The earlier Hongdae cross-check command with `--date 2026-12-12` prints the same warning. Hongdae still has no answer under these rules; the fix makes that limit explicit.
