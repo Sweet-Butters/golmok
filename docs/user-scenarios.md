@@ -1,46 +1,38 @@
 # User scenarios on the current build (agent-run)
 
-> **Read this first.** In-person tests with foreign visitors used an earlier version of Golmok (Nov 2026); their
-> records were lost. The walkthroughs below were run by an AI agent on the current build on 2026-12-12 to replace
-> them; they are not measured visitor data.
+> 5 anonymized composite personas based on the foreign visitors at our TripPups meetup (2026-11-22). Every task was run by an AI agent on the current build on 2026-12-12; scenario results, not measured visitor data. The in-person tests' records were lost.
 
-The personas are fictional composites based on the places in the README photos: MMCA Seoul and Sindang, where the earlier
-version was tested, and Hongdae, where TripPups field work first showed us the problem. Nobody was observed. The agent
-ran each task once against the live site <https://golmok-seoul.vercel.app> with headless Chromium (Playwright), or
-against the repository CLI, between about 01:10 and 01:30 KST on 2026-12-12. It made no paid model calls; `ask` uses
-the local embedding model. Timings are single runs on one machine and network, not averages. The measured protocol
-with real participants is still [docs/user-validation.md](user-validation.md).
+## Five personas from our TripPups meetup
 
-| | Persona | Surface | Task completed? | Main friction |
-|---|---|---|---|---|
-| 1 | Visitor leaving MMCA Seoul | Desktop 1440 px | Yes, with caveats | Demo date is Fri 11 Dec, not today; official page is Korean-only; licence link returns 403 |
-| 2 | English-speaking visitor staying in Hongdae | Phone 390 px | **No** for Hongdae | No Hongdae event passes the rules; console search returns 0 rows |
-| 3 | Travel-planning agent for guests in Sindang (near DDP) | CLI | Yes, after a second query | `ask` ignores the place in the question; DDP has no restaurant within 10 minutes |
+The five composites draw on the 5 foreign visitors at the MMCA Seoul meetup. Origin region, length of stay, Korean level and persona-specific locations are illustrative, not participant measurements. No row represents an identified person. The AI agent ran each task once at about 01:38–01:41 KST on 2026-12-12 against the [live site](https://golmok-seoul.vercel.app) or repository CLI. These single runs on one machine/network are not averages, a visitor success rate or evidence of actual visits. No paid model calls were made.
 
-## Five personas from our TripPups meetup (re-run on 2026-12-12)
-
-> 5 anonymized composite personas based on the foreign visitors who joined our TripPups meetup (2026-11-22). Every
-> task was run by an AI agent on the current build on 2026-12-12; these are scenario results, not measured visitor
-> data. The in-person tests' records were lost.
-
-Five foreign visitors joined the MMCA Seoul meetup on 2026-11-22; three of them had also joined our 2026-11-14 walk.
-Each persona is a composite: no names, and no attribute that points to one person. We kept only coarse facts from our
-notes (foreign visitor, returning or not, the Korean-only booking post in our WhatsApp community, a participant who
-found a Korean-only walk through ChatGPT). Region, stay and Korean level are marked "illustrative" where we did not
-know them. The agent ran each task once between about 01:37 and 01:45 KST: the live site with headless Chromium, or
-the CLI. Link checks are one plain GET each. Full rows: [personas.csv](personas.csv).
-
-| | Persona (composite) | Interface | Answered? | First answer | Choice | Sources opened (OK / Korean-only) | Main friction |
+| Persona | Illustrative task | Interface | Outcome | First answer | Event → restaurant (estimated walk) | Sources opened / HTTP OK / Korean-only | Main friction |
 |---|---|---|---|---:|---|---|---|
-| P1 | Returning participant leaving MMCA Seoul | Live site, desktop | Yes | 5.84 s | Seoul Lantern Festival → La Cantina, 6 min | 4 (3 / 3) | Fixed demo date (Fri 11 Dec); LOCALDATA 403 |
-| P2 | Short-stay visitor who avoids Korean-only booking sites | Live site, phone | Yes | 4.40 s | SeMA Seosomun exhibition → Cheongsongok, 2 min | 4 (3 / 3) | Korean-only official page: cannot tell if booking is needed |
-| P3 | Resident who asks an AI agent | CLI `ask --json` | Yes | 2.68 s | Gwanghwamun Market → Daewonjip, 10 min | 3 (2 / 2) | JSON gives the dataset URL, not the event page |
-| P4 | Resident staying in Hongdae | Live site, phone + console | **No** | n/a | none in Hongdae | 4 (3 / 3) | `Hongdae` returns 0 rows; `ask` answers Cheonggyecheon without saying so |
-| P5 | Short-stay visitor in Sindang near DDP | CLI | Yes, event only | 3.10 s | DDP Dream in Light; nearest old restaurant 13 min | 2 (2 / 2) | `ask` ignores "DDP"; no restaurant within 10 min |
+| P1 | Returning meetup visitor leaving MMCA Seoul | Desktop 1440 × 900 | Candidate pair | 5.84 s | Seoul Lantern Festival → La Cantina (6 min) | 4 / 3 / 3 | MMCA is not in graph; fixed demo date; LOCALDATA 403 |
+| P2 | Short-stay visitor avoiding Korean-only booking | Phone 390 × 844 + console | Candidate pair; booking unknown | 4.40 s | SeMA Seosomun exhibition → Cheongsongok (2 min) | 4 / 3 / 3 | Korean-only page cannot establish booking requirements; exhibition is for the fixed Friday demo date |
+| P3 | Resident asking an AI agent about Gwanghwamun | CLI `ask --json` | Candidate pair | 2.68 s | Gwanghwamun Market → Daewonjip (10 min) | 3 / 2 / 2 | JSON gives dataset URL, not event page; restaurant hours unknown |
+| P4 | Resident staying in Hongdae | Phone + console + CLI | **No Hongdae answer** | n/a | None in Hongdae | 4 / 3 / 3 | Hongdae search: 0 rows; `ask` silently returns Cheonggyecheon instead |
+| P5 | Short-stay visitor in Sindang near DDP | CLI + follow-up queries | **Event only; dinner rule unmet** | 3.10 s* | DDP Dream in Light → nearest Ojangdong Heungnamjip (13 min; **outside** 10-minute limit) | 2 / 2 / 2 | `ask` ignores DDP; keyword and ad-hoc query needed |
 
-Result: 4 of 5 tasks returned an answer, 1 of them without a restaurant inside the 10-minute rule; Hongdae failed.
-Every working source page the personas opened was in Korean (`lang="ko"`). The three walkthroughs below are the
-earlier, more detailed runs of the same kinds of task.
+Full source-derived rows: [personas.csv](personas.csv). `answered=y` means the agent obtained an answer, including the partial P5 result; it does not mean the whole visitor task was completed. `would_go` is an illustrative agent judgment, not a visitor's stated intention. Demographics marked "illustrative" in the CSV were not measured.
+
+*Timing definitions:* browser timings run from navigation to the first displayed answer; CLI timings include process start-up. P5's 3.10 s is the supplied sum of `ask` (2.81 s, wrong location) and the keyword query (0.29 s), excluding the subsequent nearest-restaurant query, so it is not full task completion time. P4's unrelated Tonight cards loaded in 0.79 s but did not answer Hongdae; its scoped first-answer time is n/a. Do not rank these mixed-interface timings as a speed benchmark.
+
+`sources_opened` counts link checks; `sources_ok` counts HTTP 200 responses, not fact verification or language accessibility. Every source page that opened in these five runs declared Korean (`lang="ko"`). The LOCALDATA download link returned 403; the public [licence dataset page](https://www.data.go.kr/data/15045016/fileData.do) opened. A source attached to a node is not a guarantee that its current URL works.
+
+The live site's fixed demo date was 2026-12-11, while the agent ran on 2026-12-12. P2's SeMA choice is not a Saturday Tonight recommendation. The agent's CLI cross-check for P1 also returned the Lantern Festival on the run date. Walking minutes are straight-line estimates; restaurant hours are unknown. These are candidates to check, not confirmed feasible visits. The [participant protocol](user-validation.md) is still pending.
+
+## Evidence labels and next checks
+
+At MMCA Seoul (2026-11-22) and in Sindang (2026-11-25) we ran in-person user tests of an earlier version of Golmok. Those records were lost, so we claim no measured outcomes. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
+
+**Why this data scope.** For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answers under these rules on 2026-12-12; the next step is to extend coverage district by district.
+
+The next real-participant protocol will record anonymous task outcomes and source openings. We are in discussions with the Seoul Metropolitan Government to use Golmok at Seoul night-economy programs, and with Mapo Police Station to pilot it with foreign visitors in Hongdae at night, so visitors get source-backed event and late-open restaurant information at help points and campaigns.
+
+## Supplementary earlier walkthrough logs (3 tasks, not additional personas)
+
+The three detailed logs below were collected earlier on 2026-12-12 (about 01:10–01:30 KST), before the five-persona rerun above. They retain their original timings and screenshots for context; they are not three extra personas or additional visitor observations. Later presentation fixes are identified at the end.
 
 ## 1. Visitor leaving MMCA Seoul, desktop
 
@@ -112,8 +104,9 @@ this evening and an old local place to eat nearby, with sources."
    ![Licence link 403](user-scenarios/s2-4-licence-link-403-390.jpg)
 
 **Cross-check (CLI, same graph).** The Hongdae area holds 12 places: 7 attractions and 5 restaurants or cafés. The
-oldest is Hongdae Udon, licensed 1993. On 2026-12-12 no event has a `NEAR` edge to any of them, so *Tonight* cannot
-return Hongdae. `python -m golmok ask "something to do in Hongdae tonight" --date 2026-12-12` answers with the Lantern
+oldest is Hongdae Udon, licensed 1993. The later scope check found one `NEAR` edge from an active event to a Hongdae-area
+place on 2026-12-12, but it closes at 18:00 and is 14 estimated minutes away; it cannot produce a *Tonight* answer.
+`python -m golmok ask "something to do in Hongdae tonight" --date 2026-12-12` answers with the Lantern
 Festival in Jongno-gu. It does not say that nothing matched in Hongdae. Two Hongdae attraction source links on
 english.visitseoul.net (R1 Red Culture Market, R2 Busking Street) return **404**.
 
