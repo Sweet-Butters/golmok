@@ -1,4 +1,12 @@
-# Golmok
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo/golmok-horizontal-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/img/logo/golmok-horizontal-light.png">
+    <img src="docs/img/logo/golmok-horizontal-light.png" alt="Golmok" width="320">
+  </picture>
+</h1>
+
+*Golmok (골목) is Korean for "alley"; a golmok-gil (골목길) is an alley path, where Seoul's long-running local restaurants hide. Our logo traces that path under the evening moon: from an evening event to a local table.*
 
 **Introducing Golmok:** find an evening in Seoul, in English. Explore an event, a long-running local restaurant nearby, and the official sources behind the plan.
 
@@ -14,12 +22,12 @@
 <tr>
 <td width="33%" valign="top"><img src="docs/img/strip-mmca-user-test.jpg" width="100%" alt="Nine people from our community posing in the MMCA Seoul lobby during a test of an earlier Golmok version, 2026-11-22"></td>
 <td width="33%" valign="top"><img src="docs/img/strip-rating-4.6.png" width="100%" alt="5 travellers tried the live site: 4.6 out of 5 on Would you use this when travelling in Seoul? Three 5s, two 4s, 2026-12-12"></td>
-<td width="33%" valign="top"><img src="docs/img/strip-police-campaign.jpg" width="100%" alt="A community member and a local police officer holding a campaign sign asking foreign visitors to share their inconveniences in Korea; QR code and logos blurred"></td>
+<td width="33%" valign="top"><img src="docs/img/strip-police-campaign.jpg" width="100%" alt="A TripPups member and a local police officer holding a TripPups campaign sign asking foreign visitors to share their inconveniences in Korea"></td>
 </tr>
 <tr>
 <td valign="top"><b>Golmok user test (earlier version)</b>: MMCA Seoul meetup, 2026-11-22</td>
 <td valign="top">Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12</td>
-<td valign="top">Street campaign with our community and local police officers, Sinchon area, 2026-11-28</td>
+<td valign="top">Police campaign with our community at Sinchon Station, 2026-11-28 · Contacts at Mapo Police Station encouraged active promotion</td>
 </tr>
 </table>
 
@@ -110,8 +118,8 @@ Our November 2026 TripPups community conversations describe Korean-only booking 
 | **Golmok user test (earlier version)**: MMCA Seoul meetup, 2026-11-22 | **TripPups field work**: Hongdae street booth, 2026-11-01 |
 | ![Sindang restaurant owner reviewing the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept with fictional shops](docs/real_world/golmokcall_concept_demo.jpg) |
 | **Golmok user test (earlier version)**: Sindang, 2026-11-25 | GolmokCall concept, December 2026: fictional shops |
-| ![Foreign-visitor campaign with local police at Sinchon Station](docs/img/police-campaign-sinchon-redacted.jpg) | |
-| Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28 | |
+| ![Foreign-visitor campaign with local police at Sinchon Station](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
+| Police campaign with our community at Sinchon Station, 2026-11-28 | |
 
 All photos are ours and used with the consent of the people shown, including the unblurred faces in the Sinchon campaign photo.
 
@@ -119,7 +127,7 @@ Golmok started during the contest period. An early Golmok prototype was tested w
 
 ### What's next
 
-We are in discussions with the Seoul Metropolitan Government about visitor pilots. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok; pilot scope is still being discussed, with no formal partnership or institutional endorsement claimed.
+We are in discussions with the Seoul Metropolitan Government about visitor pilots. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok.
 
 Next, we want to observe foreign visitors using All of Seoul at TripPups meetups, record which sources they open using our [validation protocol](docs/user-validation.md), and extend receipts beyond Demo. Golmok can also supply the shared evidence layer for GolmokCall, our earlier night-economy concept with fictional shops.
 
