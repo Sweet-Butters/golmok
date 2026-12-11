@@ -1,0 +1,3178 @@
+[
+ {
+  "id": "ojanggalbi-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "오장갈비",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 마른내로 109 (오장동)",
+  "lat": 37.564617,
+  "lon": 127.000045,
+  "licensedSince": "1967-04-18",
+  "yearsInBusiness": 59,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "andongjang-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "안동장",
+  "nameEn": null,
+  "category": "chinese",
+  "addressKo": "서울특별시 중구 을지로 124 (을지로3가)",
+  "lat": 37.566133,
+  "lon": 126.991576,
+  "licensedSince": "1967-10-10",
+  "yearsInBusiness": 59,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "joseonok-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "조선옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 을지로15길 8 (을지로3가)",
+  "lat": 37.566854,
+  "lon": 126.993459,
+  "licensedSince": "1967-10-10",
+  "yearsInBusiness": 59,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "paldobossam-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "팔도보쌈",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 마른내로2길 32 (충무로3가)",
+  "lat": 37.563225,
+  "lon": 126.991446,
+  "licensedSince": "1967-10-19",
+  "yearsInBusiness": 59,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ojangdongheungnamjip-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "오장동흥남집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 마른내로 114 (오장동, 지하1층~지상3층)",
+  "lat": 37.564268,
+  "lon": 127.000572,
+  "licensedSince": "1968-03-02",
+  "yearsInBusiness": 58,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nampo-myeonok-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "남포면옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 을지로3길 24 (다동,지상1층)",
+  "lat": 37.567294,
+  "lon": 126.981635,
+  "licensedSince": "1968-07-06",
+  "yearsInBusiness": 58,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ganeri-ttukbaegi-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "가네리 뚝배기",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 남대문로7길 11-4 (소공동, 1층,2층, 27-3번지 지하1층)",
+  "lat": 37.563694,
+  "lon": 126.981069,
+  "licensedSince": "1968-11-21",
+  "yearsInBusiness": 58,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "daewonjip-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "대원집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 을지로3길 30-4 (다동)",
+  "lat": 37.567411,
+  "lon": 126.981653,
+  "licensedSince": "1969-06-24",
+  "yearsInBusiness": 57,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ojang-dong-hamheung-naengmyeon-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "함흥냉면",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 마른내로 108 (오장동)",
+  "lat": 37.564282,
+  "lon": 126.999914,
+  "licensedSince": "1975-02-24",
+  "yearsInBusiness": 51,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "la-cantina-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "라칸티나",
+  "nameEn": null,
+  "category": "western",
+  "addressKo": "서울특별시 중구 을지로 19, 삼성빌딩 1층 (을지로1가)",
+  "lat": 37.566314,
+  "lon": 126.979966,
+  "licensedSince": "1986-06-25",
+  "yearsInBusiness": 40,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "busanbokjip-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "부산복집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 수표로2길 25 (충무로3가,외4필지)",
+  "lat": 37.562327,
+  "lon": 126.991973,
+  "licensedSince": "1988-04-21",
+  "yearsInBusiness": 38,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eunjusikdang-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "은주식당",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 창경궁로8길 32 (주교동)",
+  "lat": 37.568685,
+  "lon": 126.999751,
+  "licensedSince": "1990-07-25",
+  "yearsInBusiness": 36,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pungnam-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "풍남",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 수표로 50-1 (을지로3가)",
+  "lat": 37.565674,
+  "lon": 126.989983,
+  "licensedSince": "1995-09-30",
+  "yearsInBusiness": 31,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "buminok-euljiro",
+  "type": "restaurant",
+  "area": "euljiro",
+  "nameKo": "부민옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 다동길 24-12 (다동,(지상1층))",
+  "lat": 37.567528,
+  "lon": 126.980174,
+  "licensedSince": "2007-01-04",
+  "yearsInBusiness": 19,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wonjohanchi-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "원조한치",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동7길 14-5 (명동1가)",
+  "lat": 37.564527,
+  "lon": 126.984602,
+  "licensedSince": "1969-01-07",
+  "yearsInBusiness": 57,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seongwon-jeonju-kongnamul-gukbap-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "성원식당",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동10길 19-10 (명동2가)",
+  "lat": 37.563026,
+  "lon": 126.985979,
+  "licensedSince": "1969-11-19",
+  "yearsInBusiness": 57,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeongdonggyoja-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "주식회사 명동교자",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동10길 10 (명동2가)",
+  "lat": 37.563424,
+  "lon": 126.985093,
+  "licensedSince": "1970-01-13",
+  "yearsInBusiness": 56,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "geuraendeu-kichin-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "그랜드 키친",
+  "nameEn": null,
+  "category": "western",
+  "addressKo": "서울특별시 중구 명동길 61 (명동1가)",
+  "lat": 37.564315,
+  "lon": 126.985644,
+  "licensedSince": "1971-03-11",
+  "yearsInBusiness": 55,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeongdongmiseongok-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "명동미성옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동길 25-11 (명동1가)",
+  "lat": 37.564169,
+  "lon": 126.983971,
+  "licensedSince": "1971-12-21",
+  "yearsInBusiness": 54,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeongdongbusanjip-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "명동부산집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동8길 11-4 (명동2가,(지상1층))",
+  "lat": 37.563137,
+  "lon": 126.984857,
+  "licensedSince": "1975-05-30",
+  "yearsInBusiness": 51,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ebeurissing-on-eo-wapeul-everything-on-a-waffle-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "에브리씽 온 어 와플(Everything on a Waffle)",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 퇴계로20길 9, 1,2,3층 (남산동2가)",
+  "lat": 37.559807,
+  "lon": 126.985787,
+  "licensedSince": "1978-11-09",
+  "yearsInBusiness": 48,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeongdonggyoja-hu-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "명동교자 후",
+  "nameEn": null,
+  "category": "bunsik",
+  "addressKo": "서울특별시 중구 명동10길 29 (명동2가, 1,2,3,4층)",
+  "lat": 37.562572,
+  "lon": 126.985757,
+  "licensedSince": "1980-02-08",
+  "yearsInBusiness": 46,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/restaurants/Myeongdong-Kyoja-EN/ENP008570",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "foreigner"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gaehwa-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "개화",
+  "nameEn": null,
+  "category": "chinese",
+  "addressKo": "서울특별시 중구 남대문로 52-5 (명동2가, 1층.2층)",
+  "lat": 37.562114,
+  "lon": 126.981813,
+  "licensedSince": "1981-01-09",
+  "yearsInBusiness": 45,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeong-dong-hamheung-myeonok-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "명동함흥면옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동10길 35-19 (명동2가, 1층~2층)",
+  "lat": 37.562769,
+  "lon": 126.985689,
+  "licensedSince": "1981-04-17",
+  "yearsInBusiness": 45,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seoulbulgogi-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "서울불고기",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동2길 57 (충무로1가)",
+  "lat": 37.560997,
+  "lon": 126.983444,
+  "licensedSince": "1982-04-08",
+  "yearsInBusiness": 44,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hadongkwan-myeongdong",
+  "type": "restaurant",
+  "area": "myeongdong",
+  "nameKo": "하동관",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 명동9길 12 (명동1가)",
+  "lat": 37.564454,
+  "lon": 126.985115,
+  "licensedSince": "2001-11-26",
+  "yearsInBusiness": 25,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gyodong-jeonseonsaeng-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "교동 전선생",
+  "nameEn": null,
+  "category": "japanese",
+  "addressKo": "서울특별시 중구 퇴계로10길 18 (회현동1가)",
+  "lat": 37.558568,
+  "lon": 126.980385,
+  "licensedSince": "1966-08-06",
+  "yearsInBusiness": 60,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "taesan-1970-seoulsicheongbonjeom-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "태산 1970 서울시청본점",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 세종대로11길 47 (서소문동)",
+  "lat": 37.561909,
+  "lon": 126.973318,
+  "licensedSince": "1972-03-31",
+  "yearsInBusiness": 54,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maknaenehoejip-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "막내네회집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 남대문시장2가길 2 (남창동)",
+  "lat": 37.559378,
+  "lon": 126.976736,
+  "licensedSince": "1972-09-26",
+  "yearsInBusiness": 54,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cheogajip-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "처가집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 세종대로14길 6-16 (태평로2가)",
+  "lat": 37.562324,
+  "lon": 126.97681,
+  "licensedSince": "1972-11-30",
+  "yearsInBusiness": 54,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "cheongsongok-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "청송옥",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 서소문로11길 14, 1층 (서소문동)",
+  "lat": 37.563478,
+  "lon": 126.973071,
+  "licensedSince": "1973-03-03",
+  "yearsInBusiness": 53,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "neongkulsikdang-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "넝쿨식당",
+  "nameEn": null,
+  "category": "chinese",
+  "addressKo": "서울특별시 중구 남대문시장길 18-10 (남창동)",
+  "lat": 37.559691,
+  "lon": 126.976961,
+  "licensedSince": "1973-05-03",
+  "yearsInBusiness": 53,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "maposeolreongtang-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "마포설렁탕",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 소공로 46, c동 116, 117호 (회현동2가, 쌍용남산플래티넘)",
+  "lat": 37.559402,
+  "lon": 126.983218,
+  "licensedSince": "1973-06-13",
+  "yearsInBusiness": 53,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yurim-myeon-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "주식회사 유림면",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 서소문로 139-1 (서소문동)",
+  "lat": 37.564245,
+  "lon": 126.976105,
+  "licensedSince": "1973-12-10",
+  "yearsInBusiness": 53,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "namdo-hansik-jeongdeunnim-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "남도한식",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 세종대로14길 22-5, 1,2층 (북창동)",
+  "lat": 37.562557,
+  "lon": 126.978069,
+  "licensedSince": "1974-09-04",
+  "yearsInBusiness": 52,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jinjuhoegwan-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "진주회관",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 세종대로11길 26 (서소문동)",
+  "lat": 37.562384,
+  "lon": 126.974488,
+  "licensedSince": "1976-10-20",
+  "yearsInBusiness": 50,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "goryeo-samgyetang-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "고려삼계탕",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 서소문로11길 1 (서소문동)",
+  "lat": 37.562997,
+  "lon": 126.972912,
+  "licensedSince": "1978-11-30",
+  "yearsInBusiness": 48,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jinjujip-namdaemun",
+  "type": "restaurant",
+  "area": "namdaemun",
+  "nameKo": "진주집",
+  "nameEn": null,
+  "category": "korean",
+  "addressKo": "서울특별시 중구 남대문시장길 22-2 (남창동,지상1,2층)",
+  "lat": 37.560022,
+  "lon": 126.977095,
+  "licensedSince": "1994-10-21",
+  "yearsInBusiness": 32,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-12",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "address_ko",
+     "category",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-12",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "umi-dakgalbi-chuncheon",
+  "type": "restaurant",
+  "area": "chuncheon",
+  "nameKo": "우미닭갈비본점",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "강원특별자치도 춘천시 금강로62번길 4 (조양동)",
+  "lat": 37.879547,
+  "lon": 127.728053,
+  "licensedSince": "1971-05-03",
+  "yearsInBusiness": 55,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=4181000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "silbi-makguksu-chuncheon",
+  "type": "restaurant",
+  "area": "chuncheon",
+  "nameKo": "실비막국수",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "강원특별자치도 춘천시 소양고개길 25 (소양로2가)",
+  "lat": 37.883615,
+  "lon": 127.72584,
+  "licensedSince": "1976-07-20",
+  "yearsInBusiness": 50,
+  "heritage": [
+   "baeknyeon"
+  ],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=4181000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15132695/fileData.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "heritage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nambu-makguksu-chuncheon",
+  "type": "restaurant",
+  "area": "chuncheon",
+  "nameKo": "본관남부막국수",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "강원특별자치도 춘천시 춘천로81번길 16, 1,2층 (약사동)",
+  "lat": 37.8723,
+  "lon": 127.724362,
+  "licensedSince": "1977-07-26",
+  "yearsInBusiness": 49,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=4181000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soyanggang-skywalk-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": null,
+  "nameEn": "Soyanggang Skywalk",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=216",
+    "publisher": "Chuncheon City",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "indoor"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "name_en",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sinchon-sujebi-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "신촌수제비",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 신촌로 87-8 (창천동)",
+  "lat": 37.555858,
+  "lon": 126.936338,
+  "licensedSince": "1971-08-11",
+  "yearsInBusiness": 55,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "minerva-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "미네르바",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 명물길 18 (창천동)",
+  "lat": 37.557646,
+  "lon": 126.937958,
+  "licensedSince": "1981-10-26",
+  "yearsInBusiness": 45,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "beolttae-sikdang-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "벌떼식당",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 신촌로20길 12 (노고산동, 1층 일부)",
+  "lat": 37.554646,
+  "lon": 126.938112,
+  "licensedSince": "1977-04-04",
+  "yearsInBusiness": 49,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "homilbat-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "호밀밭",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 신촌역로 43 (창천동,79 (지상1층))",
+  "lat": 37.558935,
+  "lon": 126.94071,
+  "licensedSince": "1983-06-29",
+  "yearsInBusiness": 43,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gami-bunsik-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "가미분식",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 이화여대8길 2, 301나호,302호 (대현동)",
+  "lat": 37.558651,
+  "lon": 126.945957,
+  "licensedSince": "1974-11-20",
+  "yearsInBusiness": 52,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sarangchae-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "사랑채",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 신촌로12가길 36 (노고산동)",
+  "lat": 37.555278,
+  "lon": 126.934526,
+  "licensedSince": "1977-10-13",
+  "yearsInBusiness": 49,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "santabi-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "산타비",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 이화여대길 26, 2층 (대현동, 별관)",
+  "lat": 37.557967,
+  "lon": 126.946091,
+  "licensedSince": "1969-08-27",
+  "yearsInBusiness": 57,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mureungdowon-sinchon",
+  "type": "restaurant",
+  "area": "sinchon",
+  "nameKo": "무릉도원",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 서대문구 이화여대2가길 24, 2층 (대현동)",
+  "lat": 37.558536,
+  "lon": 126.946253,
+  "licensedSince": "1976-02-25",
+  "yearsInBusiness": 50,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "former-sinchon-station-sinchon",
+  "type": "attraction",
+  "area": "sinchon",
+  "nameKo": "서울 구 신촌역사",
+  "nameEn": "Seoul Former Sinchon Station Building",
+  "category": null,
+  "addressKo": "서울특별시 서대문구 신촌역로 30",
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=79&ccbaAsno=0001360000000&ccbaCtcd=11&ccbaCpno=4411101360000&header=view&pageNo=1&sngl=Y",
+    "publisher": "Korea Heritage Service",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yonsei-ro-sinchon",
+  "type": "attraction",
+  "area": "sinchon",
+  "nameKo": "연세로",
+  "nameEn": "Yonsei-ro",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yonsei-underwood-hall-sinchon",
+  "type": "attraction",
+  "area": "sinchon",
+  "nameKo": "연세대학교 언더우드관",
+  "nameEn": "Underwood Hall, Yonsei University",
+  "category": null,
+  "addressKo": "서울특별시 서대문구 연세로 50",
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hongdae-udon-hongdae",
+  "type": "restaurant",
+  "area": "hongdae",
+  "nameKo": "홍대우동",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 양화로 178-8 (동교동,1층)",
+  "lat": 37.557459,
+  "lon": 126.925439,
+  "licensedSince": "1993-12-20",
+  "yearsInBusiness": 32,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "coffee-brown-hongdae",
+  "type": "restaurant",
+  "area": "hongdae",
+  "nameKo": "커피브라운",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 어울마당로 119 (동교동)",
+  "lat": 37.555439,
+  "lon": 126.923388,
+  "licensedSince": "1998-03-19",
+  "yearsInBusiness": 28,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dongboseong-hongdae",
+  "type": "restaurant",
+  "area": "hongdae",
+  "nameKo": "동보성",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 양화로19길 16 (동교동, 1층)",
+  "lat": 37.558267,
+  "lon": 126.924167,
+  "licensedSince": "1997-05-20",
+  "yearsInBusiness": 29,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kaldi-coffee-hongdae",
+  "type": "restaurant",
+  "area": "hongdae",
+  "nameKo": "칼디커피",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 와우산로29길 54 (서교동, 1,2층)",
+  "lat": 37.555967,
+  "lon": 126.927273,
+  "licensedSince": "2004-11-11",
+  "yearsInBusiness": 22,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "milo-coffee-hongdae",
+  "type": "restaurant",
+  "area": "hongdae",
+  "nameKo": "밀로커피",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울특별시 마포구 양화로18안길 36 (동교동,지상1층)",
+  "lat": 37.55705,
+  "lon": 126.926622,
+  "licensedSince": "2010-06-15",
+  "yearsInBusiness": 16,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "address_ko",
+     "lat",
+     "license_date",
+     "lng",
+     "name_ko",
+     "years_in_business"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gyeongui-line-forest-park-yeonnam-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": null,
+  "nameEn": "Gyeongui Line Forest Park (Yeontral Park)",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=14663",
+    "publisher": "VisitKorea (Korea Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/nature/Gyeongui-Line-Forest-Park_/37216",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "indoor"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hongdae-r1-red-culture-market-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": null,
+  "nameEn": "Hongdae R1 Red Culture Market",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R1%20Red%20Culture%20Market_/48932",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R1%20Red%20Culture%20Market_/48932",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "indoor"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hongdae-r2-busking-street-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": null,
+  "nameEn": "Hongdae R2 Busking Street",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-13",
+  "sources": [
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R2%20Busking%20Street_/48933",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R2%20Busking%20Street_/48933",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "indoor"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "euljiro-shutter-gallery-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "을지로 셔터갤러리",
+  "nameEn": null,
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-15",
+  "sources": [
+   {
+    "url": "https://mediahub.seoul.go.kr/archives/2000562",
+    "publisher": "Seoul Media Hub",
+    "retrievedOn": "2026-09-15",
+    "fields": [
+     "name_ko",
+     "photo_spot"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "red-road-power-plant-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": "레드로드 발전소",
+  "nameEn": null,
+  "category": null,
+  "addressKo": "서울 마포구 와우산로35길 50-4",
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://mediahub.seoul.go.kr/archives/2012857",
+    "publisher": "Seoul Media Hub",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko",
+     "photo_spot"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soyanggang-maiden-statue-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": "소양강처녀상",
+  "nameEn": "Statue of Soyanggang Maid",
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-15",
+  "sources": [
+   {
+    "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=331",
+    "publisher": "Chuncheon City",
+    "retrievedOn": "2026-09-15",
+    "fields": [
+     "name_ko",
+     "photo_spot"
+    ]
+   },
+   {
+    "url": "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=628271",
+    "publisher": "VisitKorea (Korea Tourism Organization)",
+    "retrievedOn": "2026-09-15",
+    "fields": [
+     "name_en"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pildong-art-culture-street-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "필동문화예술거리 예술통",
+  "nameEn": null,
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://mediahub.seoul.go.kr/archives/1260957",
+    "publisher": "Seoul Media Hub",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "name_ko",
+     "photo_spot"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "euljiro-underpass-photo-zone-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "을지로 지하보도 트릭아트 서울도서관 서고 계단",
+  "nameEn": null,
+  "category": null,
+  "addressKo": null,
+  "lat": null,
+  "lon": null,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://mediahub.seoul.go.kr/archives/2000506",
+    "publisher": "Seoul Media Hub",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "name_ko",
+     "photo_spot"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "g-line-book-street-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": "G-line Book Street",
+  "nameEn": "G-line Book Street",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.556524,
+  "lon": 126.928376,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kt-g-sangsangmadang-arts-space-hongik-university-kt-g-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": "KT&G 상상마당 홍대",
+  "nameEn": "KT&G Sangsangmadang Arts Space (Hongik University) (KT&G 상상마당(홍대))",
+  "category": "cultural-facility",
+  "addressKo": "서울특별시 마포구 어울마당로 65",
+  "lat": 37.550936,
+  "lon": 126.921043,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "official_hours_text"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yeonsero-yonsei-university-street-hongdae",
+  "type": "attraction",
+  "area": "hongdae",
+  "nameKo": "연세로",
+  "nameEn": "Yeonsero (Yonsei University Street)",
+  "category": "tourist-attraction",
+  "addressKo": "서울특별시 서대문구 연세로 일대",
+  "lat": 37.55578,
+  "lon": 126.936553,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ewha-womans-university-museum-sinchon",
+  "type": "attraction",
+  "area": "sinchon",
+  "nameKo": "이화여대 자연사박물관",
+  "nameEn": "Ewha Womans University Museum",
+  "category": "cultural-facility",
+  "addressKo": "서울특별시 서대문구 이화여대길 52",
+  "lat": 37.561763,
+  "lon": 126.946596,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "official_hours_text"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ewha-welcome-center-sinchon",
+  "type": "attraction",
+  "area": "sinchon",
+  "nameKo": "이화여대 자연사박물관",
+  "nameEn": "Ewha Welcome Center",
+  "category": "cultural-facility",
+  "addressKo": "서울특별시 서대문구 이화여대길 52",
+  "lat": 37.561763,
+  "lon": 126.946596,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "official_hours_text"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sungnyemun-gate-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Sungnyemun Gate",
+  "nameEn": "Sungnyemun Gate",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.559986,
+  "lon": 126.975299,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeong-dong-namdaemun-bukchang-dong-da-dong-and-mugyo-dong-s-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Myeong-dong, Namdaemun, Bukchang-dong, Da-dong and Mugyo-dong Special Tourist Zone",
+  "nameEn": "Myeong-dong, Namdaemun, Bukchang-dong, Da-dong and Mugyo-dong Special Tourist Zone",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.559977,
+  "lon": 126.975305,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bank-of-korea-money-museum-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Bank of Korea Money Museum",
+  "nameEn": "Bank of Korea Money Museum",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.562113,
+  "lon": 126.980535,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jeongdong-observatory-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Jeongdong Observatory",
+  "nameEn": "Jeongdong Observatory",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.56441,
+  "lon": 126.975527,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "deoksugung-palace-s-daehanmun-gate-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "덕수궁 대한문",
+  "nameEn": "Deoksugung Palace's Daehanmun Gate",
+  "category": "tourist-attraction",
+  "addressKo": "서울특별시 중구 세종대로 99 (정동)",
+  "lat": 37.565107,
+  "lon": 126.976591,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "official_hours_text"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seoul-museum-of-art-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Seoul Museum of Art (서울시립미술관(서소문본관))",
+  "nameEn": "Seoul Museum of Art (서울시립미술관(서소문본관))",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.564163,
+  "lon": 126.973694,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "korea-postage-stamp-museum-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Korea Postage Stamp Museum (우표박물관(구.우표문화누리))",
+  "nameEn": "Korea Postage Stamp Museum (우표박물관(구.우표문화누리))",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.561569,
+  "lon": 126.982149,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "appenzeller-noble-memorial-museum-namdaemun",
+  "type": "attraction",
+  "area": "namdaemun",
+  "nameKo": "Appenzeller Noble Memorial Museum",
+  "nameEn": "Appenzeller Noble Memorial Museum",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.563546,
+  "lon": 126.972449,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myeongdong-cathedral-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "Myeongdong Cathedral",
+  "nameEn": "Myeongdong Cathedral",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.563313,
+  "lon": 126.987281,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chojun-textile-quilt-art-museum-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "초전섬유·퀼트박물관",
+  "nameEn": "Chojun Textile & Quilt Art Museum",
+  "category": "cultural-facility",
+  "addressKo": "서울특별시 중구 퇴계로18길 66 (남산동1가)",
+  "lat": 37.558183,
+  "lon": 126.984249,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seoul-plaza-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "Seoul Plaza",
+  "nameEn": "Seoul Plaza",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.56571,
+  "lon": 126.978016,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hikr-ground-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "HiKR Ground",
+  "nameEn": "HiKR Ground",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.568582,
+  "lon": 126.981643,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seoul-metropolitan-library-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "Seoul Metropolitan Library",
+  "nameEn": "Seoul Metropolitan Library",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.566599,
+  "lon": 126.978371,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "myungbo-art-hall-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "Myungbo Art Hall",
+  "nameEn": "Myungbo Art Hall",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.564746,
+  "lon": 126.993203,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "euljiro-nogari-alley-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "Euljiro Nogari Alley",
+  "nameEn": "Euljiro Nogari Alley",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.56633,
+  "lon": 126.992664,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bosingak-belfry-myeongdong",
+  "type": "attraction",
+  "area": "myeongdong",
+  "nameKo": "보신각터",
+  "nameEn": "Bosingak Belfry",
+  "category": "tourist-attraction",
+  "addressKo": "서울특별시 종로구 종로 54",
+  "lat": 37.569815,
+  "lon": 126.983576,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nkdb-north-korean-human-rights-exhibition-hall-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "NKDB North Korean Human Rights Exhibition Hall",
+  "nameEn": "NKDB North Korean Human Rights Exhibition Hall",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.569726,
+  "lon": 126.987406,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tapgol-park-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "Tapgol Park",
+  "nameEn": "Tapgol Park",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.571059,
+  "lon": 126.988301,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "seosulla-gil-road-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "서순라길",
+  "nameEn": "Seosulla-gil Road",
+  "category": "tourist-attraction",
+  "addressKo": "서울특별시 종로구 종로 150-3 (종로3가)",
+  "lat": 37.570421,
+  "lon": 126.994217,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "official_hours_text"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dynamic-maze-insa-dong-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "Dynamic Maze (Insa-dong) (다이나믹 메이즈 (서울 인사동점))",
+  "nameEn": "Dynamic Maze (Insa-dong) (다이나믹 메이즈 (서울 인사동점))",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.571884,
+  "lon": 126.987203,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "alive-museum-insa-dong-branch-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "한국미술관",
+  "nameEn": "Alive Museum (Insa-dong Branch) [박물관은 살아있다(인사동점)]",
+  "category": "cultural-facility",
+  "addressKo": "서울특별시 종로구 인사동길 12 (인사동)",
+  "lat": 37.571884,
+  "lon": 126.987203,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "namsangol-hanok-village-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "Namsangol Hanok Village",
+  "nameEn": "Namsangol Hanok Village",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.559125,
+  "lon": 126.994006,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "insadong-cultural-street-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "Insadong Cultural Street",
+  "nameEn": "Insadong Cultural Street",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.572631,
+  "lon": 126.986023,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "haepungbuwongun-yun-taekyeong-s-jaesil-euljiro",
+  "type": "attraction",
+  "area": "euljiro",
+  "nameKo": "해풍부원군윤택영댁재실",
+  "nameEn": "Haepungbuwongun Yun Taekyeong's Jaesil",
+  "category": "tourist-attraction",
+  "addressKo": "서울특별시 중구 퇴계로34길 28",
+  "lat": 37.558364,
+  "lon": 126.994403,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en"
+    ]
+   },
+   {
+    "url": "https://www.data.go.kr/data/15101578/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_ko",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chuncheon-myeongdong-street-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": "Chuncheon Myeongdong Street",
+  "nameEn": "Chuncheon Myeongdong Street",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.880048,
+  "lon": 127.727549,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chuncheon-art-gallery-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": "Chuncheon Art Gallery",
+  "nameEn": "Chuncheon Art Gallery",
+  "category": "cultural-facility",
+  "addressKo": null,
+  "lat": 37.882479,
+  "lon": 127.73116,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chuncheondaegyo-bridge-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": "Chuncheondaegyo Bridge",
+  "nameEn": "Chuncheondaegyo Bridge",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.8861,
+  "lon": 127.713911,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gongjicheon-stream-gold-scales-theme-street-chuncheon",
+  "type": "attraction",
+  "area": "chuncheon",
+  "nameKo": "Gongjicheon Stream (Gold Scales Theme Street) (공지천(황금비늘테마거리))",
+  "nameEn": "Gongjicheon Stream (Gold Scales Theme Street) (공지천(황금비늘테마거리))",
+  "category": "tourist-attraction",
+  "addressKo": null,
+  "lat": 37.874648,
+  "lon": 127.709496,
+  "licensedSince": null,
+  "yearsInBusiness": null,
+  "heritage": [],
+  "lastCheckedOn": "2026-09-16",
+  "sources": [
+   {
+    "url": "https://www.data.go.kr/data/15101753/openapi.do",
+    "publisher": "Public Data Portal (data.go.kr)",
+    "retrievedOn": "2026-09-16",
+    "fields": [
+     "address_en",
+     "category",
+     "lat",
+     "lng",
+     "name_en",
+     "name_ko",
+     "official_hours_text"
+    ]
+   }
+  ]
+ }
+]

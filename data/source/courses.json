@@ -1,0 +1,132 @@
+[
+ {
+  "id": "sinchon-college-student",
+  "titleEn": "Sinchon like a Korean college student",
+  "titleKo": "한국 대학생처럼 신촌 걷기",
+  "theme": "college-student",
+  "area": "sinchon",
+  "curatedBy": "author (TripPups prior work)",
+  "stops": [
+   {
+    "order": 1,
+    "originalOrder": 1,
+    "placeId": "former-sinchon-station-sinchon"
+   },
+   {
+    "order": 2,
+    "originalOrder": 2,
+    "placeId": "sinchon-sujebi-sinchon"
+   },
+   {
+    "order": 3,
+    "originalOrder": 3,
+    "placeId": "yonsei-ro-sinchon"
+   },
+   {
+    "order": 4,
+    "originalOrder": 4,
+    "placeId": "minerva-sinchon"
+   },
+   {
+    "order": 5,
+    "originalOrder": 6,
+    "placeId": "yonsei-underwood-hall-sinchon"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "yeonnam-hongdae-couple",
+  "titleEn": "Yeonnam & Hongdae like a Korean couple",
+  "titleKo": "한국 연인처럼 연남·홍대 걷기",
+  "theme": "couple-date",
+  "area": "hongdae",
+  "curatedBy": "author (TripPups prior work)",
+  "stops": [
+   {
+    "order": 1,
+    "originalOrder": 1,
+    "placeId": "gyeongui-line-forest-park-yeonnam-hongdae"
+   },
+   {
+    "order": 2,
+    "originalOrder": 2,
+    "placeId": "hongdae-udon-hongdae"
+   },
+   {
+    "order": 3,
+    "originalOrder": 3,
+    "placeId": "hongdae-r1-red-culture-market-hongdae"
+   },
+   {
+    "order": 4,
+    "originalOrder": 4,
+    "placeId": "coffee-brown-hongdae"
+   },
+   {
+    "order": 5,
+    "originalOrder": 5,
+    "placeId": "hongdae-r2-busking-street-hongdae"
+   }
+  ],
+  "sources": [
+   {
+    "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+    "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/nature/Gyeongui-Line-Forest-Park_/37216",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R1%20Red%20Culture%20Market_/48932",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   },
+   {
+    "url": "https://english.visitseoul.net/attractions/Hongdae%20R2%20Busking%20Street_/48933",
+    "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   },
+   {
+    "url": "https://english.visitkorea.or.kr/svc/sp/HallyuNew/contentsView.do?dataSetId=70&vcontsId=228864",
+    "publisher": "VisitKorea (Korea Tourism Organization)",
+    "retrievedOn": "2026-09-13",
+    "fields": [
+     "stop places"
+    ]
+   }
+  ]
+ }
+]

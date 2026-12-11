@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.cache/
+*.auth-token
+*.rl.lock
+.pytest_cache/
+.env
+.env.*
+scratch/
