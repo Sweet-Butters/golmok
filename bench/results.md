@@ -4,7 +4,7 @@
 - **Without:** no MCP servers, web search and fetch disabled, no file or shell tools, empty working folder.
 - **With:** the same, plus the `golmok` MCP server from `.mcp.json` (read-only, `--safe`) and `AGENT_NOTES.md`.
 - **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` (the same citation and "say unknown" rules as `AGENT_NOTES.md`).
-- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`. The scorer checks the final JSON, not all natural-language claims. In b11, both graph runs and flat r1 call a two-leg chain “4 legs”; the structured routes still pass. These scores are not a full prose-accuracy audit.
+- Scored by `bench/score.py` against the immutable snapshot in `data/golmok.rl`, without receipt eligibility. Raw answers: `bench/runs/`. All four b11 prose answers call a two-leg chain “4 legs”; their JSON routes still pass. See the separate [46-answer semantic review](semantic_review.md). This score is not current-world availability or full prose accuracy.
 
 | Check | Without Golmok (no tools) | With Golmok (graph over MCP) | Flat files (same data, Read/Grep) |
 |---|---:|---:|---:|
@@ -81,5 +81,17 @@ Four questions (`bench/questions_multihop.json`) that need chains of event → r
 | b12 | reach | seoul-157652, seoul-159756, seoul-159960 | 1.0, 1.0 | 1.0, 1.0 |
 | b13 | shared | seoul-157652 + seoul-159756 | 1.0, 1.0 | 1.0, 1.0 |
 | b14 | reach | nothing | 1.0, 1.0 | 1.0, 1.0 |
+
+### Recorded cost per question (USD, each run)
+
+| Question | Graph | Flat |
+|---|---:|---:|
+| b11 | $0.467, $0.448 | $0.820, $0.823 |
+| b12 | $0.394, $0.329 | $0.670, $0.845 |
+| b13 | $0.316, $0.274 | $0.610, $0.531 |
+| b14 | $0.381, $0.354 | $0.289, $0.287 |
+
+The graph saved about 39% query-time cost and 33% time in this recorded aggregate only. b14 is cheaper with flat files in both runs. Graph receives derived weekday fields, NEAR distance tables and indexes; flat uses raw records with Read/Grep/Glob and no calculation tools. Preprocessing cost is excluded. n=4 questions × 2 repeats is not 8 independent scenarios. Tokens, cache use and tool payload sizes were not recorded. A baseline with the same derived tables and a calculation tool remains unmeasured. No general graph-versus-SQL claim follows.
+
 
 - n = 4 questions is tiny. The data is small too: on 2026-12-11 only 5 of the 39 events listed for that Friday have any chain at all, so these questions are close to the whole multi-hop space of this snapshot, and both arms can read all of it.

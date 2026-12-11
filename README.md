@@ -1,44 +1,25 @@
 # Golmok
 
-**Golmok: Seoul tonight, with receipts.**
+![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
 
-**Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" opens a Relate-native clone in
-OPFS and runs the same Cypher; "Try your own Cypher" is a read-only console over the same in-browser store,
-with examples for a multi-hop path, vector `SEARCH` and full-text `SEARCH`). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
+**Seoul tonight, with receipts.** Connect an exhibition to nearby food, with a public source on every step.
+When an official page disagrees, its receipt changes the recommendation: the disputed Seoul Plaza concert
+is excluded, and the market walk takes the Lantern Festival route instead. Original facts remain unchanged.
 
-> **Data date.** The event listings are a snapshot of Seoul Open Data (OA-23041) **retrieved 2026-11-04**. The demo
-> date is **2026-12-11** (a Friday). Every query takes the date as a `$date` parameter (defaults in
-> `queries/params.json`), so you can ask about another day, but the listings will not be newer than the snapshot.
+[Live demo](https://golmok-seoul.vercel.app) · [Run locally](#setup-and-run) · [Recorded video](https://youtu.be/80yPW52WySE)
+(the recording predates receipt-aware routing; see the current demo and diagram above).
 
-Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and it either guesses or declines.
-Golmok puts 209 Seoul Open Data event listings, 90 Seoul places from government licence and tourism records,
-walking distances, and the source of every field into one committed Relate file. What the graph gives an agent:
+> Event snapshot: **2026-11-04**. Demo date: **2026-12-11**, passed as `$date`.
+> 503 fact nodes + 8 verification nodes; 51 restaurants in five Seoul areas. Restaurant hours are unknown.
+> Walks use straight-line estimates. Confirmed receipts check event title/dates only.
 
-- **A path with a public source on every hop.** Event → venue → a restaurant licensed in 1973, two minutes' walk
-  away → the government file each fact came from (`SOURCED_FROM {retrievedOn, fields}`).
-- **Multi-hop walks in one Cypher pattern.** "From this exhibition, which other events tonight can I reach on
-  foot through decades-old restaurants?" is one quantified path pattern. With flat files an agent has to read every
-  record and work out the distances itself. In our multi-hop bench its structured routes passed, at about 1.6 times the cost
-  and 1.5 times the time.
-- **One `.rl` file, same answers everywhere:** the relate CLI, Relate's MCP server in `--read-only --safe` mode,
-  and the browser (Relate WASM) return the same rows for the same query.
-- **Re-check with receipts.** `python -m golmok recheck` (or a verifier agent over MCP) fetches the official page
-  behind stale facts and adds a `Verification` node per fact in its own transaction, never touching the fact. On
-  2026-12-11 it found that the Seoul Plaza concert's page now ends on 2026-10-21 while our snapshot says 12-31; that
-  receipt now rides along with "Tonight". Every reader of the same file sees it. [Details](#re-check-with-receipts-an-agent-write-back-loop),
-  and [why Relate](#why-relate-not-flat-files-not-a-neo4j-server).
-- **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
-  over MCP can still follow "more like this".
-- **Similar structured-answer scores with the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
-  and 1.0 vs 1.0 on 4 multi-hop questions (2 runs each). We do not claim the graph is more accurate. On the multi-hop questions
-  the graph arm was cheaper and faster ($0.37 vs $0.61 and 35 s vs 52 s per answer, both arms run side by side);
-  on the 10 one-hop questions it was not ($3.86 vs $3.69 in total).
+The same Cypher runs in Python, CLI, read-only MCP and the browser. **Verify query parity** compares all rows of
+four displayed questions with the CLI export; it does not certify current event availability. The browser opens a
+Relate-native OPFS clone of `data/golmok.rl`; a labelled export rebuild is the fallback. [Browser details](web/README.md).
 
-If a fact has no open source, it is not in the graph and the agent says it doesn't know.
-
-"Golmok" (골목) means alley, where these places are.
-
-Real public records → one Relate file (`data/golmok.rl`) → wherever the agent asks (Cypher, Python, MCP).
+The historical benchmark measures structured snapshot answers, not current recommendations: one-hop graph
+0.900 / flat 0.925; multi-hop 1.0 / 1.0. Graph cost was lower only in the recorded multi-hop aggregate, under the
+stated tool restrictions. [Results and limits](bench/results.md) · [46-answer prose review](bench/semantic_review.md).
 
 ### Why a graph
 
@@ -87,17 +68,17 @@ place, with a depth counter, an array of visited events to stop cycles, the week
 then a second pass that unnests the path and joins `sourced_from` per hop. That is doable, not impossible; with
 flat files and no code, an agent would have to do it by hand. In the graph the leg is written once, as the shape
 you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
-two legs from the Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot); no
+two legs from the Seoul Museum of Art exhibition (via 유림면 → Lantern Festival → 대원집, 28 estimated minutes on foot); no
 single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
-`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the native OPFS clone (3 rows
-each, same paths in the same order; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
+`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the native OPFS clone (2 receipt-aware rows
+each, same paths in the same order; timings vary by runtime and cache). Honest limits: the graph is small (503 nodes), most questions here are
 1–2 hops, and `NEAR` is a precomputed straight-line join (up to 1,000 m) that a SQL table could hold just as well.
 
 **How much multi-hop is there, really? Very little.** On 2026-12-11, 44 of the 209 listed events are within their
-dates, 39 list that Friday in their schedule, and 22 are on in the evening. Only 5 of the 39 have a restaurant
-licensed 30+ years ago within a 10-minute walk, and those 5 are the only events with any walk chain (SeMA
+dates, 39 list that Friday in their schedule, and 22 are on in the evening. Before applying receipt exclusions, only 5 of the 39 have a restaurant
+licensed 30+ years ago within a 10-minute walk, and those 5 are the snapshot events with any walk chain (SeMA
 Seosomun, Seoul Plaza, the Lantern Festival, Gwanghwamun Market, and the Seoul Museum of History, which closes at
-18:00 and so can start a chain but is never a stop on one). Exactly one pair needs two legs (SeMA ↔ Gwanghwamun Market) and no chain needs three. The reason is
+18:00 and so can start at that location but is never an evening destination). Seoul Plaza is now excluded by its latest receipt. Exactly one pair needs two legs (SeMA ↔ Gwanghwamun Market) and no chain needs three. The reason is
 coverage, not the query: the restaurants come from licence records for five areas only (51 restaurants in
 Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae), while the events are spread over all of Seoul and the
 listing is a 2026-11-04 snapshot. The pattern would find more with more areas; this snapshot has one cluster
@@ -105,13 +86,15 @@ around City Hall.
 
 ## Re-check with receipts (an agent write-back loop)
 
-Our bench says flat files answer as accurately as the graph. What a flat folder cannot do well is take **writes from
-an agent while other agents read**, with a record of who checked what. Golmok now does that, in the same file:
+Golmok keeps provenance and agent-written verification receipts in the same file. Readers and the writer use a
+sequential handoff: stop persistent readers, write and close the verifier, then restart readers. Each receipt records
+who checked which fields. Flat files could implement a similar log with their own locking and transaction code.
 
 ```bash
-python -m golmok audit                  # before: 209 of 209 event facts are past their 14-day re-check
-python -m golmok recheck --limit 3      # fetch the official page of the 3 stalest facts, write one receipt each
-python -m golmok receipts               # any read-only opener sees them at once (also queries/07_receipts.cypher)
+python -m golmok audit                  # 202 due; 7 title/date confirmations; other fields retain snapshot age
+python -m golmok candidates --limit 3    # selection, freshness and retry dates; no fetch
+python -m golmok recheck --limit 3      # fetch highest-priority due events eligible to retry; write receipts
+python -m golmok receipts               # after writer close; persistent MCP readers must restart
 python -m golmok facts-check --against 052f5bc   # facts before == facts now; only receipts were added
 ```
 
@@ -120,6 +103,11 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
   `-[:USED_SOURCE {url}]->(:Source)`, with `outcome` `confirmed`, `changed` or `unreachable`. The trust audit
   (`03_trust_audit.cypher`), "Tonight" (`01`) and the evening walk (`05`) read the **latest** receipt of each fact:
   only `confirmed` makes a fact fresh again; `changed` stays due and is counted on its own.
+- **Selection and retry.** Only a latest confirmed receipt refreshes title/date freshness. Changed/unreachable
+  remain due, with a separate one-calendar-day retry delay; explicit `--ids` overrides it. `candidates` exposes
+  `lastAttempt`, `lastConfirmed`, `freshnessOn`, `nextRetry`, `isDue`, and `retryReady`. Audit has 202 due event
+  records; one is deferred today, leaving 201 automatic candidates. Rank: active, evening, qualifying nearby
+  restaurants (30+ year licence and ≤10 estimated minutes), oldest freshness, id. Coverage is Events only.
 - **The writer** (`golmok/recheck.py`): fetches each fact's official page with the store closed (robots.txt with
   RFC 9309 longest-match rules, one request per 2 s per host, 15 s timeout, no API key), then opens `data/golmok.rl`
   as the single writer and commits **one transaction per fact** (the commit returns Relate's bookmark, e.g.
@@ -128,19 +116,21 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
 - **What it found on 2026-12-11** (real run, `culture.seoul.go.kr`): 4 of 5 checked events confirmed (title and
   dates on the official page). One **changed**: the page for "2026 Culture Flows at Seoul Plaza" now lists
   2026-05-06 ~ 2026-10-21, while our 2026-11-04 snapshot says it runs to 2026-12-31. The fact is left as published;
-  its receipt says the official page disagrees, and "Tonight" now carries that receipt next to the event
-  (`eventCheck`), so an agent can warn instead of sending someone to a finished concert.
+  its receipt records the unresolved disagreement. Tonight, course extensions, every walk stop and the hero exclude
+  latest changed/unreachable events. “Excluded after re-check” reveals the preserved fact and receipt. The official
+  page also contains conflicting body text, so we do not claim a definitive real-world end date.
 - **Single writer, honestly.** Relate's single-file store is **one writer or many readers**. With the default
-  per-fact commit the store is locked for about 50 ms per receipt, and 9 of 9 `relate query --read-only` reads made
+  per-fact commit the store is locked for about 50 ms per receipt, and 9 of 9 short-lived `relate query --read-only` reads made
   during a 3-fact run succeeded. With `--hold-lock` (writer open for the whole run) a second writer gets
   `storage locked` and exit code 5 (the relate CLI's code for a lock conflict; `python -m golmok recheck` returns 5
-  too), and so does a read-only opener until the writer closes. Python readers (`golmok.db.open_read_only`) wait up
-  to 10 s for a commit to finish.
+  too), and so does a read-only opener until the writer closes. Python CLI readers wait up to 10 s with exponential backoff (50 ms to 500 ms), then exit 5 with a clear message.
+  The stock Relate CLI/MCP do not inherit this wrapper. Stop persistent reader MCP → run and close verifier → restart
+  reader MCP. `python scripts/check_lock_handoff.py` verifies this sequential handoff on a disposable copy. The 9/9
+  transient reads above are a historical observation, not a concurrent-reader guarantee.
 - **A verifier agent.** `.mcp.verifier.json` opens the store **without** `--read-only` but with `--safe`.
   `VERIFIER_NOTES.md` allows only `CREATE` of receipts. Relate's `--safe` does not refuse `SET` or `DELETE`
   (measured on 1.6.0), so a Claude Code PreToolUse hook (`scripts/verifier_guard.py`) accepts only the exact parameterized
-  receipt statement documented in `VERIFIER_NOTES.md` (all values supplied as parameters), and `facts-check` proves afterwards that no
-  fact changed. One real session (`scripts/record_verifier_session.sh`, `claude -p`, Claude Sonnet 5.5, **$0.23**,
+  receipt statement documented in `VERIFIER_NOTES.md` (bound value names, types, outcomes and field scope are validated), and `facts-check` detects changes afterwards. This hook is not a database ACL. One real session (`scripts/record_verifier_session.sh`, `claude -p`, Claude Sonnet 5.5, **$0.23**,
   31 s, 8 turns) found 3 stale events, fetched each page with `python -m golmok probe`, and wrote 3 `confirmed`
   receipts in 3 `write_cypher` calls. The transcript is `web/public/data/verify_session.json`. Right after it exited,
   the read-only MCP server (`scripts/check_mcp.py`) returned all 8 receipts from `07_receipts.cypher`. The agent never
@@ -176,7 +166,7 @@ We run TripPups, small in-person meetups for foreign visitors in Seoul. In Novem
 | ![A long-running restaurant owner in Sindang reading the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept demo (fictional shops)](docs/real_world/golmokcall_concept_demo.jpg) |
 | A restaurant owner in Sindang reviewing our one-pager | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
 
-Photos are our own and are used with the consent of the people shown. Next, we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
+These photos show prior TripPups context, not measured Golmok user outcomes. Photos are our own and are used with the consent of the people shown. Next, we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
 
 ## Use case
 
@@ -198,8 +188,8 @@ Four fixed questions show it in the web view (all in `queries/`, all run without
 | **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180, course curation 365)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
 | **Evening walk (multi-hop):** from one event, which other events on that evening can I reach on foot through decades-old restaurants (1–3 legs)? | quantified path `((Event)-[:NEAR]->(Restaurant)<-[:NEAR]-(Event)){1,3}`, with `SOURCED_FROM` receipts for every hop |
 
-On 2026-12-11, "Tonight" returns 4 different events (SeMA exhibition until 21:00, Seoul Plaza concert until
-19:30, Seoul Lantern Festival and Gwanghwamun Market until 23:00) with 2 restaurants each. "Extend a course"
+On 2026-12-11, receipt-aware "Tonight" returns 3 different events (SeMA exhibition until 21:00,
+Seoul Lantern Festival and Gwanghwamun Market until 23:00), with 2 restaurants each. The disputed concert is excluded. "Extend a course"
 returns 3 rows (2 distinct events), all in Mapo-gu, 980–1,150 m from a Sinchon or Hongdae course stop; that is all the listing has
 within a walk of those stops that week. Two more queries: `04_more_like_this.cypher` (vector `SEARCH` from a stored
 embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"`).
@@ -266,12 +256,14 @@ is right (including declining on the DDP question).
 | Per answer: cost / time / turns | $0.61 / 52 s / 4.8 | $0.37 / 35 s / 7.0 |
 
 - **Same structured score: both arms passed every JSON check in both runs.** This does not certify every prose claim.
-  In b11, both graph runs and flat r1 say “4 legs” for what the prompt defines as a two-leg event–restaurant–event
-  chain; graph r1 and flat r1 also say no two-leg route works. Their JSON routes are valid, so the scorer still
-  awards 1.0. A full prose-accuracy audit remains undone. “Flat files lose the joins” is not what we measured.
-- **The graph arm cost about 40% less and took about a third less time per answer**, with more but smaller turns
-  (a few `LIMIT`ed Cypher queries instead of reading whole files). Same time, same model, 2 runs: a firmer
-  comparison than the one-hop cost numbers, but still n = 4.
+  All four b11 prose answers call a two-leg chain “4 legs”; three also deny a two-leg route. Their JSON routes
+  pass, so historical scores stay 1.0. [The separate 46-answer semantic review](bench/semantic_review.md) discloses
+  prose failures, constraint failures and licence wording. Current recommendations exclude the disputed concert.
+- **Recorded aggregate query-time cost was about 39% lower and time 33% lower for graph** in this tool setup.
+  Flat was cheaper on b14 in both runs. Graph had precomputed distances, weekday fields and indexes; flat had raw
+  files and Read/Grep/Glob without calculation tools. Preparation cost is excluded. Tokens/cache/tool payloads
+  were not recorded. Four questions × two repeats are not eight independent scenarios. Same-derived-table
+  flat/SQLite plus calculation-tool controls remain unmeasured; no general graph-versus-SQL claim follows.
 - Small on purpose and small by necessity: these 4 questions cover most of the multi-hop space this snapshot holds
   (see "How much multi-hop is there" above). On a graph this size, everything fits in a model's context; the cost
   gap is what we would expect to grow with the data, but we did not measure that.
@@ -386,7 +378,7 @@ a date string needs its quotes; a missing parameter is an error. Each file's par
 `python -m golmok query` returns the same 8 rows, one field per line. Expected `relate` output (first rows, trimmed):
 
 ```
-rows[8]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,placeId,restaurant,restaurantKo,restaurantNameSource,years,licensedSince,meters,walkMin,...
+rows[6]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,placeId,restaurant,restaurantKo,restaurantNameSource,years,licensedSince,meters,walkMin,...
   seoul-159756,[SeMA Seosomun] Lynn Hershman Leeson: My [I]s,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,화-목 10:00~20:00 / 금 10:00~21:00 …,21:00,v_ccb3d259,Seoul Museum of Art Seosomun Main Building,서울시립미술관 서소문본관,cheongsongok-namdaemun,Cheongsongok,청송옥,machine-translated,53,1973-03-03,89,2,...
   seoul-157652,2026 Culture Flows at Seoul Plaza,2026 문화가 흐르는 서울광장,concert,18:00 ~ 19:30,19:30,v_67eebd92,Seoul Plaza,서울광장,yurim-myeon-namdaemun,Yurim Myeon,주식회사 유림면,machine-translated,53,1973-12-10,186,3,...
 ```
@@ -447,7 +439,7 @@ areas; event listings snapshot 2026-11-04; no opening hours, menus, prices or re
 A real recorded session on the current graph is in `web/public/data/mcp_session.json` (`claude -p` with
 `.mcp.json`, Claude Sonnet 5.5, $0.21, trimmed only by the converter): asked for every event still on that evening
 within walking legs of SeMA Seosomun, the agent writes one quantified path pattern over `read_cypher`, hits an
-`apoc` function Relate does not have, drops it, and answers with the same three routes as `05_walk_chain.cypher`
+`apoc` function Relate does not have, drops it, and answers with three snapshot routes (the recording predates receipt exclusions; current `05` returns two routes)
 (including the two-leg one to Gwanghwamun Market via 대원집), the source and retrieval date for every stop, and
 "opening hours aren't in the graph". To record your own: `scripts/record_mcp_session.sh` (`MODEL=sonnet` to pick a
 model).
@@ -553,3 +545,15 @@ Claude Opus 5.5 for the benches and Claude Sonnet 5.5 for the displayed MCP/veri
 ## License
 
 Code: MIT (see `LICENSE`). Data: the terms of each source (see `DATA_SOURCES.md`).
+
+## Receipt-aware regression, without another model call
+
+`python -m unittest -v tests.test_recheck.CommittedStoreTests` checks that the market path changes from 23 to
+28 estimated minutes via the Lantern Festival, that changed/unreachable start and intermediate events are excluded,
+that a later confirmed receipt restores eligibility, that future receipts are ignored, and that course extensions
+follow the same policy. All fact fingerprints remain unchanged. This deterministic policy regression is separate
+from the historical LLM scores; no new accuracy or cost result is claimed.
+
+See [bench semantic review](bench/semantic_review.md) for all 46 saved answers, including all four b11 prose failures.
+See [user validation protocol](docs/user-validation.md) for the uncompleted participant study. No user outcomes,
+new official-page checks, deployment, video upload or Devpost submission are claimed by these local fixes.

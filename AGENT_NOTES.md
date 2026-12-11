@@ -61,7 +61,17 @@ behind each fact. The `golmok` MCP server (`.mcp.json`) serves it read-only with
     licence record) and `yearsInBusiness` (as of 2026-12-11).
 12. **Re-check receipts.** Some facts carry a `(:Verification)-[:VERIFIES]->(fact)` receipt: someone fetched the
     official page later and recorded `outcome` (`confirmed` / `changed` / `unreachable`), `checkedAt`, `note`, `url`.
-    Use the latest one (`ORDER BY v.checkedAt DESC LIMIT 1`). If it is `changed`, say so and quote its `note`
+    Use the latest one (`ORDER BY v.checkedAt DESC, v.id DESC LIMIT 1`). If it is `changed`, say so and quote its `note`
     (the official page now lists something else); do not present the stored value as current. If it is
     `confirmed`, you may say "re-checked on <date>". `queries/07_receipts.cypher` lists them all. You cannot write
     receipts from this read-only server; the verifier does that (`VERIFIER_NOTES.md`).
+
+13. **Recommendation eligibility:** exclude an Event when its latest receipt on/before `$date` is `changed` or
+    `unreachable`, including the starting event and every intermediate stop. Preserve facts and receipts. Use
+    `01`, `02`, `05` as the executable policy; `07` remains a historical receipt list. Unchecked listings can be
+    candidates but are not confirmed visits. Confirmed receipts cover `fieldsChecked` (title/date only), never
+    schedule, fee, location or restaurant hours. A start event may be a departure location after its listed closing
+    time; label that explicitly rather than promising a visit.
+14. **Lock lifecycle:** stop the persistent read-only MCP before the verifier opens; close the verifier before
+    restarting readers. Python CLI commands retry brief lock conflicts up to 10 s; stock Relate MCP does not.
+    `python scripts/check_lock_handoff.py` reproduces the handoff on a disposable copy, without a model call.

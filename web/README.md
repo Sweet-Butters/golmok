@@ -30,10 +30,10 @@ npm run preview    # serves dist/ on http://localhost:4173
 - **Question cards** (`tonight`, `extend_course`, `trust_audit`, `walk_chain`): the question in English and Korean, query time and ranked answers. Each answer card shows:
   - the kind in English and the English name (MT badge when machine-translated, dotted underline when romanized), with the Korean original next to it;
   - walk time and "licensed in YYYY (city business licence)";
-  - for `extend_course`, the course stop and the route, either "same district as a stop" or "similar to an event once held next to a stop";
+  - for `extend_course`, the nearest course stop and computed straight-line distance ≤1,200 m to the venue;
   - for `trust_audit`, the audit line: facts, age and re-check period.
 - **Graph**: the answer subgraph, laid out by hop. Clicking an answer lights up its path with animated edges and numbered hop labels such as "② 2 min walk". `SIMILAR_TO` edges are hidden by default, except when they are on the selected path; a checkbox shows them. "Whole graph" shows every node, with the selected path lit.
-- **Receipts**: for the selected answer, the latest Verification per fact shows outcome (`confirmed`, `changed`, `unreachable`), checkedAt, checker (`agent` or `script`), method, note and official source link. Receipt data can come from `graph.verifications`, top-level `questions.verifications` or the answer. A changed event always gets an amber warning at the top of its answer card: **Re-check found the official page changed — verify before going**. Source receipts still show publisher, retrieval date, age, backed node and optional fields.
+- **Receipts**: latest Verification per fact, including outcome, checkedAt, checker, method, fieldsChecked, note and official link. Latest changed/unreachable events are excluded from operational recommendations. “Excluded after re-check” reveals the preserved facts and receipts. Confirmed badges name the title/date scope; source retrieval age is separate.
 - **Map**: the path nodes that have lat/lon, numbered in hop order. Each `NEAR` walk is drawn as an animated line labelled with its walk time.
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
   - **▶ Run live in your browser** opens the Relate-native clone from OPFS and runs the same Cypher with the question's `params`. It shows live/export row counts, source hash, LSN, actual mode and measured timings. The WASM bundle (about 9.5 MB) downloads only on the first run.
@@ -110,7 +110,19 @@ $env:RELATE_CLI = 'C:/path/to/relate.exe'
 npm run test:browser -- http://127.0.0.1:4173/ C:/path/to/screenshots
 ```
 
-The test requires an installed Chromium and Relate 1.6.0. It compares all seven CLI-exported queries and every actual console chip, including complete row values and order, in headless Chromium with real OPFS. It also checks the Verify result, read-only guard, changed warning, recorded transcript, labelled fallback and visible checksum failure. The optional screenshot directory receives the three requested captures and a JSON report with measured timings. On the implementation machine Chromium 160 returned 8/3/10/5/3/3/8 rows for queries 01–07; all matched. Initialization took 288 ms and fetch/seed/open/counts took 172 ms in that run; timings vary by machine.
+The test requires installed Chromium and Relate 1.6.0. It compares all seven CLI-exported queries and nine actual console chips, including every row and its order. It also checks Verify query parity, receipt exclusions and the 28-minute alternate route, mobile ordering, console error recovery, real OPFS, labelled fallback and visible checksum failure. It asserts zero page/console errors. Optional output includes two after-fix screenshots and a JSON report. Chromium 160 returned 6/3/10/5/2/3/8 rows for queries 01–07; all matched. Timings vary by machine.
+
+The hero uses an eligible Tonight answer. 01, 02, 05 and the SHORTEST example exclude latest changed/unreachable
+events as of `$date`; 05 excludes the start too. A start location may be used after exhibition closing, but is not
+promised as a visit. Search/near/vector examples remain exploratory snapshot retrieval. The full graph preserves
+excluded nodes. Exclusion subqueries have explicit LIMITs for safe MCP.
+
+At 390 px the headline and visitor answer precede store proof; hash and LSN are under Browser store details.
+Verify query parity checks four displayed questions, not all seven files or today's availability. A successful
+console table disappears and clears after syntax error or write refusal; a subsequent valid read recovers.
+
+`node scripts/record-receipt-demo.mjs http://127.0.0.1:4173 <outside-git-directory>` records a silent captioned
+90-second local demo using real UI actions. Uploading it is a separate release step.
 
 ## Social images
 

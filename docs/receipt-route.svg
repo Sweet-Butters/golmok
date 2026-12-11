@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-labelledby="title desc">
+  <title id="title">A receipt changes the recommended route</title>
+  <desc id="desc">Seoul Plaza's official date conflicts with the snapshot. Excluding it changes the SeMA to Gwanghwamun Market walk from 23 to 28 estimated minutes via the Lantern Festival. Original facts remain unchanged.</desc>
+  <rect width="1000" height="260" rx="20" fill="#0f172a"/>
+  <g font-family="Segoe UI, sans-serif" fill="#e2e8f0">
+    <text x="32" y="43" font-size="28" font-weight="700">Seoul tonight, with receipts.</text>
+    <text x="32" y="75" font-size="17" fill="#cbd5e1">One Relate file connects a visitor's route to its public sources.</text>
+    <g stroke="#fde68a" stroke-width="3" stroke-dasharray="8 5">
+      <path d="M100 144H290M330 144H500M540 144H710M750 144H910"/>
+    </g>
+    <g fill="#fbbf24"><path d="M80 124l20 20-20 20-20-20z"/><path d="M520 124l20 20-20 20-20-20z"/><path d="M930 124l20 20-20 20-20-20z"/></g>
+    <g fill="#fb7185"><circle cx="310" cy="144" r="19"/><circle cx="730" cy="144" r="19"/></g>
+    <g text-anchor="middle" font-size="17" font-weight="600">
+      <text x="80" y="185">Exhibition</text><text x="310" y="185">Yurim Myeon</text><text x="520" y="185">Lantern Festival</text><text x="730" y="185">Daewonjip</text><text x="930" y="185">Market</text>
+      <text x="200" y="128" fill="#fde68a">4 min</text><text x="420" y="128" fill="#fde68a">8 min</text><text x="630" y="128" fill="#fde68a">6 min</text><text x="840" y="128" fill="#fde68a">10 min</text>
+    </g>
+    <text x="32" y="228" font-size="16" fill="#fde68a">23 → 28 estimated minutes · disputed concert excluded · facts preserved · title/date checks only</text>
+  </g>
+</svg>

@@ -454,7 +454,7 @@ def write_md(b: dict) -> None:
         "- **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), "
         "Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` "
         "(the same citation and \"say unknown\" rules as `AGENT_NOTES.md`)." if "flat" in arms else "",
-        "- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`. The scorer checks the final JSON, not all natural-language claims. In b11, both graph runs and flat r1 call a two-leg chain “4 legs”; the structured routes still pass. These scores are not a full prose-accuracy audit.",
+        "- Scored by `bench/score.py` against the immutable snapshot in `data/golmok.rl`, without receipt eligibility. Raw answers: `bench/runs/`. All four b11 prose answers call a two-leg chain “4 legs”; their JSON routes still pass. See the separate [46-answer semantic review](semantic_review.md). This score is not current-world availability or full prose accuracy.",
         "",
         "| Check | " + " | ".join(ARM_NAMES[a] for a in arms) + " |",
         "|---|" + "---:|" * len(arms),
@@ -567,6 +567,16 @@ def multihop_md(m: dict | None) -> list[str]:
         truth = (f"{t} legs" if isinstance(t, int) else "nothing" if not t else
                  ", ".join(t) if isinstance(t[0], str) else "; ".join(" + ".join(x) for x in t))
         out.append(f"| {q['id']} | {q['kind']} | {truth} | " + " | ".join(cells) + " |")
+    out += ["", "### Recorded cost per question (USD, each run)", "",
+            "| Question | Graph | Flat |", "|---|---:|---:|"]
+    for q in m["questions"]:
+        out.append(f"| {q['id']} | " + " | ".join(
+            ", ".join(f"${r['costUsd']:.3f}" for r in q[k]["runs"]) for k in keys) + " |")
+    out += ["", "The graph saved about 39% query-time cost and 33% time in this recorded aggregate only. "
+            "b14 is cheaper with flat files in both runs. Graph receives derived weekday fields, NEAR distance tables and indexes; "
+            "flat uses raw records with Read/Grep/Glob and no calculation tools. Preprocessing cost is excluded. "
+            "n=4 questions × 2 repeats is not 8 independent scenarios. Tokens, cache use and tool payload sizes were not recorded. "
+            "A baseline with the same derived tables and a calculation tool remains unmeasured. No general graph-versus-SQL claim follows.", ""]
     out += ["", "- n = 4 questions is tiny. The data is small too: on 2026-12-11 only 5 of the 39 events listed for "
             "that Friday have any chain at all, so these questions are close to the whole multi-hop space of this "
             "snapshot, and both arms can read all of it.", ""]
