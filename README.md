@@ -135,6 +135,8 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
   receipts in 3 `write_cypher` calls. The transcript is `web/public/data/verify_session.json`. Right after it exited,
   the read-only MCP server (`scripts/check_mcp.py`) returned all 8 receipts from `07_receipts.cypher`. The agent never
   tried a forbidden write, so the hook did not fire in that session; `tests/test_recheck.py` tests the hook itself.
+  That session predates the exact-template hook: its statement wrote `method`, `checker` and `fieldsChecked` as
+  literals, which the current hook refuses (exit 2). It has not been re-recorded (that needs a paid run).
 - **Limits.** Only event listings are re-checked (they are the only facts past their re-check period), against the
   title and date range on the event's official page; a page that rewords the title shows as `changed`. While the
   verifier session runs it holds the writer lock, so the read-only MCP server cannot start until it exits. A rebuild
