@@ -1,0 +1,6 @@
+url,checked_date_kst,method,http_status,language,korean_only,observation
+https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do,2026-12-12,Aside browser snapshot and GET,200,ko,yes,Korean rendered interface and html lang=ko; no English version verified
+https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000,2026-12-12,Aside browser snapshot and GET,403,unknown,unknown,Redirected to error.html; source document language could not be checked
+https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000,2026-12-12,Aside browser snapshot and GET,403,unknown,unknown,Redirected to error.html; source document language could not be checked
+https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000,2026-12-12,Aside browser snapshot and GET,403,unknown,unknown,Redirected to error.html; source document language could not be checked
+https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do,2026-12-12,Aside browser snapshot and GET,200,ko,yes,Korean rendered interface and html lang=ko; no English version verified

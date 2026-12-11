@@ -160,12 +160,16 @@ def run(args):
             raise RuntimeError("Main and worktree demo stores differ; inspect before selecting one")
         work_db.unlink()
         os.link(demo, work_db)
-    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONSAFEPATH": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONSAFEPATH": "1",
+           "GOLMOK_MODEL_CACHE": str(main / ".cache/fastembed"),
+           "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "PYTHONIOENCODING": "utf-8"}
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     meta = dict(label=LABEL, seed=SEED, code_commit=commit, python=str(python),
                 started_at=dt.datetime.now(dt.timezone.utc).isoformat(),
                 demo_sha256=sha(demo), scale_sha256=sha(scale), scale_query="scripts/build_scale_store.py:TONIGHT_NEAR", radius_m=2000)
     records = generate()
+    with (ROOT / "docs/personas_50_sources.csv").open(encoding="utf-8", newline="") as f:
+        source_audit = {a["url"]: a for a in csv.DictReader(f)}
     with open_read_only(path=scale) as conn:
         for p in records:
             argv = [str(python), "-m", "golmok", "ask", p["question"], "--date", p["date"], "--json"]
@@ -200,6 +204,10 @@ def run(args):
             scale_fit = [a for a in scale_rows if a["walkMin"] <= p["walk_tolerance_min"] and kind_fits(p, a)]
             shown = res["answers"] + res["fallback"] + options
             sources = sorted({a[k] for a in shown for k in ("eventSource", "placeSource") if a.get(k)})
+            # Accessibility audit is separately dated; an HTTP error gives no
+            # evidence of the source document's language.
+            ko_sources = sum(source_audit.get(u, {}).get("language") == "ko" for u in sources)
+            unknown_sources = len(sources) - ko_sources
             p.update(demo_cli_answers=len(res["answers"]), demo_area_core_answer="yes" if core else "no",
                      demo_strict_answer="yes" if strict else "no", labelled_option="yes" if options else "no",
                      demo_strict_or_labelled="yes" if strict or options else "no",
@@ -209,8 +217,10 @@ def run(args):
                      option_types=" | ".join(o["option"] for o in options),
                      option_rule_breaks=" | ".join(o["rule_broken"] for o in options),
                      failure_reason=reason, sources_cited=" | ".join(sources), source_count=len(sources),
-                     source_language_status="pending source audit",
-                     source_access_note="pending source audit", meal_price_known="no", restaurant_hours_known="no",
+                     korean_only_source_count=ko_sources, unknown_language_source_count=unknown_sources,
+                     source_language_status=f"{ko_sources} Korean-only; {unknown_sources} inaccessible or unclassified",
+                     source_access_note=" | ".join(f"{source_audit.get(u, {}).get('http_status', 'not checked')}: {u}" for u in sources),
+                     meal_price_known="no", restaurant_hours_known="no", booking_requirements_known="no",
                      seoul_tonight_answer="yes" if scale_rows else "no", seoul_tonight_rows=len(scale_rows),
                      seoul_interest_walk_match="yes" if scale_fit else "no", seoul_query_ms=scale_ms,
                      seoul_event_ids=" | ".join(a["eventId"] for a in scale_rows),
