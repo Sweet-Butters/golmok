@@ -35,3 +35,29 @@ for (const n of graph.nodes) if (n.labels.includes('Venue')) {
   checked++;
 }
 console.log(`venue labels OK (${checked} exported titles checked)`);
+
+// Every district and area in the data has a short plain-English blurb (presentation only).
+const { DISTRICT_BLURBS, AREA_BLURBS, placeBlurb } = await import('../src/places.ts');
+const { SEOUL_VENUE_DISTRICT } = await import('../src/seoul-venue-districts.ts');
+for (const [k, v] of Object.entries({ ...DISTRICT_BLURBS, ...AREA_BLURBS })) {
+  assert.ok(v.split(/\s+/).length <= 10, `blurb over 10 words: ${k}`);
+  assert.doesNotMatch(v, /safe|cheap|expensive|price|best|rated|dangerous/i, `blurb makes a claim: ${k}`);
+}
+assert.equal(Object.keys(DISTRICT_BLURBS).length, 25);
+const demo = JSON.parse(readFileSync(new URL('../public/data/graph.json', import.meta.url)));
+const places = [
+  ...demo.nodes.filter(n => n.label === 'District' || n.label === 'Area').map(n => n.name),
+  ...graph.nodes.filter(n => n.labels.includes('District') || n.labels.includes('Area')).map(n => n.properties.name),
+  ...Object.values(SEOUL_VENUE_DISTRICT), 'Hongdae',
+];
+for (const p of places) assert.ok(placeBlurb(p), `no blurb for ${p}`);
+// The venue → district map matches the Seoul export.
+const byId = new Map(graph.nodes.map(n => [n.id, n]));
+const fromExport = {};
+for (const r of graph.relationships) if (r.type === 'IN_DISTRICT') fromExport[byId.get(r.start_node).properties.id] = byId.get(r.end_node).properties.name;
+assert.deepEqual({ ...SEOUL_VENUE_DISTRICT }, fromExport);
+for (const q of queries) for (const r of q.rows) {
+  const d = districtOf(r.venue) ?? SEOUL_VENUE_DISTRICT[r.venueId] ?? (typeof r.metersFromHongdae === 'number' ? 'Hongdae' : null);
+  assert.ok(placeBlurb(d), `Seoul row without a where line: ${r.venue}`);
+}
+console.log(`place blurbs OK (${new Set(places).size} districts and areas)`);

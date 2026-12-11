@@ -738,3 +738,9 @@ ol.answers { overflow-y: visible; }
 .demo-day { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 700; color: #fde68a; border: 1px solid #a16207; border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
 .mt-key { display: block; flex-basis: 100%; font-size: 12px; color: var(--muted); }
 .mt-key abbr.mt { cursor: default; }
+
+/* Plain-English "where is this" hint for visitors (presentation only) */
+.al .where { flex-basis: 100%; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.3; overflow-wrap: anywhere; }
+.seoul-answer p.where { margin: -4px 0 10px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.as-where { margin: 6px 0 0; }
+.as-where .where { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }

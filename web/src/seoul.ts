@@ -2,7 +2,9 @@ import { esc, linkNote } from "./data";
 import { getDataset, setDataset, runRelate, type Dataset } from "./engine";
 import { canonical, queryExports, type QueryExport } from "./store-ui";
 import { highlightCypher } from "./cypher";
-import { displayEventName } from "./venue-label";
+import { displayEventName, districtOf } from "./venue-label";
+import { placeBlurb } from "./places";
+import { SEOUL_VENUE_DISTRICT } from "./seoul-venue-districts";
 
 interface SubsetManifest {
   counts: { byLabel: Record<string, number> };
@@ -63,9 +65,18 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
   const source = (url: unknown, label: string, retrieved: unknown) =>
     typeof url === "string" && /^https?:\/\//.test(url)
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a> · retrieved ${esc(retrieved)}${linkNote(url)}` : "";
+  /** Plain-English "where is this" line: the venue's district, or Hongdae for the Hongdae search. */
+  const whereHtml = (r: Record<string, unknown>) => {
+    const district = districtOf(r.venue) ?? (typeof r.venueId === "string" ? SEOUL_VENUE_DISTRICT[r.venueId] : undefined);
+    const name = district ?? (typeof r.metersFromHongdae === "number" ? "Hongdae" : null);
+    const blurb = placeBlurb(name);
+    if (!name || !blurb) return "";
+    const lead = district ? `In ${district}` : `${Number(r.metersFromHongdae).toLocaleString("en-US")} m from Hongdae`;
+    return `<p class="where">${esc(lead)} · ${esc(blurb)}</p>`;
+  };
   const renderRows = (rows: Record<string, unknown>[]) => {
     answers.innerHTML = rows.length ? rows.map(r => `<li class="seoul-answer">
-      <h2>${esc(r.event)}</h2>${displayEventName(r.eventName, r.venue) ? `<p>${esc(displayEventName(r.eventName, r.venue))}</p>` : ""}
+      <h2>${esc(r.event)}</h2>${displayEventName(r.eventName, r.venue) ? `<p>${esc(displayEventName(r.eventName, r.venue))}</p>` : ""}${whereHtml(r)}
       <p><b>${esc(r.venue)}</b> · ${esc(r.kind)} · free · ${r.runsUntil === "?" ? "time unspecified" : `listed until ${esc(r.runsUntil)}`}<br>
       Schedule: ${esc(r.schedule)}</p>
       <p class="seoul-pair">→ <b>${esc(r.restaurantKo)}</b> · ${esc(r.restaurant)} <abbr class="mt" title="Romanized from Korean by Golmok">ROM</abbr><br>

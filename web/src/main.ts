@@ -9,6 +9,7 @@ import { MapView } from "./map";
 import { getDataset, runRelate } from "./engine";
 import { mountConsole } from "./console";
 import { mountDatasets } from "./seoul";
+import { placeBlurb } from "./places";
 import { mountStoreUi, modeText, storeWording } from "./store-ui";
 import { changedWarning, receiptCards, exclusionNotice, excludedReceipts, latestReceipts } from "./receipts";
 
@@ -83,6 +84,24 @@ function nameHtml(n: GNode, enFallback?: string, howHint?: unknown): string {
   return `<span class="nm${rom ? " rom" : ""}"${rom ? ` title="Romanized from the Korean; no official English name in the source"` : ""}>${esc(en)}</span>` +
     (how === "mt" ? `<abbr class="mt" title="Machine-translated from the Korean name. The Korean original is the name in the public record.">MT</abbr>` : "") +
     (nm.ko ? `<span class="ko" lang="ko">${esc(nm.ko)}</span>` : "");
+}
+/** Where a Place (its Area) or a Venue / Event (the venue's District) is, as a muted line for visitors; "" if unknown. */
+let whereIdx: Map<string, string> | null = null;
+function whereName(n: GNode): string | null {
+  if (!whereIdx) {
+    whereIdx = new Map();
+    for (const e of D.graph.edges) if (e.type === "IN_AREA" || e.type === "IN_DISTRICT" || e.type === "HELD_AT") whereIdx.set(`${e.type}:${e.source}`, e.target);
+  }
+  const via = (id: string, type: string) => whereIdx!.get(`${type}:${id}`);
+  const venueId = n.label === "Event" ? via(n.id, "HELD_AT") : n.label === "Venue" ? n.id : undefined;
+  const target = n.label === "Place" ? via(n.id, "IN_AREA") : venueId ? via(venueId, "IN_DISTRICT") : undefined;
+  const t = target ? D.nodeById.get(target) : undefined;
+  return t ? names(t).en : null;
+}
+function whereHtml(n: GNode | undefined): string {
+  const name = n ? whereName(n) : null;
+  const blurb = placeBlurb(name);
+  return name && blurb ? `<span class="where">${esc(name)} · ${esc(blurb)}</span>` : "";
 }
 /** "licensed in 1973 (city business licence)" */
 function sinceHtml(n: GNode): string {
@@ -167,6 +186,7 @@ function renderAgentSays() {
     <p class="as-text">For this demo date, the snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
       <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
+    ${(() => { const w = whereHtml(venue ?? ev) || whereHtml(place); return w ? `<p class="as-where">${w}</p>` : ""; })()}
     <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, event listed by ${evSrc?.publisher ?? "a public listing"}, licence from ${plSrc?.publisher ?? "the licence record"}`)}">
       ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>event listing ↗</small></span>`, "ap-node src") + `<span class="ap-link src-link"><span class="ap-lab">lists</span></span>` : ""}
       <span class="ap-node ev"><i class="shape diamond"></i><span>${free ? "Free " : ""}${esc(kind)}<small>tonight${until ? ` · until ${esc(until)}` : ""}</small></span></span>
@@ -671,7 +691,7 @@ function answerLines(a: Answer): string {
     const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
     const sch = (A.schedule ?? {}) as Record<string, unknown>;
     const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `<span class="kpill status" title="${esc(sch.text != null ? `Schedule in the listing (in Korean): ${sch.text}` : "From the listing's schedule")}">until ${esc(sch.runsUntil)}</span>` : "";
-    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${until}${nameLine(n, L.event, "event")}</div>`;
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${until}${nameLine(n, L.event, "event")}${whereHtml(n)}</div>`;
   };
   if (typeof A.legs === "number") {
     // walk_chain: Event, Place, Event, … with one NEAR walk per relationship (legMinutes in path order)
@@ -687,7 +707,7 @@ function answerLines(a: Answer): string {
       const tag = n.label === "Event"
         ? `<span class="kpill" style="--c:${colorOf("Event")}">${esc(String(n.props?.kind ?? "event"))}</span>${n.props?.free === true ? `<span class="kpill free">free</span>` : ""}${last && typeof sch.text === "string" ? `<span class="kpill status" title="Schedule in the listing (in Korean): ${esc(sch.text)}">${esc(typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `until ${sch.runsUntil}` : "schedule")}</span>` : ""}`
         : `<span class="kpill" style="--c:${colorOf("Place")}">${esc(String(n.props?.type ?? "place"))}</span>`;
-      out.push(`<div class="al sub chainhop">${walk}${tag}${nameLine(n, n.label === "Event" && last ? L.event : undefined)}${n.label === "Place" ? placeAge(n) : ""}</div>`);
+      out.push(`<div class="al sub chainhop">${walk}${tag}${nameLine(n, n.label === "Event" && last ? L.event : undefined)}${n.label === "Place" ? placeAge(n) : ""}${whereHtml(n)}</div>`);
     });
     return out.join("");
   }
@@ -695,7 +715,7 @@ function answerLines(a: Answer): string {
     out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course, "course")}</div>`);
     if (place) {
       const ord = stop?.props?.order;
-      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place, "place")}${placeAge(place)}</div>`);
+      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place, "place")}${placeAge(place)}${whereHtml(place)}</div>`);
     }
     const route = typeof A.route === "string" ? A.route : null;
     if (sim && past) {
@@ -709,7 +729,7 @@ function answerLines(a: Answer): string {
     out.push(eventLine(ev));
     if (place) {
       const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
-      out.push(`<div class="al sub">${walk}${nameLine(place, L.place, "place")}${placeAge(place)}</div>`);
+      out.push(`<div class="al sub">${walk}${nameLine(place, L.place, "place")}${placeAge(place)}${whereHtml(place)}</div>`);
     }
   }
   if (!out.length) return `<div class="asum">${esc(a.summaryEn)}</div>`;
