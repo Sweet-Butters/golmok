@@ -15,7 +15,7 @@
       "role": "tool_call",
       "tool": "read_cypher",
       "input": {
-        "query": "MATCH (e:Event)-[:HELD_AT]->(v:Venue)\nMATCH (e)-[:OF_KIND]->(k:Kind)\nWHERE k.name IN ['Traditional music', 'Exhibition']\n  AND e.free = true\n  AND date(e.startDate) <= date($date) <= date(e.endDate)\nMATCH (e)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)\nWHERE n.walkMin <= 7 AND p.yearsOpen >= 30\nRETURN e, v, p, s, n.walkMin AS walkMin,\n       1.0 - n.walkMin / 10.0 + p.yearsOpen / 200.0 AS score\nORDER BY score DESC\nLIMIT 5;",
+        "query": "MATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE k.name IN ['Korean traditional music', 'exhibition']\n  AND e.free AND e.startDate <= date($date) AND e.endDate >= date($date)\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE p.yearsInBusiness >= 30 AND n.walkMin <= 7\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.name AS event, k.name AS kind, v.name AS venue, p.name AS restaurant,\n       p.yearsInBusiness AS years, n.walkMin AS walkMin,\n       ps.publisher AS placePublisher, toString(psf.retrievedOn) AS placeRetrievedOn\nORDER BY walkMin, years DESC\nLIMIT 10;",
         "params": {
           "date": "2026-12-11"
         }
@@ -24,7 +24,7 @@
     {
       "role": "tool_result",
       "tool": "read_cypher",
-      "output": "[\n  {\n    \"event\": \"Gugak by Moonlight (mock)\",\n    \"venue\": \"Moonlit Hanok Hall (mock)\",\n    \"place\": \"Grandma Kim's Noodle Corner (mock)\",\n    \"since\": 1978,\n    \"walkMin\": 3,\n    \"score\": 0.86\n  },\n  {\n    \"event\": \"Haegeum Duo Late Set (mock)\",\n    \"venue\": \"Ikseon Small Stage (mock)\",\n    \"place\": \"Three Brothers Dumpling House (mock)\",\n    \"since\": 1984,\n    \"walkMin\": 3,\n    \"score\": 0.79\n  },\n  {\n    \"event\": \"Winter Pansori Sampler (mock)\",\n    \"venue\": \"Streamside Arts Annex (mock)\",\n    \"place\": \"Stone Bridge Rice Soup (mock)\",\n    \"since\": 1972,\n    \"walkMin\": 3,\n    \"score\": 0.72\n  }\n]"
+      "output": "[\n  {\n    \"event\": \"Gugak by Moonlight (mock)\",\n    \"venue\": \"Moonlit Hanok Hall (mock)\",\n    \"place\": \"Grandma Kim's Noodle Corner (mock)\",\n    \"since\": \"1978\",\n    \"walkMin\": 3,\n    \"score\": 0.86\n  },\n  {\n    \"event\": \"Haegeum Duo Late Set (mock)\",\n    \"venue\": \"Ikseon Small Stage (mock)\",\n    \"place\": \"Three Brothers Dumpling House (mock)\",\n    \"since\": \"1984\",\n    \"walkMin\": 3,\n    \"score\": 0.79\n  },\n  {\n    \"event\": \"Winter Pansori Sampler (mock)\",\n    \"venue\": \"Streamside Arts Annex (mock)\",\n    \"place\": \"Stone Bridge Rice Soup (mock)\",\n    \"since\": \"1972\",\n    \"walkMin\": 3,\n    \"score\": 0.72\n  }\n]"
     },
     {
       "role": "assistant",

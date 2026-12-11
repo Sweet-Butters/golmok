@@ -19,7 +19,12 @@ const N = (label, key, name, nameKo, lat, lon, props = {}) => {
   return n.id;
 };
 const byId = (id) => nodes.find((n) => n.id === id);
+const SF_FIELDS = { Event: "title, start_date, end_date, is_free, venue", Place: "license_date, name_ko, address_ko", Heritage: "designation", Course: "route, stop_order" };
 const E = (type, s, t, props = {}) => {
+  if (type === "SOURCED_FROM" && !props.fields) {
+    const lab = s.slice(0, s.indexOf(":"));
+    props = { fields: SF_FIELDS[lab] ?? "name", retrievedOn: byId(t).props.retrievedOn };
+  }
   const id = `${type}:${s}->${t}`;
   if (!edges.find((e) => e.id === id)) edges.push({ id, type, source: s, target: t, props });
   return id;
@@ -38,9 +43,9 @@ const NEAR = (s, t) => {
 // --- Districts, kinds, areas ---
 const dJongno = N("District", "Jongno-gu", "Jongno-gu", "종로구");
 const dJung = N("District", "Jung-gu", "Jung-gu", "중구");
-const kMusic = N("Kind", "traditional_music", "Traditional music", "전통음악");
-const kExhib = N("Kind", "exhibition", "Exhibition", "전시");
-const kCraft = N("Kind", "craft", "Craft workshop", "공예");
+const kMusic = N("Kind", "traditional_music", "Korean traditional music", "전통음악");
+const kExhib = N("Kind", "exhibition", "exhibition", "전시");
+const kCraft = N("Kind", "craft", "craft workshop", "공예");
 const aInsa = N("Area", "insadong", "Insadong lanes (mock)", "인사동 골목");
 const aIkseon = N("Area", "ikseon", "Ikseon hanok block (mock)", "익선동");
 const aEuljiro = N("Area", "euljiro", "Euljiro print alleys (mock)", "을지로");
@@ -81,21 +86,21 @@ const Ev = (key, name, nameKo, venue, kind, props, src) => {
   return id;
 };
 const e1 = Ev("evt_0123", "Gugak by Moonlight (mock)", "달빛 국악의 밤", vMoon, kMusic,
-  { startDate: "2026-12-11", endDate: "2026-12-20", free: true, kind: "traditional music", startTime: "19:30" }, sEvt);
+  { startDate: "2026-12-11", endDate: "2026-12-20", free: true, kind: "Korean traditional music", startTime: "19:30" }, sEvt);
 const e2 = Ev("evt_0124", "Paper Lantern Stories (mock)", "종이등 이야기전", vLantern, kExhib,
   { startDate: "2026-12-01", endDate: "2027-01-15", free: true, kind: "exhibition", startTime: "10:00" }, sEvt2);
 const e3 = Ev("evt_0125", "Haegeum Duo Late Set (mock)", "해금 듀오 심야공연", vIkseon, kMusic,
-  { startDate: "2026-12-11", endDate: "2026-12-11", free: true, kind: "traditional music", startTime: "20:00" }, sEvt);
+  { startDate: "2026-12-11", endDate: "2026-12-11", free: true, kind: "Korean traditional music", startTime: "20:00" }, sEvt);
 const e4 = Ev("evt_0126", "Letterpress Memories (mock)", "활판 기억전", vPrint, kExhib,
   { startDate: "2026-11-20", endDate: "2026-12-31", free: true, kind: "exhibition", startTime: "11:00" }, sEvt2);
 const e5 = Ev("evt_0127", "Winter Pansori Sampler (mock)", "겨울 판소리 맛보기", vRiver, kMusic,
-  { startDate: "2026-12-11", endDate: "2026-12-13", free: true, kind: "traditional music", startTime: "18:00" }, sEvt);
+  { startDate: "2026-12-11", endDate: "2026-12-13", free: true, kind: "Korean traditional music", startTime: "18:00" }, sEvt);
 const e6 = Ev("evt_0128", "Knot & Thread Workshop (mock)", "매듭 공방", vLantern, kCraft,
   { startDate: "2026-12-12", endDate: "2026-12-12", free: false, kind: "craft", startTime: "14:00" }, sEvt2);
 const e7 = Ev("evt_0129", "Celadon Shadows (mock)", "청자 그림자전", vMoon, kExhib,
   { startDate: "2026-12-05", endDate: "2026-12-28", free: false, kind: "exhibition", startTime: "10:00" }, sEvt2);
 const e8 = Ev("evt_0130", "Daegeum at Dusk (mock)", "해질녘 대금", vIkseon, kMusic,
-  { startDate: "2026-12-18", endDate: "2026-12-18", free: true, kind: "traditional music", startTime: "17:30" }, sEvt);
+  { startDate: "2026-12-18", endDate: "2026-12-18", free: true, kind: "Korean traditional music", startTime: "17:30" }, sEvt);
 E("SIMILAR_TO", e1, e3, { score: 0.91 });
 E("SIMILAR_TO", e3, e5, { score: 0.87 });
 E("SIMILAR_TO", e2, e7, { score: 0.84 });
@@ -103,7 +108,7 @@ E("SIMILAR_TO", e2, e7, { score: 0.84 });
 // --- Places: long-running (30+ years) restaurants, all fictional ---
 const P = (key, name, nameKo, lat, lon, since, dish, district, area, src) => {
   const id = N("Place", key, name, nameKo, lat, lon, {
-    since, yearsOpen: 2026 - since, signatureDish: dish, category: "restaurant",
+    licensedSince: `${since}-03-15`, yearsInBusiness: 2026 - since, signatureDish: dish, category: "restaurant", extraLabels: "Restaurant",
   });
   E("IN_DISTRICT", id, district);
   E("IN_AREA", id, area);
@@ -145,10 +150,10 @@ const sExtra = S("s_009", "Mock Market Association", "2026-11-02", "markets/memb
 const sExtra2 = S("s_010", "Mock Food Columnists Guild", "2026-12-01", "columns/winter-soups");
 const vHill = V("v_015", "Hillside Reading Room (mock)", "언덕 열람실", 37.5800, 126.9875, dJongno);
 const bgEvents = [
-  Ev("evt_0131", "Folk Song Open Mic (mock)", "민요 오픈마이크", vHill, kMusic, { startDate: "2026-12-14", endDate: "2026-12-14", free: true, kind: "traditional music", startTime: "19:00" }, sEvt),
+  Ev("evt_0131", "Folk Song Open Mic (mock)", "민요 오픈마이크", vHill, kMusic, { startDate: "2026-12-14", endDate: "2026-12-14", free: true, kind: "Korean traditional music", startTime: "19:00" }, sEvt),
   Ev("evt_0132", "Hanji Print Fair (mock)", "한지 판화전", vPrint, kExhib, { startDate: "2026-12-02", endDate: "2026-12-09", free: true, kind: "exhibition", startTime: "10:00" }, sEvt2),
   Ev("evt_0133", "Brass Bowl Making Demo (mock)", "유기 만들기 시연", vRiver, kCraft, { startDate: "2026-12-11", endDate: "2026-12-11", free: false, kind: "craft", startTime: "15:00" }, sEvt2),
-  Ev("evt_0134", "Gayageum Winter Recital (mock)", "가야금 겨울 독주회", vHill, kMusic, { startDate: "2026-12-19", endDate: "2026-12-19", free: false, kind: "traditional music", startTime: "19:30" }, sEvt),
+  Ev("evt_0134", "Gayageum Winter Recital (mock)", "가야금 겨울 독주회", vHill, kMusic, { startDate: "2026-12-19", endDate: "2026-12-19", free: false, kind: "Korean traditional music", startTime: "19:30" }, sEvt),
 ];
 E("SIMILAR_TO", bgEvents[0], e8, { score: 0.82 });
 const bgPlaces = [
@@ -172,18 +177,22 @@ const nPP3 = NEAR(p49, p54);
 NEAR(p45, p46);
 
 // --- Questions ---
-const src = (id) => { const p = byId(id).props; return { url: p.url, publisher: p.publisher, retrievedOn: p.retrievedOn }; };
+const src = (id, of) => {
+  const p = byId(id).props;
+  const e = of && edges.find((x) => x.type === "SOURCED_FROM" && x.source === of && x.target === id);
+  return { url: p.url, publisher: p.publisher, retrievedOn: p.retrievedOn, ...(e ? { fields: e.props.fields } : {}) };
+};
 const walk = (ev, p) => edges.find((e) => e.id === near[`${ev}|${p}`]).props.walkMin;
 const tonightAns = [[e1, vMoon, p45, sShop1], [e3, vIkseon, p46, sShop1], [e5, vRiver, p51, sNews], [e1, vMoon, p53, sNews], [e3, vIkseon, p47, sShop1]]
   .map(([ev, v, p, s], i) => ({
     rank: i + 1,
-    summaryEn: `${byId(ev).name} at ${byId(v).name} → ${walk(ev, p)} min walk → ${byId(p).name} (since ${byId(p).props.since})`,
+    summaryEn: `${byId(ev).name} at ${byId(v).name} → ${walk(ev, p)} min walk → ${byId(p).name} (since ${byId(p).props.licensedSince.slice(0, 4)})`,
     score: +(0.86 - i * 0.07).toFixed(2),
     path: {
       nodeIds: [ev, v, p, s],
       edgeIds: [`HELD_AT:${ev}->${v}`, near[`${ev}|${p}`], `SOURCED_FROM:${p}->${s}`],
     },
-    sources: [src(sEvt), src(s)].filter((x, j, a) => a.findIndex((y) => y.url === x.url) === j),
+    sources: [src(sEvt, ev), src(s, p)].filter((x, j, a) => a.findIndex((y) => y.url === x.url) === j),
   }));
 
 const extendAns = [
@@ -196,10 +205,10 @@ const extendAns = [
   const edgeIds = [`HAS_STOP:${x.c}->${x.last}`, x.nedge, ...(x.h ? [`HAS_HERITAGE:${x.next}->${x.h}`] : []), `SOURCED_FROM:${x.next}->${x.s}`];
   return {
     rank: i + 1,
-    summaryEn: `${byId(x.c).name}: after ${byId(x.last).name}, add ${byId(x.next).name} (since ${byId(x.next).props.since}) — ${ne.props.walkMin} min walk${x.h ? ", designated heritage" : ""}`,
+    summaryEn: `${byId(x.c).name}: after ${byId(x.last).name}, add ${byId(x.next).name} (since ${byId(x.next).props.licensedSince.slice(0, 4)}) — ${ne.props.walkMin} min walk${x.h ? ", designated heritage" : ""}`,
     score: +(0.79 - i * 0.08).toFixed(2),
     path: { nodeIds, edgeIds },
-    sources: [src(sWalk), src(x.s), ...(x.h ? [src(sHer)] : [])],
+    sources: [src(sWalk, x.c), src(x.s, x.next), ...(x.h ? [src(sHer, x.h)] : [])],
   };
 });
 
@@ -216,38 +225,41 @@ const auditAns = [
     summaryEn: `${byId(x.p).name}: ${x.note} rests on "${s.publisher}" retrieved ${s.retrievedOn} (${age} days old)`,
     score: +(age / 100).toFixed(2),
     path: { nodeIds: [x.p, x.s], edgeIds: [`SOURCED_FROM:${x.p}->${x.s}`] },
-    sources: [src(x.s)],
+    sources: [src(x.s, x.p)],
   };
 });
 
 const CY_TONIGHT = `// queries/01_tonight.cypher  (MOCK — replaced by the real file)
-MATCH (e:Event)-[:HELD_AT]->(v:Venue)
-MATCH (e)-[:OF_KIND]->(k:Kind)
-WHERE k.name IN ['Traditional music', 'Exhibition']
-  AND e.free = true
-  AND date(e.startDate) <= date($date) <= date(e.endDate)
-MATCH (e)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)
-WHERE n.walkMin <= 7 AND p.yearsOpen >= 30
-RETURN e, v, p, s, n.walkMin AS walkMin,
-       1.0 - n.walkMin / 10.0 + p.yearsOpen / 200.0 AS score
-ORDER BY score DESC
-LIMIT 5;`;
+MATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)
+WHERE k.name IN ['Korean traditional music', 'exhibition']
+  AND e.free AND e.startDate <= date($date) AND e.endDate >= date($date)
+MATCH (e)-[n:NEAR]->(p:Restaurant)
+WHERE p.yearsInBusiness >= 30 AND n.walkMin <= 7
+MATCH (p)-[psf:SOURCED_FROM]->(ps:Source)
+WHERE psf.fields CONTAINS 'license_date'
+RETURN e.name AS event, k.name AS kind, v.name AS venue, p.name AS restaurant,
+       p.yearsInBusiness AS years, n.walkMin AS walkMin,
+       ps.publisher AS placePublisher, toString(psf.retrievedOn) AS placeRetrievedOn
+ORDER BY walkMin, years DESC
+LIMIT 10;`;
 const CY_EXTEND = `// queries/02_extend_course.cypher  (MOCK — replaced by the real file)
 MATCH (c:Course)-[hs:HAS_STOP]->(last)
 WITH c, last, hs ORDER BY hs.order DESC
-WITH c, head(collect(last)) AS last
-MATCH (last)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)
-WHERE p.yearsOpen >= 30 AND n.walkMin <= 15
+WITH c, collect(last)[0] AS last
+MATCH (last)-[n:NEAR]->(p:Restaurant)
+WHERE p.yearsInBusiness >= 30 AND n.walkMin <= 15
   AND NOT (c)-[:HAS_STOP]->(p)
 OPTIONAL MATCH (p)-[:HAS_HERITAGE]->(h:Heritage)
-RETURN c, last, p, h, s, n.walkMin AS walkMin
-ORDER BY (h IS NOT NULL) DESC, walkMin ASC
+RETURN c.name AS course, last.name AS lastStop, p.name AS addStop,
+       h.name AS heritage, n.walkMin AS walkMin
+ORDER BY heritage IS NULL, walkMin
 LIMIT 3;`;
 const CY_AUDIT = `// queries/03_trust_audit.cypher  (MOCK — replaced by the real file)
-MATCH (p:Place)-[:SOURCED_FROM]->(s:Source)
-WITH p, s, duration.inDays(date(s.retrievedOn), date($date)).days AS ageDays
+MATCH (p:Place)-[sf:SOURCED_FROM]->(s:Source)
+WITH p, s, sf, duration.inDays(sf.retrievedOn, date($date)).days AS ageDays
 WHERE ageDays > $maxAgeDays
-RETURN p, s, ageDays
+RETURN p.name AS place, s.publisher AS publisher, sf.fields AS fields,
+       toString(sf.retrievedOn) AS retrievedOn, ageDays
 ORDER BY ageDays DESC;`;
 
 const ranAt = "2026-12-11T15:00:00+09:00";
@@ -297,7 +309,7 @@ const session = {
     { role: "tool_call", tool: "read_cypher", input: { query: CY_TONIGHT.split("\n").slice(1).join("\n"), params: { date: "2026-12-11" } } },
     { role: "tool_result", tool: "read_cypher", output: JSON.stringify(tonightAns.slice(0, 3).map((a) => ({
       event: byId(a.path.nodeIds[0]).name, venue: byId(a.path.nodeIds[1]).name,
-      place: byId(a.path.nodeIds[2]).name, since: byId(a.path.nodeIds[2]).props.since,
+      place: byId(a.path.nodeIds[2]).name, since: byId(a.path.nodeIds[2]).props.licensedSince.slice(0, 4),
       walkMin: edges.find((e) => e.id === a.path.edgeIds[1]).props.walkMin, score: a.score,
     })), null, 2) },
     { role: "assistant", text: `Best match: **${byId(t.path.nodeIds[0]).name}** at ${byId(t.path.nodeIds[1]).name} (free, 19:30). Afterwards walk ${walk(e1, p45)} minutes to **${byId(p45).name}**, open since 1978. Let me check how fresh those sources are.` },
@@ -307,7 +319,32 @@ const session = {
   ],
 };
 
+// bench.json: "without Golmok" vs "with Golmok" on the same fixed questions (shape in README.md).
+const bench = {
+  contractVersion: 1,
+  mock: true,
+  title: "10 fixed questions about Seoul tonight",
+  ranAt,
+  client: "Claude Code",
+  questions: 10,
+  conditions: {
+    without: "Claude Code alone: no MCP server, web search off",
+    with: "Claude Code + Relate MCP (read-only) on data/golmok.rl",
+  },
+  metrics: [
+    { id: "event_on_date", label: "Named event is really on that night", without: 2, with: 9 },
+    { id: "restaurant_30y", label: "Restaurant is licensed 30+ years in a public record", without: 3, with: 10 },
+    { id: "cites_public_record", label: "Cites a public-record URL for each fact", without: 0, with: 10 },
+  ],
+  example: {
+    question: "What's free in Seoul tonight, and where can I eat nearby in an old-school place?",
+    without: "MOCK PLACEHOLDER: a fluent answer naming a concert and a famous restaurant, with no date check and no source.",
+    with: `MOCK PLACEHOLDER: ${byId(e1).name} (free, 19:30) at ${byId(vMoon).name}; ${walk(e1, p45)} min walk to ${byId(p45).name}, licensed 1978.`,
+    withSources: [src(sEvt, e1), src(sShop1, p45)],
+  },
+};
+
 const graph = { contractVersion: 1, mock: true, nodes, edges };
-for (const [f, d] of Object.entries({ "graph.json": graph, "questions.json": questions, "meta.json": meta, "mcp_session.json": session }))
+for (const [f, d] of Object.entries({ "graph.json": graph, "questions.json": questions, "meta.json": meta, "mcp_session.json": session, "bench.json": bench }))
   writeFileSync(join(OUT, f), JSON.stringify(d, null, 2) + "\n", "utf8");
 console.log(`mock data: ${nodes.length} nodes, ${edges.length} edges → ${OUT}`);

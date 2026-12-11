@@ -19,21 +19,21 @@
     {
       "id": "Kind:traditional_music",
       "label": "Kind",
-      "name": "Traditional music",
+      "name": "Korean traditional music",
       "nameKo": "전통음악",
       "props": {}
     },
     {
       "id": "Kind:exhibition",
       "label": "Kind",
-      "name": "Exhibition",
+      "name": "exhibition",
       "nameKo": "전시",
       "props": {}
     },
     {
       "id": "Kind:craft",
       "label": "Kind",
-      "name": "Craft workshop",
+      "name": "craft workshop",
       "nameKo": "공예",
       "props": {}
     },
@@ -204,7 +204,7 @@
         "startDate": "2026-12-11",
         "endDate": "2026-12-20",
         "free": true,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "19:30"
       }
     },
@@ -234,7 +234,7 @@
         "startDate": "2026-12-11",
         "endDate": "2026-12-11",
         "free": true,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "20:00"
       }
     },
@@ -264,7 +264,7 @@
         "startDate": "2026-12-11",
         "endDate": "2026-12-13",
         "free": true,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "18:00"
       }
     },
@@ -309,7 +309,7 @@
         "startDate": "2026-12-18",
         "endDate": "2026-12-18",
         "free": true,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "17:30"
       }
     },
@@ -321,10 +321,11 @@
       "lat": 37.5751,
       "lon": 126.9876,
       "props": {
-        "since": 1978,
-        "yearsOpen": 48,
+        "licensedSince": "1978-03-15",
+        "yearsInBusiness": 48,
         "signatureDish": "knife-cut noodles",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -335,10 +336,11 @@
       "lat": 37.5733,
       "lon": 126.9893,
       "props": {
-        "since": 1984,
-        "yearsOpen": 42,
+        "licensedSince": "1984-03-15",
+        "yearsInBusiness": 42,
         "signatureDish": "steamed dumplings",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -349,10 +351,11 @@
       "lat": 37.5729,
       "lon": 126.9918,
       "props": {
-        "since": 1969,
-        "yearsOpen": 57,
+        "licensedSince": "1969-03-15",
+        "yearsInBusiness": 57,
         "signatureDish": "ox-bone soup",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -363,10 +366,11 @@
       "lat": 37.5669,
       "lon": 126.9902,
       "props": {
-        "since": 1975,
-        "yearsOpen": 51,
+        "licensedSince": "1975-03-15",
+        "yearsInBusiness": 51,
         "signatureDish": "mung-bean pancakes",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -377,10 +381,11 @@
       "lat": 37.5657,
       "lon": 126.9928,
       "props": {
-        "since": 1981,
-        "yearsOpen": 45,
+        "licensedSince": "1981-03-15",
+        "yearsInBusiness": 45,
         "signatureDish": "cold buckwheat noodles",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -391,10 +396,11 @@
       "lat": 37.5761,
       "lon": 126.984,
       "props": {
-        "since": 1988,
-        "yearsOpen": 38,
+        "licensedSince": "1988-03-15",
+        "yearsInBusiness": 38,
         "signatureDish": "soft tofu stew",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -405,10 +411,11 @@
       "lat": 37.5698,
       "lon": 126.9866,
       "props": {
-        "since": 1972,
-        "yearsOpen": 54,
+        "licensedSince": "1972-03-15",
+        "yearsInBusiness": 54,
         "signatureDish": "rice soup",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -419,10 +426,11 @@
       "lat": 37.5776,
       "lon": 126.9858,
       "props": {
-        "since": 1983,
-        "yearsOpen": 43,
+        "licensedSince": "1983-03-15",
+        "yearsInBusiness": 43,
         "signatureDish": "jujube tea",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -433,10 +441,11 @@
       "lat": 37.5742,
       "lon": 126.984,
       "props": {
-        "since": 1979,
-        "yearsOpen": 47,
+        "licensedSince": "1979-03-15",
+        "yearsInBusiness": 47,
         "signatureDish": "brass-bowl bibimbap",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -447,10 +456,11 @@
       "lat": 37.5703,
       "lon": 126.9897,
       "props": {
-        "since": 1990,
-        "yearsOpen": 36,
+        "licensedSince": "1990-03-15",
+        "yearsInBusiness": 36,
         "signatureDish": "blood sausage",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -461,10 +471,11 @@
       "lat": 37.5744,
       "lon": 126.9912,
       "props": {
-        "since": 1986,
-        "yearsOpen": 40,
+        "licensedSince": "1986-03-15",
+        "yearsInBusiness": 40,
         "signatureDish": "clam noodle soup",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -475,10 +486,11 @@
       "lat": 37.5652,
       "lon": 126.9897,
       "props": {
-        "since": 1977,
-        "yearsOpen": 49,
+        "licensedSince": "1977-03-15",
+        "yearsInBusiness": 49,
         "signatureDish": "pork bone stew",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -573,7 +585,7 @@
         "startDate": "2026-12-14",
         "endDate": "2026-12-14",
         "free": true,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "19:00"
       }
     },
@@ -618,7 +630,7 @@
         "startDate": "2026-12-19",
         "endDate": "2026-12-19",
         "free": false,
-        "kind": "traditional music",
+        "kind": "Korean traditional music",
         "startTime": "19:30"
       }
     },
@@ -630,10 +642,11 @@
       "lat": 37.5805,
       "lon": 126.9866,
       "props": {
-        "since": 1980,
-        "yearsOpen": 46,
+        "licensedSince": "1980-03-15",
+        "yearsInBusiness": 46,
         "signatureDish": "barley rice set",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -644,10 +657,11 @@
       "lat": 37.569,
       "lon": 126.9921,
       "props": {
-        "since": 1989,
-        "yearsOpen": 37,
+        "licensedSince": "1989-03-15",
+        "yearsInBusiness": 37,
         "signatureDish": "fish cakes",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -658,10 +672,11 @@
       "lat": 37.5716,
       "lon": 126.9858,
       "props": {
-        "since": 1974,
-        "yearsOpen": 52,
+        "licensedSince": "1974-03-15",
+        "yearsInBusiness": 52,
         "signatureDish": "copper-pot bulgogi",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     },
     {
@@ -672,10 +687,11 @@
       "lat": 37.5675,
       "lon": 126.9874,
       "props": {
-        "since": 1985,
-        "yearsOpen": 41,
+        "licensedSince": "1985-03-15",
+        "yearsInBusiness": 41,
         "signatureDish": "pine-nut porridge",
-        "category": "restaurant"
+        "category": "restaurant",
+        "extraLabels": "Restaurant"
       }
     }
   ],
@@ -734,7 +750,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0123",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0124->Venue:v_011",
@@ -755,7 +774,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0124",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0125->Venue:v_012",
@@ -776,7 +798,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0125",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0126->Venue:v_013",
@@ -797,7 +822,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0126",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0127->Venue:v_014",
@@ -818,7 +846,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0127",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0128->Venue:v_011",
@@ -839,7 +870,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0128",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0129->Venue:v_010",
@@ -860,7 +894,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0129",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0130->Venue:v_012",
@@ -881,7 +918,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0130",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "SIMILAR_TO:Event:evt_0123->Event:evt_0125",
@@ -929,7 +969,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_045",
       "target": "Source:s_003",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-28"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_046->District:Jongno-gu",
@@ -950,7 +993,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_046",
       "target": "Source:s_003",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-28"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_047->District:Jongno-gu",
@@ -971,7 +1017,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_047",
       "target": "Source:s_003",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-28"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_048->District:Jung-gu",
@@ -992,7 +1041,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_048",
       "target": "Source:s_004",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-10-02"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_049->District:Jung-gu",
@@ -1013,7 +1065,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_049",
       "target": "Source:s_004",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-10-02"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_050->District:Jongno-gu",
@@ -1034,7 +1089,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_050",
       "target": "Source:s_003",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-28"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_051->District:Jung-gu",
@@ -1055,7 +1113,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_051",
       "target": "Source:s_007",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-08-30"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_052->District:Jongno-gu",
@@ -1076,7 +1137,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_052",
       "target": "Source:s_003",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-28"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_053->District:Jongno-gu",
@@ -1097,7 +1161,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_053",
       "target": "Source:s_007",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-08-30"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_054->District:Jung-gu",
@@ -1118,7 +1185,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_054",
       "target": "Source:s_008",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-12-05"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_055->District:Jongno-gu",
@@ -1139,7 +1209,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_055",
       "target": "Source:s_008",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-12-05"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_056->District:Jung-gu",
@@ -1160,7 +1233,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_056",
       "target": "Source:s_004",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-10-02"
+      }
     },
     {
       "id": "HAS_HERITAGE:Place:p_045->Heritage:fh_0412",
@@ -1174,7 +1250,10 @@
       "type": "SOURCED_FROM",
       "source": "Heritage:fh_0412",
       "target": "Source:s_005",
-      "props": {}
+      "props": {
+        "fields": "designation",
+        "retrievedOn": "2026-09-14"
+      }
     },
     {
       "id": "HAS_HERITAGE:Place:p_047->Heritage:fh_0518",
@@ -1188,7 +1267,10 @@
       "type": "SOURCED_FROM",
       "source": "Heritage:fh_0518",
       "target": "Source:s_005",
-      "props": {}
+      "props": {
+        "fields": "designation",
+        "retrievedOn": "2026-09-14"
+      }
     },
     {
       "id": "HAS_HERITAGE:Place:p_048->Heritage:fh_0733",
@@ -1202,7 +1284,10 @@
       "type": "SOURCED_FROM",
       "source": "Heritage:fh_0733",
       "target": "Source:s_005",
-      "props": {}
+      "props": {
+        "fields": "designation",
+        "retrievedOn": "2026-09-14"
+      }
     },
     {
       "id": "HAS_HERITAGE:Place:p_051->Heritage:fh_0733",
@@ -1300,14 +1385,20 @@
       "type": "SOURCED_FROM",
       "source": "Course:c_01",
       "target": "Source:s_006",
-      "props": {}
+      "props": {
+        "fields": "route, stop_order",
+        "retrievedOn": "2026-11-20"
+      }
     },
     {
       "id": "SOURCED_FROM:Course:c_02->Source:s_006",
       "type": "SOURCED_FROM",
       "source": "Course:c_02",
       "target": "Source:s_006",
-      "props": {}
+      "props": {
+        "fields": "route, stop_order",
+        "retrievedOn": "2026-11-20"
+      }
     },
     {
       "id": "IN_DISTRICT:Venue:v_015->District:Jongno-gu",
@@ -1335,7 +1426,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0131",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0132->Venue:v_013",
@@ -1356,7 +1450,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0132",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0133->Venue:v_014",
@@ -1377,7 +1474,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0133",
       "target": "Source:s_002",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-09"
+      }
     },
     {
       "id": "HELD_AT:Event:evt_0134->Venue:v_015",
@@ -1398,7 +1498,10 @@
       "type": "SOURCED_FROM",
       "source": "Event:evt_0134",
       "target": "Source:s_001",
-      "props": {}
+      "props": {
+        "fields": "title, start_date, end_date, is_free, venue",
+        "retrievedOn": "2026-12-10"
+      }
     },
     {
       "id": "SIMILAR_TO:Event:evt_0131->Event:evt_0130",
@@ -1428,7 +1531,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_057",
       "target": "Source:s_009",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-02"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_058->District:Jung-gu",
@@ -1449,7 +1555,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_058",
       "target": "Source:s_009",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-11-02"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_059->District:Jongno-gu",
@@ -1470,7 +1579,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_059",
       "target": "Source:s_010",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-12-01"
+      }
     },
     {
       "id": "IN_DISTRICT:Place:p_060->District:Jung-gu",
@@ -1491,7 +1603,10 @@
       "type": "SOURCED_FROM",
       "source": "Place:p_060",
       "target": "Source:s_010",
-      "props": {}
+      "props": {
+        "fields": "license_date, name_ko, address_ko",
+        "retrievedOn": "2026-12-01"
+      }
     },
     {
       "id": "NEAR:Event:evt_0131->Place:p_057",

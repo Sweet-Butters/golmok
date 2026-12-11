@@ -38,6 +38,7 @@ const graph = load("graph.json");
 const questions = load("questions.json");
 const meta = load("meta.json");
 const session = load("mcp_session.json", true);
+const bench = load("bench.json", true);
 
 const nodeIds = new Set();
 const edgeIds = new Set();
@@ -99,6 +100,9 @@ if (questions) {
         if (!isStr(s.url)) err(`${aat}: source url required`);
         if (!isStr(s.publisher)) err(`${aat}: source publisher required`);
         if (!/^\d{4}-\d{2}-\d{2}/.test(s.retrievedOn || "")) err(`${aat}: source retrievedOn must be YYYY-MM-DD`);
+        // optional: which facts came from this source ("a, b" string or ["a", "b"])
+        if (s.fields != null && typeof s.fields !== "string" && !(Array.isArray(s.fields) && s.fields.every((f) => typeof f === "string")))
+          err(`${aat}: source fields must be a string or an array of strings`);
       }
     }
   }
@@ -121,6 +125,22 @@ if (session) {
   }
 }
 
+if (bench) {
+  if (!isNum(bench.questions) || bench.questions <= 0) err("bench.json: questions must be a positive number");
+  if (!bench.conditions || !isStr(bench.conditions.without) || !isStr(bench.conditions.with)) err("bench.json: conditions.without and conditions.with required");
+  if (!Array.isArray(bench.metrics) || !bench.metrics.length) err("bench.json: metrics must be a non-empty array");
+  for (const [i, m] of (bench.metrics || []).entries()) {
+    const at = `bench.json metrics[${i}]`;
+    if (!isStr(m.id) || !isStr(m.label)) err(`${at}: id and label required`);
+    for (const k of ["without", "with"]) if (!isNum(m[k]) || m[k] < 0 || m[k] > bench.questions) err(`${at}: ${k} must be a number between 0 and questions`);
+  }
+  if (bench.example != null) {
+    const ex = bench.example;
+    if (!isStr(ex.question) || !isStr(ex.without) || !isStr(ex.with)) err("bench.json: example needs question, without, with");
+    if (ex.withSources != null && !Array.isArray(ex.withSources)) err("bench.json: example.withSources must be an array");
+  }
+}
+
 for (const w of warnings) console.warn(`warn: ${w}`);
 if (errors.length) {
   for (const e of errors.slice(0, 50)) console.error(`error: ${e}`);
@@ -128,4 +148,4 @@ if (errors.length) {
   console.error(`validate-data: FAILED with ${errors.length} error(s)`);
   process.exit(1);
 }
-console.log(`validate-data: OK (${nodeIds.size} nodes, ${edgeIds.size} edges, ${questions?.questions?.length ?? 0} questions${session ? ", session" : ""})`);
+console.log(`validate-data: OK (${nodeIds.size} nodes, ${edgeIds.size} edges, ${questions?.questions?.length ?? 0} questions${session ? ", session" : ""}${bench ? ", bench" : ""})`);

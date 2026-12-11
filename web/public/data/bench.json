@@ -1,0 +1,51 @@
+{
+  "contractVersion": 1,
+  "mock": true,
+  "title": "10 fixed questions about Seoul tonight",
+  "ranAt": "2026-12-11T15:00:00+09:00",
+  "client": "Claude Code",
+  "questions": 10,
+  "conditions": {
+    "without": "Claude Code alone: no MCP server, web search off",
+    "with": "Claude Code + Relate MCP (read-only) on data/golmok.rl"
+  },
+  "metrics": [
+    {
+      "id": "event_on_date",
+      "label": "Named event is really on that night",
+      "without": 2,
+      "with": 9
+    },
+    {
+      "id": "restaurant_30y",
+      "label": "Restaurant is licensed 30+ years in a public record",
+      "without": 3,
+      "with": 10
+    },
+    {
+      "id": "cites_public_record",
+      "label": "Cites a public-record URL for each fact",
+      "without": 0,
+      "with": 10
+    }
+  ],
+  "example": {
+    "question": "What's free in Seoul tonight, and where can I eat nearby in an old-school place?",
+    "without": "MOCK PLACEHOLDER: a fluent answer naming a concert and a famous restaurant, with no date check and no source.",
+    "with": "MOCK PLACEHOLDER: Gugak by Moonlight (mock) (free, 19:30) at Moonlit Hanok Hall (mock); 3 min walk to Grandma Kim's Noodle Corner (mock), licensed 1978.",
+    "withSources": [
+      {
+        "url": "https://example.org/mock/events/2026-12",
+        "publisher": "Mock City Culture Calendar",
+        "retrievedOn": "2026-12-10",
+        "fields": "title, start_date, end_date, is_free, venue"
+      },
+      {
+        "url": "https://example.org/mock/registry/jongno",
+        "publisher": "Mock Long-Running Shops Registry",
+        "retrievedOn": "2026-11-28",
+        "fields": "license_date, name_ko, address_ko"
+      }
+    ]
+  }
+}

@@ -7,7 +7,7 @@
       "title": "Tonight",
       "questionEn": "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 7-minute walk, with sources",
       "questionKo": "오늘 무료 전통음악/전시 + 걸어서 7분 안의 30년 넘은 식당, 출처 포함",
-      "cypher": "// queries/01_tonight.cypher  (MOCK — replaced by the real file)\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)\nMATCH (e)-[:OF_KIND]->(k:Kind)\nWHERE k.name IN ['Traditional music', 'Exhibition']\n  AND e.free = true\n  AND date(e.startDate) <= date($date) <= date(e.endDate)\nMATCH (e)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)\nWHERE n.walkMin <= 7 AND p.yearsOpen >= 30\nRETURN e, v, p, s, n.walkMin AS walkMin,\n       1.0 - n.walkMin / 10.0 + p.yearsOpen / 200.0 AS score\nORDER BY score DESC\nLIMIT 5;",
+      "cypher": "// queries/01_tonight.cypher  (MOCK — replaced by the real file)\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE k.name IN ['Korean traditional music', 'exhibition']\n  AND e.free AND e.startDate <= date($date) AND e.endDate >= date($date)\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE p.yearsInBusiness >= 30 AND n.walkMin <= 7\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.name AS event, k.name AS kind, v.name AS venue, p.name AS restaurant,\n       p.yearsInBusiness AS years, n.walkMin AS walkMin,\n       ps.publisher AS placePublisher, toString(psf.retrievedOn) AS placeRetrievedOn\nORDER BY walkMin, years DESC\nLIMIT 10;",
       "params": {
         "date": "2026-12-11"
       },
@@ -35,12 +35,14 @@
             {
               "url": "https://example.org/mock/events/2026-12",
               "publisher": "Mock City Culture Calendar",
-              "retrievedOn": "2026-12-10"
+              "retrievedOn": "2026-12-10",
+              "fields": "title, start_date, end_date, is_free, venue"
             },
             {
               "url": "https://example.org/mock/registry/jongno",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-11-28"
+              "retrievedOn": "2026-11-28",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -65,12 +67,14 @@
             {
               "url": "https://example.org/mock/events/2026-12",
               "publisher": "Mock City Culture Calendar",
-              "retrievedOn": "2026-12-10"
+              "retrievedOn": "2026-12-10",
+              "fields": "title, start_date, end_date, is_free, venue"
             },
             {
               "url": "https://example.org/mock/registry/jongno",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-11-28"
+              "retrievedOn": "2026-11-28",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -95,12 +99,14 @@
             {
               "url": "https://example.org/mock/events/2026-12",
               "publisher": "Mock City Culture Calendar",
-              "retrievedOn": "2026-12-10"
+              "retrievedOn": "2026-12-10",
+              "fields": "title, start_date, end_date, is_free, venue"
             },
             {
               "url": "https://example.org/mock/stories/noodle-houses",
               "publisher": "Mock Neighborhood Gazette",
-              "retrievedOn": "2026-08-30"
+              "retrievedOn": "2026-08-30",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -125,12 +131,14 @@
             {
               "url": "https://example.org/mock/events/2026-12",
               "publisher": "Mock City Culture Calendar",
-              "retrievedOn": "2026-12-10"
+              "retrievedOn": "2026-12-10",
+              "fields": "title, start_date, end_date, is_free, venue"
             },
             {
               "url": "https://example.org/mock/stories/noodle-houses",
               "publisher": "Mock Neighborhood Gazette",
-              "retrievedOn": "2026-08-30"
+              "retrievedOn": "2026-08-30",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -155,12 +163,14 @@
             {
               "url": "https://example.org/mock/events/2026-12",
               "publisher": "Mock City Culture Calendar",
-              "retrievedOn": "2026-12-10"
+              "retrievedOn": "2026-12-10",
+              "fields": "title, start_date, end_date, is_free, venue"
             },
             {
               "url": "https://example.org/mock/registry/jongno",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-11-28"
+              "retrievedOn": "2026-11-28",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         }
@@ -171,7 +181,7 @@
       "title": "Extend a walking course",
       "questionEn": "Extend an existing walking course with one more 30+ year-old restaurant within a 15-minute walk of its last stop, preferring designated heritage",
       "questionKo": "기존 산책 코스의 마지막 지점에서 15분 안의 30년 넘은 식당 하나를 추가, 미래유산 우선",
-      "cypher": "// queries/02_extend_course.cypher  (MOCK — replaced by the real file)\nMATCH (c:Course)-[hs:HAS_STOP]->(last)\nWITH c, last, hs ORDER BY hs.order DESC\nWITH c, head(collect(last)) AS last\nMATCH (last)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)\nWHERE p.yearsOpen >= 30 AND n.walkMin <= 15\n  AND NOT (c)-[:HAS_STOP]->(p)\nOPTIONAL MATCH (p)-[:HAS_HERITAGE]->(h:Heritage)\nRETURN c, last, p, h, s, n.walkMin AS walkMin\nORDER BY (h IS NOT NULL) DESC, walkMin ASC\nLIMIT 3;",
+      "cypher": "// queries/02_extend_course.cypher  (MOCK — replaced by the real file)\nMATCH (c:Course)-[hs:HAS_STOP]->(last)\nWITH c, last, hs ORDER BY hs.order DESC\nWITH c, collect(last)[0] AS last\nMATCH (last)-[n:NEAR]->(p:Restaurant)\nWHERE p.yearsInBusiness >= 30 AND n.walkMin <= 15\n  AND NOT (c)-[:HAS_STOP]->(p)\nOPTIONAL MATCH (p)-[:HAS_HERITAGE]->(h:Heritage)\nRETURN c.name AS course, last.name AS lastStop, p.name AS addStop,\n       h.name AS heritage, n.walkMin AS walkMin\nORDER BY heritage IS NULL, walkMin\nLIMIT 3;",
       "params": {},
       "ranAt": "2026-12-11T15:00:00+09:00",
       "elapsedMs": 2.4,
@@ -199,17 +209,20 @@
             {
               "url": "https://example.org/mock/courses/old-alleys",
               "publisher": "Mock Walking Tour Office",
-              "retrievedOn": "2026-11-20"
+              "retrievedOn": "2026-11-20",
+              "fields": "route, stop_order"
             },
             {
               "url": "https://example.org/mock/registry/jongno",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-11-28"
+              "retrievedOn": "2026-11-28",
+              "fields": "license_date, name_ko, address_ko"
             },
             {
               "url": "https://example.org/mock/heritage/list",
               "publisher": "Mock Future Heritage Board",
-              "retrievedOn": "2026-09-14"
+              "retrievedOn": "2026-09-14",
+              "fields": "designation"
             }
           ]
         },
@@ -236,17 +249,20 @@
             {
               "url": "https://example.org/mock/courses/old-alleys",
               "publisher": "Mock Walking Tour Office",
-              "retrievedOn": "2026-11-20"
+              "retrievedOn": "2026-11-20",
+              "fields": "route, stop_order"
             },
             {
               "url": "https://example.org/mock/registry/jung",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-10-02"
+              "retrievedOn": "2026-10-02",
+              "fields": "license_date, name_ko, address_ko"
             },
             {
               "url": "https://example.org/mock/heritage/list",
               "publisher": "Mock Future Heritage Board",
-              "retrievedOn": "2026-09-14"
+              "retrievedOn": "2026-09-14",
+              "fields": "designation"
             }
           ]
         },
@@ -271,12 +287,14 @@
             {
               "url": "https://example.org/mock/courses/old-alleys",
               "publisher": "Mock Walking Tour Office",
-              "retrievedOn": "2026-11-20"
+              "retrievedOn": "2026-11-20",
+              "fields": "route, stop_order"
             },
             {
               "url": "https://example.org/mock/survey/ikseon",
               "publisher": "Mock Open Street Survey",
-              "retrievedOn": "2026-12-05"
+              "retrievedOn": "2026-12-05",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         }
@@ -287,7 +305,7 @@
       "title": "Trust audit",
       "questionEn": "Which restaurant facts rely on sources retrieved more than 30 days ago?",
       "questionKo": "30일 넘게 갱신되지 않은 출처에 기대는 식당 정보는?",
-      "cypher": "// queries/03_trust_audit.cypher  (MOCK — replaced by the real file)\nMATCH (p:Place)-[:SOURCED_FROM]->(s:Source)\nWITH p, s, duration.inDays(date(s.retrievedOn), date($date)).days AS ageDays\nWHERE ageDays > $maxAgeDays\nRETURN p, s, ageDays\nORDER BY ageDays DESC;",
+      "cypher": "// queries/03_trust_audit.cypher  (MOCK — replaced by the real file)\nMATCH (p:Place)-[sf:SOURCED_FROM]->(s:Source)\nWITH p, s, sf, duration.inDays(sf.retrievedOn, date($date)).days AS ageDays\nWHERE ageDays > $maxAgeDays\nRETURN p.name AS place, s.publisher AS publisher, sf.fields AS fields,\n       toString(sf.retrievedOn) AS retrievedOn, ageDays\nORDER BY ageDays DESC;",
       "params": {
         "date": "2026-12-11",
         "maxAgeDays": 30
@@ -312,7 +330,8 @@
             {
               "url": "https://example.org/mock/stories/noodle-houses",
               "publisher": "Mock Neighborhood Gazette",
-              "retrievedOn": "2026-08-30"
+              "retrievedOn": "2026-08-30",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -333,7 +352,8 @@
             {
               "url": "https://example.org/mock/registry/jung",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-10-02"
+              "retrievedOn": "2026-10-02",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -354,7 +374,8 @@
             {
               "url": "https://example.org/mock/registry/jung",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-10-02"
+              "retrievedOn": "2026-10-02",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         },
@@ -375,7 +396,8 @@
             {
               "url": "https://example.org/mock/registry/jung",
               "publisher": "Mock Long-Running Shops Registry",
-              "retrievedOn": "2026-10-02"
+              "retrievedOn": "2026-10-02",
+              "fields": "license_date, name_ko, address_ko"
             }
           ]
         }
