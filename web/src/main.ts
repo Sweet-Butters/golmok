@@ -292,7 +292,7 @@ function shell() {
         <a class="btn primary" href="#explore">▶ Try the demo answer</a>
         <a class="btn" href="#console">Try a live query <span class="muted">· in your browser</span></a>
         <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn" href="https://youtu.be/cdKZa7z8zqM" target="_blank" rel="noopener noreferrer">Watch the 1:48 demo</a>
+        <a class="btn" href="https://youtu.be/27xFZnvfB-U" target="_blank" rel="noopener noreferrer">Watch the 1:50 demo</a>
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
