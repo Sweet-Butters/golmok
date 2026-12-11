@@ -1587,7 +1587,9 @@
    "label": "Source",
    "name": "LOCALDATA (Ministry of the Interior and Safety)",
    "props": {
+    "kind": "licence record",
     "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "recheckDays": 365,
     "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=4181000"
    }
   },
@@ -1596,7 +1598,9 @@
    "label": "Source",
    "name": "Public Data Portal (data.go.kr)",
    "props": {
+    "kind": "designation list",
     "publisher": "Public Data Portal (data.go.kr)",
+    "recheckDays": 365,
     "url": "https://www.data.go.kr/data/15132695/fileData.do"
    }
   },
@@ -1605,7 +1609,9 @@
    "label": "Source",
    "name": "LOCALDATA (Ministry of the Interior and Safety)",
    "props": {
+    "kind": "licence record",
     "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "recheckDays": 365,
     "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000"
    }
   },
@@ -1614,7 +1620,9 @@
    "label": "Source",
    "name": "Visit Seoul (Seoul Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitseoul.net/attractions/Hongdae%20R2%20Busking%20Street_/48933"
    }
   },
@@ -1623,7 +1631,9 @@
    "label": "Source",
    "name": "VisitKorea (Korea Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "VisitKorea (Korea Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=628271"
    }
   },
@@ -1632,7 +1642,9 @@
    "label": "Source",
    "name": "Visit Seoul (Seoul Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitseoul.net/nature/Gyeongui-Line-Forest-Park_/37216"
    }
   },
@@ -1641,7 +1653,9 @@
    "label": "Source",
    "name": "LOCALDATA (Ministry of the Interior and Safety)",
    "props": {
+    "kind": "licence record",
     "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "recheckDays": 365,
     "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000"
    }
   },
@@ -1650,7 +1664,9 @@
    "label": "Source",
    "name": "Seoul Media Hub",
    "props": {
+    "kind": "official web page",
     "publisher": "Seoul Media Hub",
+    "recheckDays": 180,
     "url": "https://mediahub.seoul.go.kr/archives/2000506"
    }
   },
@@ -1659,7 +1675,9 @@
    "label": "Source",
    "name": "VisitKorea (Korea Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "VisitKorea (Korea Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=14663"
    }
   },
@@ -1668,7 +1686,9 @@
    "label": "Source",
    "name": "Seoul Open Data Plaza",
    "props": {
+    "kind": "event listing",
     "publisher": "Seoul Open Data Plaza",
+    "recheckDays": 14,
     "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
    }
   },
@@ -1677,7 +1697,9 @@
    "label": "Source",
    "name": "LOCALDATA (Ministry of the Interior and Safety)",
    "props": {
+    "kind": "licence record",
     "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+    "recheckDays": 365,
     "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000"
    }
   },
@@ -1686,7 +1708,9 @@
    "label": "Source",
    "name": "Public Data Portal (data.go.kr)",
    "props": {
+    "kind": "tourism database",
     "publisher": "Public Data Portal (data.go.kr)",
+    "recheckDays": 180,
     "url": "https://www.data.go.kr/data/15101578/openapi.do"
    }
   },
@@ -1695,7 +1719,9 @@
    "label": "Source",
    "name": "VisitKorea (Korea Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "VisitKorea (Korea Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitkorea.or.kr/svc/sp/HallyuNew/contentsView.do?dataSetId=70&vcontsId=228864"
    }
   },
@@ -1704,7 +1730,9 @@
    "label": "Source",
    "name": "Chuncheon City",
    "props": {
+    "kind": "official web page",
     "publisher": "Chuncheon City",
+    "recheckDays": 180,
     "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=216"
    }
   },
@@ -1713,7 +1741,9 @@
    "label": "Source",
    "name": "Seoul Media Hub",
    "props": {
+    "kind": "official web page",
     "publisher": "Seoul Media Hub",
+    "recheckDays": 180,
     "url": "https://mediahub.seoul.go.kr/archives/2012857"
    }
   },
@@ -1722,7 +1752,9 @@
    "label": "Source",
    "name": "Visit Seoul (Seoul Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitseoul.net/restaurants/Myeongdong-Kyoja-EN/ENP008570"
    }
   },
@@ -1731,7 +1763,9 @@
    "label": "Source",
    "name": "Seoul Media Hub",
    "props": {
+    "kind": "official web page",
     "publisher": "Seoul Media Hub",
+    "recheckDays": 180,
     "url": "https://mediahub.seoul.go.kr/archives/2000562"
    }
   },
@@ -1740,7 +1774,9 @@
    "label": "Source",
    "name": "Chuncheon City",
    "props": {
+    "kind": "official web page",
     "publisher": "Chuncheon City",
+    "recheckDays": 180,
     "url": "https://www.chuncheon.go.kr/tour/destination/all-tour/detail/?tourId=331"
    }
   },
@@ -1749,7 +1785,9 @@
    "label": "Source",
    "name": "Visit Seoul (Seoul Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitseoul.net/attractions/Hongdae%20R1%20Red%20Culture%20Market_/48932"
    }
   },
@@ -1758,7 +1796,9 @@
    "label": "Source",
    "name": "Visit Seoul (Seoul Tourism Organization)",
    "props": {
+    "kind": "official web page",
     "publisher": "Visit Seoul (Seoul Tourism Organization)",
+    "recheckDays": 180,
     "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993"
    }
   },
@@ -1767,7 +1807,9 @@
    "label": "Source",
    "name": "Seoul Media Hub",
    "props": {
+    "kind": "official web page",
     "publisher": "Seoul Media Hub",
+    "recheckDays": 180,
     "url": "https://mediahub.seoul.go.kr/archives/1260957"
    }
   },
@@ -1776,7 +1818,9 @@
    "label": "Source",
    "name": "Public Data Portal (data.go.kr)",
    "props": {
+    "kind": "tourism database",
     "publisher": "Public Data Portal (data.go.kr)",
+    "recheckDays": 180,
     "url": "https://www.data.go.kr/data/15101753/openapi.do"
    }
   },
@@ -1785,7 +1829,9 @@
    "label": "Source",
    "name": "Korea Heritage Service",
    "props": {
+    "kind": "official web page",
     "publisher": "Korea Heritage Service",
+    "recheckDays": 180,
     "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=79&ccbaAsno=0001360000000&ccbaCtcd=11&ccbaCpno=4411101360000&header=view&pageNo=1&sngl=Y"
    }
   },

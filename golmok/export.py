@@ -72,27 +72,11 @@ def export_graph(conn) -> dict:
     return {"contractVersion": CONTRACT_VERSION, "nodes": nodes, "edges": edges}
 
 
-def _src(url, publisher, retrieved):
-    return {"url": url, "publisher": publisher, "retrievedOn": retrieved}
-
-
-def q_tonight(res: list[dict]) -> list[dict]:
-    out = []
-    for i, r in enumerate(res, 1):
-        e, v, p = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("Place", r["placeId"])
-        es, ps, k = nid("Source", r["eventSourceId"]), nid("Source", r["placeSourceId"]), nid("Kind", _kind_id(r["kind"]))
-        out.append({
-            "rank": i,
-            "summaryEn": (f"{r['event']} ({r['kind']}, free) at {r['venue']} -> {r['walkMin']} min walk "
-                          f"({r['meters']} m) -> {r['restaurant']} {r['restaurantKo']}, licensed {r['licensedSince']} "
-                          f"({r['years']} years)"),
-            "score": round(1 - r["meters"] / 700, 3),
-            "path": {"nodeIds": [k, e, v, p, es, ps],
-                     "edgeIds": [eid("OF_KIND", e, k), eid("HELD_AT", e, v), eid("NEAR", e, p),
-                                 eid("SOURCED_FROM", e, es), eid("SOURCED_FROM", p, ps)]},
-            "sources": [_src(r["eventSource"], "Seoul Open Data Plaza", r["eventRetrievedOn"]),
-                        _src(r["placeSource"], r["placePublisher"], r["placeRetrievedOn"])],
-        })
+def _src(url, publisher, retrieved, fields=None, **extra):
+    out = {"url": url, "publisher": publisher, "retrievedOn": retrieved}
+    if fields:
+        out["fields"] = fields
+    out.update({k: v for k, v in extra.items() if v is not None})
     return out
 
 
@@ -101,43 +85,86 @@ def _kind_id(kind: str) -> str:
     return slug(kind)
 
 
+def q_tonight(res: list[dict]) -> list[dict]:
+    out = []
+    for i, r in enumerate(res, 1):
+        e, v, p = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("Place", r["placeId"])
+        es, ps = nid("Source", r["eventSourceId"]), nid("Source", r["placeSourceId"])
+        out.append({
+            "rank": i,
+            "summaryEn": (f"{r['kind'].capitalize()} (free) \u201c{r['event']}\u201d at {r['venueName']} ({r['venue']}) "
+                          f"-> {r['walkMin']} min walk ({r['meters']} m) -> {r['restaurant']} ({r['restaurantKo']}), "
+                          f"licensed {r['licensedSince']}, {r['years']} years"),
+            "labelsEn": {"kind": r["kind"], "event": r["eventName"], "venue": r["venueName"],
+                         "place": r["restaurant"]},
+            "score": round(1 - r["meters"] / 700, 3),
+            "path": {"nodeIds": [e, v, p, es, ps],
+                     "edgeIds": [eid("HELD_AT", e, v), eid("NEAR", e, p),
+                                 eid("SOURCED_FROM", e, es), eid("SOURCED_FROM", p, ps)]},
+            "sources": [_src(r["eventSource"], r["eventPublisher"], r["eventRetrievedOn"], r["eventFields"],
+                             forNode=e),
+                        _src(r["placeSource"], r["placePublisher"], r["placeRetrievedOn"], r["placeFields"],
+                             forNode=p)],
+        })
+    return out
+
+
 def q_extend(res: list[dict]) -> list[dict]:
     out = []
     for i, r in enumerate(res, 1):
         c, p = nid("Course", r["courseId"]), nid("Place", r["placeId"])
-        past, now = nid("Event", r["pastEventId"]), nid("Event", r["eventId"])
-        v, d, s = nid("Venue", r["venueId"]), nid("District", r["district"]), nid("Source", r["sourceId"])
-        out.append({
-            "rank": i,
-            "summaryEn": (f"Course stop {r['stopOrder']} {r['stopPlace']} <- {r['pastMeters']} m <- past event "
-                          f"{r['pastEvent']} -> similar ({r['similarity']}) -> {r['event']} at {r['venue']} "
-                          f"({r['district']}), {r['startDate']} .. {r['endDate']}{', free' if r['free'] else ''}"),
-            "score": r["similarity"],
-            "path": {"nodeIds": [c, p, past, now, v, d, s],
-                     "edgeIds": [eid("HAS_STOP", c, p), eid("NEAR", past, p), eid("SIMILAR_TO", past, now),
-                                 eid("HELD_AT", now, v), eid("IN_DISTRICT", v, d), eid("SOURCED_FROM", now, s)]},
-            "sources": [_src(r["source"], "Seoul Open Data Plaza", r["retrievedOn"])],
-        })
+        now, v, d, s = nid("Event", r["eventId"]), nid("Venue", r["venueId"]), nid("District", r["district"]), \
+            nid("Source", r["sourceId"])
+        stop = f"stop {r['stopOrder']} {r['stopPlace']}" + (f" ({r['stopPlaceKo']})" if r["stopPlaceKo"] else "")
+        event = (f"{r['kind']} \u201c{r['event']}\u201d at {r['venue']} ({r['district']}), "
+                 f"{r['startDate']} .. {r['endDate']}, {r['status']}{', free' if r['free'] else ''}")
+        if r["pastEventId"]:
+            past = nid("Event", r["pastEventId"])
+            nodes = [c, p, past, now, v, d, s]
+            edges = [eid("HAS_STOP", c, p), eid("NEAR", past, p), eid("SIMILAR_TO", past, now),
+                     eid("HELD_AT", now, v), eid("IN_DISTRICT", v, d), eid("SOURCED_FROM", now, s)]
+            summary = (f"{r['course']}: {stop} <- an event once held nearby (\u201c{r['pastEvent']}\u201d) "
+                       f"-> similar ({r['similarity']}) -> {event}")
+            score = r["similarity"]
+        else:
+            a = nid("Area", r["areaId"])
+            nodes = [c, p, a, d, v, now, s]
+            edges = [eid("HAS_STOP", c, p), eid("IN_AREA", p, a), eid("PART_OF", a, d),
+                     eid("IN_DISTRICT", v, d), eid("HELD_AT", now, v), eid("SOURCED_FROM", now, s)]
+            summary = f"{r['course']}: {stop} is in {r['district']} -> {event}"
+            score = 1.0
+        out.append({"rank": i, "summaryEn": summary, "route": r["route"], "status": r["status"],
+                    "labelsEn": {"kind": r["kind"], "event": r["eventName"], "course": r["course"],
+                                 "place": r["stopPlace"]},
+                    "score": score, "path": {"nodeIds": nodes, "edgeIds": edges},
+                    "sources": [_src(r["source"], r["publisher"], r["retrievedOn"], r["fields"], forNode=now)]})
     return out
 
 
 def q_audit(res: list[dict]) -> list[dict]:
     out = []
-    total = sum(r["staleFacts"] for r in res) or 1
     for i, r in enumerate(res, 1):
         s = nid("Source", r["sourceId"])
-        node_ids, edge_ids = [s], []
+        node_ids, edge_ids = [], []
         for ex in r["examples"]:
             o = nid(ex["label"], ex["id"])
             node_ids.append(o)
             edge_ids.append(eid("SOURCED_FROM", o, s))
+        node_ids.append(s)
+        verdict = (f"{r['staleFacts']} of {r['facts']} are due for a re-check" if r["needsRecheck"]
+                   else "all within the re-check period")
         out.append({
             "rank": i,
-            "summaryEn": (f"{r['staleFacts']} facts ({', '.join(r['kinds'])}) rest on {r['publisher']}, "
-                          f"last retrieved {r['newestRetrieval']} ({r['daysSinceOldest']} days before {AS_OF})"),
-            "score": round(r["staleFacts"] / total, 3),
+            "summaryEn": (f"{r['publisher']} ({r['sourceKind']}, re-check every {r['recheckDays']} days): "
+                          f"{r['facts']} facts on {', '.join(r['kinds'])}, {r['oldestDays']} days old; {verdict}"),
+            "score": round(r["staleFacts"] / r["facts"], 3),
+            "audit": {"facts": r["facts"], "staleFacts": r["staleFacts"], "oldestDays": r["oldestDays"],
+                      "newestDays": r["newestDays"], "recheckDays": r["recheckDays"],
+                      "sourceKind": r["sourceKind"], "needsRecheck": r["needsRecheck"]},
             "path": {"nodeIds": node_ids, "edgeIds": edge_ids},
-            "sources": [_src(r["url"], r["publisher"], r["oldestRetrieval"])],
+            "sources": [_src(r["url"], r["publisher"], r["oldestRetrieval"],
+                             "; ".join(sorted({ex["fields"] for ex in r["examples"]})),
+                             recheckDays=r["recheckDays"])],
         })
     return out
 
@@ -147,12 +174,14 @@ QUESTIONS = [
      "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 7-minute walk, with sources",
      "오늘 무료 전통음악/전시 + 걸어서 7분 안의 30년 넘은 식당, 출처 포함", {"date": AS_OF}, q_tonight),
     ("extend_course", "Extend a course", "02_extend_course.cypher",
-     "What is on this week that fits the Sinchon walking course? Follow SIMILAR_TO from events held next to its stops",
-     "신촌 course의 stop 근처에서 열렸던 행사와 비슷한, 이번 주에 열리는 행사", {"date": AS_OF, "until": "2026-12-17"},
+     "What is on this week that fits our two walking courses? Same district as a stop, or similar to an event once held next to a stop",
+     "이번 주(진행 중 우선) 걷기 course에 붙일 행사: stop과 같은 구, 또는 stop 옆에서 열렸던 행사와 비슷한 행사",
+     {"date": AS_OF, "until": "2026-12-17"},
      q_extend),
     ("trust_audit", "Trust audit", "03_trust_audit.cypher",
-     "Which facts have not been re-checked in 30 days, and which source do they rest on?",
-     "30일 넘게 재확인 안 된 사실은 무엇이고 어느 출처인가", {"date": AS_OF, "staleAfterDays": 30}, q_audit),
+     "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180)",
+     "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일)",
+     {"date": AS_OF, "recheckDays": "per source (Source.recheckDays)"}, q_audit),
 ]
 
 

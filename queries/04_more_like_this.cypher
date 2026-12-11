@@ -1,3 +1,4 @@
+// queries/04_more_like_this.cypher
 // More like this: vector SEARCH and graph traversal in one statement, with no
 // embedding model. The query vector is the stored embedding of an anchor event
 // (the Seoul Museum of Art exhibition from 01_tonight). Filters run inside SEARCH,

@@ -16,7 +16,7 @@ from pathlib import Path
 import relate
 
 from .common import (AREAS, AS_OF, DB_PATH, DISTRICTS_EN, EMBED_DIMS, HERITAGE, KINDS_KO, NEAR_MAX_METERS,
-                     ROOT, SIMILAR_K, SOURCE_DIR, WALK_METERS_PER_MIN, romanize, short_hash, slug)
+                     ROOT, SIMILAR_K, SOURCE_DIR, WALK_METERS_PER_MIN, romanize, short_hash, slug, source_policy)
 
 LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source"]
 
@@ -101,8 +101,9 @@ def prepare() -> dict:
     src_rows = list(merged.values())
     sources = {}
     for r in src_rows:
+        kind, days = source_policy(r["url"])
         sources.setdefault(r["sid"], {"id": r["sid"], "url": r["url"], "publisher": r["publisher"],
-                                      "name": r["publisher"]})
+                                      "name": r["publisher"], "kind": kind, "recheckDays": days})
     heritage = [{"id": k, "name": v[0], "nameKo": v[1], "designatedBy": v[2]} for k, v in HERITAGE.items()]
     return {"events": ev_rows, "places": pl_rows, "courses": co_rows, "stops": stop_rows,
             "venues": list(venues.values()), "districts": list(districts.values()), "kinds": list(kinds.values()),
@@ -136,7 +137,7 @@ def build(db_path: Path = DB_PATH, *, embed: bool = True, verbose: bool = True) 
         _x(conn, "UNWIND $rows AS r CREATE (:Kind {id: r.id, name: r.name, nameKo: r.nameKo})", {"rows": rows["kinds"]})
         _x(conn, "UNWIND $rows AS r CREATE (:Heritage {id: r.id, name: r.name, nameKo: r.nameKo, designatedBy: r.designatedBy})",
            {"rows": rows["heritage"]})
-        _x(conn, "UNWIND $rows AS r CREATE (:Source {id: r.id, name: r.name, url: r.url, publisher: r.publisher})",
+        _x(conn, "UNWIND $rows AS r CREATE (:Source {id: r.id, name: r.name, url: r.url, publisher: r.publisher, kind: r.kind, recheckDays: r.recheckDays})",
            {"rows": rows["sources"]})
         _x(conn, """UNWIND $rows AS r
             CREATE (v:Venue {id: r.id, name: r.name, nameKo: r.nameKo,

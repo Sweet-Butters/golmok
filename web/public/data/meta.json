@@ -3,8 +3,8 @@
  "relateVersion": "1.6.0",
  "mode": "single file",
  "storePath": "data/golmok.rl",
- "storeBytes": 1945600,
- "builtAt": "2026-12-11T11:48:02+09:00",
+ "storeBytes": 1949696,
+ "builtAt": "2026-12-11T11:53:37+09:00",
  "asOfDate": "2026-12-11",
  "counts": {
   "nodes": 557,

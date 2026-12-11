@@ -22,7 +22,7 @@
    "role": "tool_call",
    "tool": "read_cypher",
    "input": {
-    "statement": "WITH date('2026-12-11') AS d, point({latitude:37.5663, longitude:126.9779}) AS ch\nMATCH (e:Event)-[n:NEAR]->(r:Restaurant)\nWHERE e.free = true AND e.startDate <= d AND d <= e.endDate\n  AND n.walkMin <= 7 AND r.licensedSince <= date('1996-12-11')\nWITH e, n, r, point.distance(e.location, ch) AS distCH\nRETURN e.id, e.nameKo, e.name, e.venueKo, e.schedule, e.startDate, e.endDate, round(distCH) AS mFromCityHall,\n       r.id, r.nameKo, r.name, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin\nORDER BY distCH, n.walkMin LIMIT 10"
+    "query": "WITH date('2026-12-11') AS d, point({latitude:37.5663, longitude:126.9779}) AS ch\nMATCH (e:Event)-[n:NEAR]->(r:Restaurant)\nWHERE e.free = true AND e.startDate <= d AND d <= e.endDate\n  AND n.walkMin <= 7 AND r.licensedSince <= date('1996-12-11')\nWITH e, n, r, point.distance(e.location, ch) AS distCH\nRETURN e.id, e.nameKo, e.name, e.venueKo, e.schedule, e.startDate, e.endDate, round(distCH) AS mFromCityHall,\n       r.id, r.nameKo, r.name, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin\nORDER BY distCH, n.walkMin LIMIT 10"
    }
   },
   {
@@ -34,7 +34,7 @@
    "role": "tool_call",
    "tool": "read_cypher",
    "input": {
-    "statement": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-157652','yurim-myeon-namdaemun']\nRETURN x.id, s.fields, s.retrievedOn, src.name, src.publisher, src.url LIMIT 20"
+    "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-157652','yurim-myeon-namdaemun']\nRETURN x.id, s.fields, s.retrievedOn, src.name, src.publisher, src.url LIMIT 20"
    }
   },
   {

@@ -14,6 +14,7 @@ contractVersion: 1
 | `web/public/data/questions.json` | The 3 fixed questions with their Cypher, results and paths |
 | `web/public/data/meta.json` | Build facts for the "How it uses Relate" panel |
 | `web/public/data/mcp_session.json` | Optional: a recorded Claude Code ↔ Relate MCP session |
+| `web/public/data/bench.json` | Optional: without-Golmok vs with-Golmok benchmark results (see below) |
 
 ## IDs
 - Node id: `"<Label>:<sourceId>"`, e.g. `"Event:evt_0123"`, `"Place:p_045"`, `"District:Jongno-gu"`.
@@ -74,6 +75,16 @@ Types: `HELD_AT, IN_DISTRICT, OF_KIND, NEAR, IN_AREA, PART_OF, HAS_HERITAGE, HAS
 }
 ```
 Question ids: `tonight`, `extend_course`, `trust_audit`. Every id in `path` must exist in `graph.json`.
+`path.nodeIds` are listed in hop order. `cypher` starts with a comment line naming its file (`// queries/01_tonight.cypher`).
+
+Optional answer fields (contractVersion stays 1; the UI hides what is missing):
+- `sources[].fields` — which facts came from this source (comma-separated), `sources[].retrievedOn` — `YYYY-MM-DD`,
+  `sources[].forNode` — the node the source backs, `sources[].recheckDays` — that source's re-check period in days.
+- `labelsEn` — English/romanized labels (`kind`, `event`, `venue`, `place`, `course`) to show next to Korean titles.
+- `route`, `status` (`ongoing`/`upcoming`) on `extend_course`; `audit {facts, staleFacts, oldestDays, newestDays,
+  recheckDays, sourceKind, needsRecheck}` on `trust_audit`.
+- Staleness is per source: `Source.props.recheckDays` in `graph.json` (event listings 14, licence records 365,
+  tourism data and official pages 180). A fact is stale when `retrievedOn` is older than that before the date.
 
 ## meta.json
 ```json
@@ -89,11 +100,22 @@ Question ids: `tonight`, `extend_course`, `trust_audit`. Every id in `path` must
 }
 ```
 
+## bench.json (optional)
+```json
+{"contractVersion": 1, "ranAt": "...", "model": "...", "date": "2026-12-11",
+ "questions": [{"id": "b01", "questionEn": "...",
+   "without": {"answerText": "...", "score": 0.25, "checks": {"ongoing": false, "oldRestaurant": false, "publicSource": false, "verified": false}},
+   "with":    {"answerText": "...", "score": 1.0,  "checks": {"ongoing": true, "oldRestaurant": true, "publicSource": true, "verified": true}}}],
+ "summary": {"withoutAvg": 0.2, "withAvg": 0.9}}
+```
+`score` is the share of the four checks that pass (0..1). `checks` values are booleans, or `null` when a check
+does not apply to that question.
+
 ## mcp_session.json (optional)
 ```json
 {"contractVersion": 1, "client": "Claude Code", "steps": [
   {"role": "user", "text": "..."},
-  {"role": "tool_call", "tool": "read_cypher", "input": {"query": "..."}},
+  {"role": "tool_call", "tool": "read_cypher", "input": {"query": "..."}},   // Cypher is in input.query
   {"role": "tool_result", "tool": "read_cypher", "output": "..."},
   {"role": "assistant", "text": "..."}
 ]}

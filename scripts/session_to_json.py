@@ -10,6 +10,13 @@ import json
 from pathlib import Path
 
 
+def _input(inp):
+    inp = dict(inp or {})
+    if "statement" in inp:  # Relate's read_cypher argument; the web UI reads input.query
+        inp["query"] = inp.pop("statement")
+    return inp
+
+
 def short(name: str) -> str:
     return name.split("__")[-1]
 
@@ -34,7 +41,7 @@ def main() -> int:
                     steps.append({"role": "assistant", "text": c["text"]})
                 elif c.get("type") == "tool_use" and c["name"].startswith("mcp__"):
                     keep.add(c["id"])
-                    steps.append({"role": "tool_call", "tool": short(c["name"]), "input": c["input"] or {}})
+                    steps.append({"role": "tool_call", "tool": short(c["name"]), "input": _input(c["input"])})
         elif rec.get("type") == "user":
             for c in rec["message"].get("content", []):
                 if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in keep:

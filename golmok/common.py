@@ -72,3 +72,16 @@ def romanize(text: str) -> str:
     s = "".join(out)
     s = re.sub(r"\s+", " ", s).strip()
     return " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
+
+
+def source_policy(url: str) -> tuple[str, int]:
+    """(kind of record, days after which a fact from it should be re-checked)."""
+    if "data.seoul.go.kr" in url:
+        return "event listing", 14          # schedules change; re-check every two weeks
+    if "localdata.go.kr" in url or "15045016" in url:
+        return "licence record", 365        # licence dates do not change; closures show up yearly
+    if "15132695" in url:
+        return "designation list", 365
+    if "data.go.kr" in url:
+        return "tourism database", 180
+    return "official web page", 180
