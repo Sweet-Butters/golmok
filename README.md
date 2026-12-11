@@ -21,7 +21,9 @@
 
 ### All of Seoul, one file
 
-The demo is curated so every step can be checked by hand. A separate script uses the same schema and queries to build a Seoul-wide file from public data downloaded on 2026-12-12:
+The website starts with the curated **Demo (with receipts)** and has an **All of Seoul** switch. Selecting it loads a **7.26 MB Tonight subset: 294 events and 4,247 long-running restaurants near them**, from public data downloaded on 2026-12-12. These restaurants were licensed at least 30 years before the fixed demo date, 2026-12-11, and each is within 10 estimated walking minutes of an event. Re-check receipts stay demo-only.
+
+The full **109,260-restaurant store** is built locally with `python scripts/build_scale_store.py all`, using the same schema and queries. The website loads the smaller subset, not this full file:
 
 | | Seoul-wide store |
 |---|---|
@@ -29,11 +31,13 @@ The demo is curated so every step can be checked by hand. A separate script uses
 | One Relate file | 110,213 nodes, 572,971 relationships; 100.3 MB, built in 63.8 s |
 | Tonight query | 237-325 ms, median of five runs on each of four dates, on one Windows laptop |
 
-Over read-only `--safe` MCP, the Seoul-wide file still answers Tonight and refuses unbounded reads. On the Seoul-wide store (not the demo or the website), a Tonight search within 2 km of Hongdae now finds an answer: Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away.
+Over read-only `--safe` MCP, the full Seoul-wide file still answers Tonight and refuses unbounded reads. The website's **All of Seoul → Around Hongdae** query also finds Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away on 2026-12-11.
+
+![All of Seoul on mobile: Gallery Jiha paired with Janggane Gamjatang, 171 m away, with demo-only receipts clearly labelled](docs/screenshots/all-seoul-hongdae.png)
 
 The bottleneck is events, not restaurants: Seoul's official listing has 294 current events. [Measurements and details](docs/scale.md). The 100-task coverage harness and per-task results are not in this repository; [docs/scale.md](docs/scale.md#100-task-coverage-demo-store-vs-scale-store) summarises the measured results.
 
-Limits: no re-check receipts in the scale store yet; multi-stop walks are not supported at this scale yet; walks use straight-line distances; a licence date is not proof of continuous operation. Restaurant hours remain unknown. The browser still uses the curated demo.
+Limits: re-check receipts and multi-stop walks stay in Demo; neither is available in All of Seoul yet. The Tonight subset supports dates through 2026-12-11. Walks use straight-line distances; a licence date is not proof of continuous operation. Restaurant hours remain unknown.
 
 ![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
 
@@ -64,7 +68,7 @@ Golmok started during the contest period; this Relate implementation began on 20
 | ![Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
 | Campaign with local police for foreign visitors, Sinchon Station (2026-11-28) | |
 
-The five anonymized composite personas draw on the foreign visitors at our MMCA meetup. In the agent-run scenarios, three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed on the curated demo store (demo date 2026-12-11). The separate Seoul-wide store now has a Hongdae answer; see [All of Seoul, one file](#all-of-seoul-one-file). The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
+The five anonymized composite personas draw on the foreign visitors at our MMCA meetup. In the agent-run scenarios, three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed on the curated demo store (demo date 2026-12-11). The website's All of Seoul mode now has a Hongdae answer; see [All of Seoul, one file](#all-of-seoul-one-file). The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
 
 [Five-persona summary and run limitations](docs/user-scenarios.md) · [Full CSV](docs/personas.csv).
 
@@ -72,7 +76,7 @@ In December 2026 we also mocked up GolmokCall at the Seoul night-economy hackath
 
 **What's next**
 
-- Bring the Seoul-wide store to the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with Hongdae at night, where the curated demo store has no answer on the demo date (2026-12-11), but the separate Seoul-wide store does. No agreement or endorsement yet.
+- Test the website's All of Seoul mode in the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with its Hongdae answer. Extend re-check receipts beyond the curated demo. No agreement or endorsement yet.
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
 - Offer Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
@@ -237,11 +241,12 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 
 ### Why this data scope
 
-For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. In the curated demo store, Hongdae has no Tonight answer on the demo date (2026-12-11). The separate Seoul-wide store does have one (see [All of Seoul, one file](#all-of-seoul-one-file)); the next step is to bring that coverage to the demo and the website.
+For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 demo restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. The curated demo starts with TripPups collection in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae. The website's All of Seoul switch expands that coverage with a 7.26 MB Tonight subset of 294 events and 4,247 long-running restaurants near them; the full 109,260-restaurant store is built locally with `scripts/build_scale_store.py`. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answer in the curated demo on 2026-12-11, but does in All of Seoul. Re-check receipts remain demo-only; extending them to the wider coverage is next.
 
-- **Data.** Event snapshot **2026-11-04**; demo date **2026-12-11**, passed as `$date`. 503 fact nodes + 8 verification
-  nodes; 51 restaurants in five Seoul areas. Restaurant hours are unknown. Walks use straight-line estimates.
-  Confirmed receipts check event title/dates only.
+- **Data.** Demo event snapshot **2026-11-04**; demo date **2026-12-11**, passed as `$date`. 503 fact nodes + 8 verification
+  nodes; 51 restaurants in five Seoul areas. All of Seoul uses public data retrieved **2026-12-12**: 294 events and
+  4,247 restaurants in the browser subset, with dates limited to 2026-12-11 or earlier. Restaurant hours are unknown.
+  Walks use straight-line estimates. Receipts stay demo-only; confirmed receipts check event title/dates only.
 - **Verify.** The same Cypher runs in Python, CLI, read-only MCP and the browser. **Verify query parity** compares all
   rows of four displayed questions with the CLI export; it does not certify current event availability. The browser
   opens a Relate-native OPFS clone of `data/golmok.rl`; a labelled export rebuild is the fallback.
@@ -253,7 +258,7 @@ For 'tonight, on foot', Tonight looks for an evening event and a restaurant lice
   prose failures.
 - **Agent sessions.** Both were re-recorded with current notes and guard, separately from the historical bench.
   The verifier's 3 new receipts exist only on its disposable store copy; the published graph is unchanged.
-- **Users.** Earlier-version in-person test records were lost. The current build has [5 agent-run composite personas](docs/user-scenarios.md), not measured visitor data: three event-and-restaurant candidates, one event-only result outside the dinner walk rule, and one Hongdae failure on the curated demo store (demo date 2026-12-11). The separate Seoul-wide store does have a Hongdae answer. The [participant protocol](docs/user-validation.md) is the next step.
+- **Users.** Earlier-version in-person test records were lost. The current build has [5 agent-run composite personas](docs/user-scenarios.md), not measured visitor data: three event-and-restaurant candidates, one event-only result outside the dinner walk rule, and one Hongdae failure on the curated demo store (demo date 2026-12-11). The website's All of Seoul mode does have a Hongdae answer. The [participant protocol](docs/user-validation.md) is the next step.
 
 ## Use case
 
