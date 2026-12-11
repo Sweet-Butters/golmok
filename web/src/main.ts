@@ -363,6 +363,7 @@ function renderBench() {
   };
   // up to 3 decimals, no trailing zeros, so the page shows 0.875 / 0.225 like bench/results.md (not 0.88 / 0.23)
   const fmtScore = (x: number) => String(Number(x.toFixed(3)));
+  const usd2 = (x: number) => `$${x.toFixed(2)}`;
   const avg = (k: ArmKey) => {
     const s = b.summary?.[`${k}Avg`];
     if (typeof s === "number") return s;
@@ -439,68 +440,82 @@ function renderBench() {
     return bits.length ? `<div class="bm-cell ${k} effort">${bits.join(" · ")}</div>` : `<div class="bm-cell ${k} effort muted">—</div>`;
   };
   const hasEffort = arms.some((a) => costOf(a.key) != null || secOf(a.key) != null);
-  /** Multi-hop questions: graph and flat files side by side (no "Claude alone" arm needed here). */
+  /* ----- multi-hop set (bench.json `multihop`: arms keyed graph / flat; older shapes keyed with / flat) ----- */
+  type MKey = "graph" | "flat";
+  const mArm = (q: Bench["questions"][number], k: MKey) => ((q as Record<string, unknown>)[k] ?? (k === "graph" ? q.with : undefined)) as (BenchArm & { nRuns?: number }) | undefined;
+  const MS = ((mhSec?.summary ?? b.summary?.multihop ?? {}) as Record<string, unknown>);
+  const mPerArm = (k: MKey) => ((MS.perArm as Record<string, Record<string, unknown>> | undefined)?.[k] ?? (MS.perArm as Record<string, Record<string, unknown>> | undefined)?.[k === "graph" ? "with" : k] ?? {}) as Record<string, unknown>;
+  const num = (v: unknown) => (typeof v === "number" ? v : null);
+  const mAvg = (k: MKey) => {
+    const v = num(MS[`${k}Avg`]) ?? num(MS[`${k === "graph" ? "with" : k}Avg`]) ?? num(mPerArm(k).avg);
+    if (v != null) return v;
+    const xs = mhQs.map((q) => mArm(q, k)?.score).filter((x): x is number => typeof x === "number");
+    return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
+  };
+  const mEff = (k: MKey, f: string) => num(mPerArm(k)[f]);
+  const mRuns = () => { const r = mhQs.map((q) => num(mArm(q, "graph")?.nRuns)).filter((x): x is number => x != null); return r.length ? Math.max(...r) : 1; };
+  const mhLabel = (k: MKey) => (k === "graph" ? "Graph" : "Flat files");
+  const mhChecks = (mhSec?.checks as string[] | undefined) ?? [];
+  const MH_CHECK: Record<string, string> = { hopsReal: "every stop exists in the records", legsOk: "every walk within the limit", everyHopSourced: "a source for every stop", answerCorrect: "the right route / set" };
   function multihopHtml(): string {
-    const S = ((mhSec?.summary ?? b!.summary?.multihop ?? {}) as Record<string, unknown>);
-    const mhArms = (["with", "flat"] as const).filter((k) => mhQs.some((q) => arm(q, k)));
-    const mAvg = (k: ArmKey) => {
-      const v = S[`${k}Avg`];
-      if (typeof v === "number") return v;
-      const xs = mhQs.map((q) => arm(q, k)?.score).filter((x): x is number => typeof x === "number");
-      return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
-    };
-    const mPer = (k: ArmKey, f: string, qf: string) => {
-      const v = ((S.perArm as Record<string, Record<string, unknown>> | undefined)?.[k] ?? {})[f];
-      if (typeof v === "number") return v;
-      const xs = mhQs.map((q) => (arm(q, k) as Record<string, unknown> | undefined)?.[qf]).filter((x): x is number => typeof x === "number");
-      return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
-    };
-    const g = mAvg("with"), f = mAvg("flat");
-    const verdictTxt = g == null || f == null ? "" : Math.abs(g - f) < 0.005 ? "the same for the graph and flat files" : g > f ? "higher with the graph" : "higher with flat files";
-    const title = (k: ArmKey) => arms.find((x) => x.key === k)?.title ?? k;
-    const bar = (k: ArmKey, v: number | null | undefined) => v == null ? `<span class="muted">—</span>` :
-      `<div class="bm-cell ${k}"><span class="bm-track"><i style="width:${Math.round(v * 100)}%"></i></span><span class="bm-num">${fmtScore(v)}</span></div>`;
-    const effortTxt = (k: ArmKey) => {
-      const c = mPer(k, "costUsdPerAnswer", "costUsd"), sec = mPer(k, "secondsPerAnswer", "seconds"), t = mPer(k, "turnsPerAnswer", "turns");
-      return [c != null ? `$${c.toFixed(2)}` : "", sec != null ? `${sec.toFixed(0)} s` : "", t != null ? `${t.toFixed(1)} turns` : ""].filter(Boolean).join(" · ");
-    };
-    const mhNotes = ([] as string[]).concat(typeof mhSec?.notes === "string" ? [mhSec.notes as string] : Array.isArray(mhSec?.notes) ? (mhSec!.notes as unknown[]).map(String) : []);
+    const ks: MKey[] = (["graph", "flat"] as MKey[]).filter((k) => mhQs.some((q) => mArm(q, k)));
+    const bar = (k: MKey, v: number | null | undefined) => v == null ? `<span class="muted">—</span>` :
+      `<div class="bm-cell ${k === "graph" ? "with" : "flat"}"><span class="bm-track"><i style="width:${Math.round(v * 100)}%"></i></span><span class="bm-num">${fmtScore(v)}</span></div>`;
     return `<div class="mh">
-      <div class="mh-head"><h3>Multi-hop: graph vs flat files, same records</h3><span class="hint">${mhQs.length} question${mhQs.length === 1 ? "" : "s"} · walking chains of event → restaurant → event</span></div>
-      ${verdictTxt ? `<p class="mh-verdict">Average score is <b>${esc(verdictTxt)}</b> (${g != null ? fmtScore(g) : "—"} vs ${f != null ? fmtScore(f) : "—"}).</p>` : ""}
-      <div class="mh-grid" style="--arms:${mhArms.length}">
-        <div class="mh-row mh-arms"><div></div>${mhArms.map((k) => `<div class="side ${k}"><div class="side-title">${esc(title(k))}</div><div class="side-sub">${esc(effortTxt(k) || arms.find((x) => x.key === k)?.sub || "")}</div></div>`).join("")}</div>
-        <div class="mh-row mh-avg"><div class="bm-label"><b>Average score</b></div>${mhArms.map((k) => `<div class="bm-cell ${k} big"><span class="bm-num big">${mAvg(k) == null ? "—" : fmtScore(mAvg(k)!)}</span></div>`).join("")}</div>
-        ${mhQs.map((q) => `<div class="mh-row"><div class="bm-label"><span class="mono muted">${esc(q.id)}</span> <span class="mh-q" title="${esc(q.questionEn)}">${esc(q.questionEn)}</span></div>${mhArms.map((k) => bar(k, arm(q, k)?.score)).join("")}</div>`).join("")}
+      <div class="mh-head"><h3>The multi-hop questions, one by one</h3><span class="hint">${mhQs.length} questions · walking chains of event → restaurant → event · ${mRuns()} run${mRuns() === 1 ? "" : "s"} per question per arm${mhChecks.length ? ` · checks: ${esc(mhChecks.map((c) => MH_CHECK[c] ?? c).join(", "))}` : ""}</span></div>
+      <div class="mh-grid" style="--arms:${ks.length}">
+        <div class="mh-row mh-arms"><div></div>${ks.map((k) => `<div class="side ${k === "graph" ? "with" : "flat"}"><div class="side-title">${mhLabel(k)}</div><div class="side-sub">${k === "graph" ? `Golmok over MCP (read-only)` : "same records, Read/Grep"}</div></div>`).join("")}</div>
+        ${mhQs.map((q) => `<div class="mh-row"><div class="bm-label"><span class="mono muted">${esc(q.id)}</span> <span class="mh-q" title="${esc(q.questionEn)}">${esc(q.questionEn)}</span></div>${ks.map((k) => bar(k, mArm(q, k)?.score)).join("")}</div>`).join("")}
       </div>
-      ${mhNotes.map((n) => `<p class="bench-note">${esc(n)}</p>`).join("")}
     </div>`;
   }
-  // the honest headline: what only the graph gives first, then accuracy parity
+  /** The honest table: both sets, graph vs flat, accuracy and effort per answer. */
+  function honestTable(): string {
+    const fa = avg("flat"), wa = avg("with");
+    const usd = (x: number | null) => (x == null ? "—" : `$${x.toFixed(2)}`);
+    const sec = (x: number | null) => (x == null ? "—" : `${x.toFixed(0)} s`);
+    const tur = (x: number | null) => (x == null ? "—" : x.toFixed(1));
+    const sc = (x: number | null) => (x == null ? "—" : fmtScore(x));
+    const pair = (g: string, f: string, better: "g" | "f" | null) =>
+      `<td class="${better === "g" ? "win" : ""}">${g}</td><td class="${better === "f" ? "win" : ""}">${f}</td>`;
+    const lower = (g: number | null, f: number | null) => (g == null || f == null || Math.abs(g - f) < 1e-9 ? null : g < f ? "g" : "f");
+    const higher = (g: number | null, f: number | null) => (g == null || f == null || Math.abs(g - f) < 0.005 ? null : g > f ? "g" : "f");
+    const row = (name: string, n: number, runs: string, g: number | null, f: number | null, ec: [number | null, number | null], et: [number | null, number | null], eu: [number | null, number | null]) =>
+      `<tr><th scope="row">${name} <span class="muted">· ${n} questions · ${runs}</span></th>${pair(sc(g), sc(f), higher(g, f))}${pair(usd(ec[0]), usd(ec[1]), lower(ec[0], ec[1]))}${pair(sec(et[0]), sec(et[1]), lower(et[0], et[1]))}${pair(tur(eu[0]), tur(eu[1]), lower(eu[0], eu[1]))}</tr>`;
+    const rows = [
+      mhQs.length ? row("Multi-hop walks", mhQs.length, `${mRuns()} runs each`, mAvg("graph"), mAvg("flat"),
+        [mEff("graph", "costUsdPerAnswer"), mEff("flat", "costUsdPerAnswer")], [mEff("graph", "secondsPerAnswer"), mEff("flat", "secondsPerAnswer")], [mEff("graph", "turnsPerAnswer"), mEff("flat", "turnsPerAnswer")]) : "",
+      row("One-hop questions", qs.length, "1 run each", wa, fa, [costOf("with"), costOf("flat")], [secOf("with"), secOf("flat")], [turnsOf("with"), turnsOf("flat")]),
+    ].join("");
+    return `<div class="table-wrap honest"><table class="srctable ht">
+      <thead><tr><th rowspan="2"></th><th colspan="2">Average score</th><th colspan="2">Cost per answer</th><th colspan="2">Time per answer</th><th colspan="2">Turns per answer</th></tr>
+      <tr>${"<th>Graph</th><th>Flat</th>".repeat(4)}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  // the honest headline: what only the graph gives first, then the measured comparison
   let verdict = "";
   if (hasFlat) {
     const fa = avg("flat"), wa = avg("with"), na = avg("without");
-    const cmp = (g: number | null, f: number | null, more: string, less: string, fmtv: (x: number) => string) =>
-      g == null || f == null ? "" : `${g < f ? less : g > f ? more : "the same"} (${fmtv(g)} vs ${fmtv(f)})`;
-    const effortBits = [
-      cmp(costOf("with"), costOf("flat"), "cost more", "cost less", (x) => `$${x.toFixed(2)}`),
-      cmp(secOf("with"), secOf("flat"), "took more time", "took less time", (x) => `${x.toFixed(0)} s`),
-      cmp(turnsOf("with"), turnsOf("flat"), "used more turns", "used fewer turns", (x) => x.toFixed(1)),
-    ].filter(Boolean);
+    const g = mAvg("graph"), f = mAvg("flat");
+    const mc = [mEff("graph", "costUsdPerAnswer"), mEff("flat", "costUsdPerAnswer")], mt = [mEff("graph", "secondsPerAnswer"), mEff("flat", "secondsPerAnswer")], mu = [mEff("graph", "turnsPerAnswer"), mEff("flat", "turnsPerAnswer")];
+    const same = (x: number | null, y: number | null) => x != null && y != null && Math.abs(x - y) < 0.005;
+    const oneHop = fa == null || wa == null ? "" : same(fa, wa) ? `the same (${fmtScore(wa)} each)` : fa > wa ? `as good or slightly better with flat files (${fmtScore(fa)} vs ${fmtScore(wa)} for the graph)` : `slightly higher with the graph (${fmtScore(wa)} vs ${fmtScore(fa)}), within one run's noise`;
+    const mhLine = !mhQs.length || g == null || f == null ? "" :
+      `On ${mhQs.length} multi-hop walking questions, accuracy was ${same(g, f) ? `equal (${fmtScore(g)} each)` : `${fmtScore(g)} for the graph vs ${fmtScore(f)} for flat files`}${mc[0] != null && mc[1] != null && mt[0] != null && mt[1] != null ? `; the graph agent was ${mc[0] < mc[1] ? "cheaper" : "more expensive"} (${usd2(mc[0])} vs ${usd2(mc[1])} per answer) and ${mt[0] < mt[1] ? "faster" : "slower"} (${mt[0].toFixed(0)} s vs ${mt[1].toFixed(0)} s)${mu[0] != null && mu[1] != null ? `, but ${mu[0] > mu[1] ? "took more" : "took fewer"} turns (${mu[0].toFixed(1)} vs ${mu[1].toFixed(1)})` : ""}` : ""}. `;
     verdict = `<div class="bench-lead">
       <p class="bl-title">What only the graph gives</p>
       <ul class="bl-list">
         <li><b>A receipt on every hop.</b> Each stop on the answer path carries its <code>SOURCED_FROM</code> source and retrieval date, in the same query.</li>
-        <li><b>Multi-hop walks in one pattern.</b> Event → restaurant → event chains are one Cypher quantified path (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); with flat files the agent writes the recursion by hand.</li>
+        <li><b>Walk chains in one pattern.</b> Event → restaurant → event chains are one Cypher quantified path (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); with flat files the agent works out every leg by hand.</li>
         <li><b>One file everywhere.</b> The same <code>${esc(D.meta.storePath)}</code> answers in the CLI, over MCP and in this browser.</li>
-        <li><b>A model-free path.</b> Stored <code>SIMILAR_TO</code> links and embeddings, so an agent needs no model call to find similar events.</li>
+        <li><b>Safe, read-only MCP.</b> The agent reads the graph through Relate's MCP server with <code>--read-only --safe</code>: no writes, bounded queries.</li>
       </ul>
-      ${mhQs.length ? "" : `<p class="bl-note">Not measured on a bench yet: the ${qs.length} questions below are all one hop (event → restaurant), so they test the data more than the connections.</p>`}
     </div>
-    ${mhQs.length ? multihopHtml() : ""}
     <div class="bench-verdict">
-      <p><b>On the ${qs.length} one-hop questions, accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fmtScore(fa)} vs ${fmtScore(wa)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
-    </div>`;
+      <p><b>What we measured.</b> ${mhLine}On the ${qs.length} one-hop questions, accuracy is ${oneHop}${costOf("with") != null && costOf("flat") != null ? `, and there the graph cost ${(costOf("with")! > costOf("flat")!) ? "more" : "less"} (${usd2(costOf("with")!)} vs ${usd2(costOf("flat")!)} per answer)` : ""}. Both data arms are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining. So the graph is not more accurate, and it is not cheaper in general: its measured edge is cost and time on multi-hop questions only, from ${mhQs.length ? `${mRuns()}` : "one"} run${mhQs.length && mRuns() > 1 ? "s" : ""} per question. Read these as indications, not a ranking.</p>
+      ${honestTable()}
+    </div>
+    ${mhQs.length ? multihopHtml() : `<p class="bl-note">Multi-hop questions have not been benchmarked in this build; the ${qs.length} questions below are all one hop (event → restaurant).</p>`}
+    <h3 class="bench-sub">The ${qs.length} one-hop questions, with Claude alone as a baseline</h3>`;
   }
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : fmtScore(v)}</span></div>`; };
   box.innerHTML = `

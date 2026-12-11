@@ -577,3 +577,35 @@ a.ap-node:hover span { text-decoration: underline; }
   .qpanel { max-height: none; overflow: visible; }
   ol.answers { overflow: visible; }
 }
+
+/* ---------- round 3: bench lead, honest table, multi-hop ---------- */
+.bench-lead { margin: 0 0 14px; padding: 14px 18px; border: 1px solid #854d0e; background: linear-gradient(160deg, #2a210d 0%, #151b2c 70%); border-radius: 12px; }
+.bl-title { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--accent); }
+ul.bl-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 22px; }
+ul.bl-list li { font-size: 15.5px; color: #e2e8f0; line-height: 1.45; padding-left: 20px; position: relative; }
+ul.bl-list li::before { content: "◆"; position: absolute; left: 0; color: #fbbf24; font-size: 12px; top: 3px; }
+ul.bl-list b { color: #fff; }
+.bl-note { color: var(--muted); font-size: 14px; margin: 6px 0 14px; }
+.honest { margin-top: 10px; }
+.srctable.ht { font-size: 15px; }
+.srctable.ht th { text-align: center; }
+.srctable.ht tbody th { text-align: left; text-transform: none; letter-spacing: 0; font-size: 15px; color: #e2e8f0; font-weight: 700; white-space: nowrap; }
+.srctable.ht td { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.srctable.ht td.win { color: #86efac; font-weight: 800; }
+.mh { margin: 4px 0 18px; }
+.mh-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 8px; }
+.mh-head h3 { font-size: 18px; }
+.mh-grid { display: flex; flex-direction: column; gap: 6px; }
+.mh-row { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(var(--arms, 2), minmax(140px, 1fr)); gap: 6px 20px; align-items: center; }
+.mh-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; color: #cbd5e1; }
+.mh-row .bm-label { display: flex; gap: 8px; align-items: baseline; }
+.bench-sub { font-size: 17px; margin: 6px 0 10px; color: #cbd5e1; }
+@media (max-width: 1100px) {
+  ul.bl-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .mh-row { grid-template-columns: repeat(var(--arms, 2), minmax(0, 1fr)); }
+  .mh-row > :first-child { grid-column: 1 / -1; }
+  .mh-arms > :first-child { display: none; }
+  .srctable.ht { font-size: 13.5px; }
+}
