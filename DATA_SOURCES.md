@@ -11,8 +11,12 @@ The MIT license in `LICENSE` covers the code only. The data keeps the terms of i
 | "Baeknyeon Gage" (century store) designation | [소상공인시장진흥공단_전국 백년가게 지정리스트 (15132695)](https://www.data.go.kr/data/15132695/fileData.do) | Small Enterprise and Market Service | 이용허락범위 제한 없음 | 2026-09-12/13 |
 | A few attraction names | english.visitseoul.net, english.visitkorea.or.kr, www.heritage.go.kr, mediahub.seoul.go.kr, www.chuncheon.go.kr official pages | Seoul Tourism Organization, Korea Tourism Organization, Korea Heritage Service, Seoul, Chuncheon | Names of places only (facts); each page is linked as a `Source` node | 2026-09-13 |
 
-Attribution: 이 프로젝트는 서울특별시 "서울시 문화행사 정보"(공공누리 제1유형)를 이용했습니다. This project uses
-"Seoul cultural events" by the Seoul Metropolitan Government, KOGL Type 1.
+Attribution (KOGL Type 1): 본 저작물은 서울특별시에서 공공누리 제1유형으로 개방한 "서울시 문화행사 정보(작성자: 서울특별시)"를
+이용하였으며, 해당 저작물은 서울 열린데이터광장(https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do)에서
+무료로 내려받을 수 있습니다. This project uses "Seoul cultural events" by the Seoul Metropolitan Government under
+Korea Open Government License (KOGL) Type 1, available at the URL above. Golmok changed the data (filtered fields,
+added English labels, distances and similarity edges). Golmok is not endorsed by the Seoul Metropolitan Government
+or any other data provider listed here.
 
 The licence data is published at data.go.kr. The per-district download links on file.localdata.go.kr that
 the `Source` nodes point to are the ones used at collection time; localdata.go.kr did not answer when checked
