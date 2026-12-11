@@ -242,7 +242,7 @@ function shell() {
         <div>
           <ol class="flow">
             <li><b>Build one file.</b> The Python core loads Seoul public records (events, venues, licensed restaurants, heritage, walking courses) and writes them as a graph into a single Relate store: <code>${esc(m.storePath)}</code>.</li>
-            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 700 m) and an estimated walk in minutes (70 m a minute, allowing for detours), so “within a 7-minute walk” is a graph hop, not a guess.</li>
+            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (70 m a minute, allowing for detours), so “within a 7-minute walk” is a graph hop, not a guess.</li>
             <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
             <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> and <b>Try your own Cypher</b> rebuild the exported graph (<code>graph.json</code>) in an in-memory Relate database compiled to WebAssembly and run Cypher on it, so you can check the answers yourself. The browser does not open the <code>.rl</code> file itself${D.hasVectors ? "; stored embeddings come from <code>vectors.json</code>" : ", and vector SEARCH needs the stored embeddings, so it runs in the CLI and MCP only"}.</li>
@@ -298,6 +298,8 @@ function renderBench() {
     }
     return { pass, of };
   };
+  // up to 3 decimals, no trailing zeros, so the page shows 0.875 / 0.225 like bench/results.md (not 0.88 / 0.23)
+  const fmtScore = (x: number) => String(Number(x.toFixed(3)));
   const avg = (k: ArmKey) => {
     const s = b.summary?.[`${k}Avg`];
     if (typeof s === "number") return s;
@@ -386,11 +388,11 @@ function renderBench() {
       cmp(turnsOf("with"), turnsOf("flat"), "used more turns", "used fewer turns", (x) => x.toFixed(1)),
     ].filter(Boolean);
     verdict = `<div class="bench-verdict">
-      <p><b>Accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fa.toFixed(2)} vs ${wa.toFixed(2)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? na.toFixed(2) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
+      <p><b>Accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fmtScore(fa)} vs ${fmtScore(wa)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? fmtScore(na) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
       <p><b>What only the graph gives:</b> a receipt on every hop of the answer path (<code>SOURCED_FROM</code> with the retrieval date); multi-hop walk chains in one Cypher pattern (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); the same file in the CLI, over MCP and in this browser; and a model-free path for agents (stored <code>SIMILAR_TO</code> links and embeddings, no model call).</p>
     </div>`;
   }
-  const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : v.toFixed(2)}</span></div>`; };
+  const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : fmtScore(v)}</span></div>`; };
   box.innerHTML = `
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
     <div class="phead"><h2>Does it help an agent? <span class="muted">· same ${qs.length} questions about Seoul tonight</span></h2>
