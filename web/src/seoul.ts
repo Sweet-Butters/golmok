@@ -27,7 +27,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
     </div>
     <p class="hint">Choose a date to find free evening listings paired with restaurants licensed at least 30 years ago, within a 10-minute estimated walk.
     Hongdae covers a 2 km radius around the station. Dates are supported through December 11, 2026.
-    Walks use straight-line distances. Check opening hours before visiting; an old licence does not establish continuous operation.</p>
+    Walks use straight-line distances. Check opening hours before visiting; an old licence does not prove the restaurant has been open ever since.</p>
     <div class="seoul-verdict" role="status" aria-live="polite"></div>
     <div class="seoul-status" role="status" aria-live="polite"></div>
     <ol class="seoul-answers"></ol>
@@ -109,7 +109,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       if (result.type === "error" || result.error) throw new Error(result.type === "error" ? result.message : result.error!);
       renderRows(result.rows);
       status.dataset.state = "passed";
-      status.textContent = `${index === 1 ? "Around Hongdae" : "Tonight"}: ${result.totalRows} rows · ${date.value} · ${((performance.now() - start) / 1000).toFixed(2)} s including load · ${(result.engineMs ?? result.wallMs).toFixed(1)} ms in Relate WASM`;
+      status.textContent = `${index === 1 ? "Around Hongdae" : "Tonight"}: ${result.totalRows} ${result.totalRows === 1 ? "result" : "results"} · ${date.value} · ${((performance.now() - start) / 1000).toFixed(2)} s including load · ${(result.engineMs ?? result.wallMs).toFixed(1)} ms in Relate WASM`;
     } catch (e) {
       status.dataset.state = "failed";
       status.textContent = `Could not load these Seoul results: ${(e as Error).message}`;

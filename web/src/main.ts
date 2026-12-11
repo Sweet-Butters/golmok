@@ -109,7 +109,7 @@ function sinceHtml(n: GNode): string {
   const yr = since ? since.slice(0, 4) : null;
   if (!yr && yrs == null) return "";
   const t = yr ? `licensed in ${yr}${yrs != null ? ` · ${yrs} yrs` : ""}` : `${yrs} yrs since licensing`;
-  return ` <span class="since" title="From the business licence date in the city's public licence record (LOCALDATA)${since ? `: ${esc(since)}` : ""}. The licence date does not establish continuous operation.">${esc(t)} <span class="since-src">(city business licence)</span></span>`;
+  return ` <span class="since" title="From the business licence date in the city's public licence record (LOCALDATA)${since ? `: ${esc(since)}` : ""}. A licence date does not prove the restaurant has been open ever since.">${esc(t)} <span class="since-src">(city business licence)</span></span>`;
 }
 /** Plain-English age of a source against its re-check period, with the details in a tooltip. */
 function ageHtml(s: SourceRef, ref: string): { due: boolean; html: string } {
@@ -248,7 +248,7 @@ function renderReroute() {
     <span class="rr-line">${esc(short(nm(start)))} → ${esc(short(nm(end)))}:
       <s title="Snapshot route via the event whose official page now disagrees">${l1 + l2} min</s> → <b class="rr-new">${afterMin} min</b>
       via ${esc(short(nm(via)))}</span>
-    <span class="rr-why">${esc(short(nm(ex.factId)))} left out after its official page changed (page dates: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking time. The original listing stays visible.</span>
+    <span class="rr-why">${esc(short(nm(ex.factId)))} dropped after its official page changed (page dates: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking time. The original listing stays visible.</span>
     <a href="#q=walk_chain" class="rr-see">Follow the changed route ▸</a>`;
   box.querySelector(".rr-see")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -296,7 +296,7 @@ function shell() {
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
-        ${snap.events ? `<span class="badge snap" title="${esc(typeof m.dataNote === "string" ? m.dataNote : `When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${snap.places ?? "earlier"}.`)}"><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
+        ${snap.events ? `<span class="badge snap" title="${esc(typeof m.dataNote === "string" ? m.dataNote : `When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${snap.places ?? "earlier"}.`)}"><b>Data snapshot</b> event listings from ${esc(fmtDay(snap.events))}</span>` : ""}
         <span class="badge snap" title="Answers use this fixed date so you can reproduce them. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
         <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> fact nodes + <b>${m.verificationCount ?? 0}</b> verification nodes · <b>${fmt.format(m.counts.relationships)}</b> fact relationships</span>
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
@@ -346,7 +346,7 @@ function shell() {
         <pre class="cypher"><code></code></pre>
         <div class="liveout" hidden></div>
       </div>
-      <div class="panel scope"><div class="coverage" aria-label="What this demo covers and what isn't"></div></div>
+      <div class="panel scope"><div class="coverage" aria-label="What this demo covers, and what it doesn't"></div></div>
     </section>
 
     <section id="console" class="panel"></section>
