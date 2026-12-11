@@ -263,7 +263,7 @@ function shell() {
         <a class="btn primary" href="#explore">▶ See tonight's answer</a>
         <a class="btn" href="#console">Run it live <span class="muted">· Relate WASM in your browser</span></a>
         <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn" href="https://youtu.be/hxMFouzZ7N0" target="_blank" rel="noopener noreferrer">Watch the 1:54 demo</a>
+        <a class="btn" href="https://youtu.be/E9wJvomwNeo" target="_blank" rel="noopener noreferrer">Watch the 1:54 demo</a>
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
