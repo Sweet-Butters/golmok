@@ -131,6 +131,60 @@ function renderCoverage() {
     </ul>`;
 }
 
+/* ---------- hero: what the agent tells a visitor ---------- */
+/** The top answer of the first question, in the words a visitor reads. Every fact is a field of that exported row. */
+function renderAgentSays() {
+  const box = app.querySelector<HTMLElement>(".agent-says");
+  if (!box) return;
+  const q = D.questions.questions.find((x) => x.id === "tonight") ?? D.questions.questions[0];
+  const a = q?.answers[0];
+  const ev = a && firstOf(a, "Event"), place = a && firstOf(a, "Place"), venue = a && firstOf(a, "Venue");
+  if (!q || !a || !ev || !place) { box.remove(); app.querySelector(".hero")?.classList.add("solo"); return; }
+  const A = a as unknown as Record<string, unknown>;
+  const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
+  const near = a.path.edgeIds.map((id) => D.edgeById.get(id)).find((e) => e?.type === "NEAR");
+  const walkMin = typeof near?.props?.walkMin === "number" ? (near.props.walkMin as number) : null;
+  const meters = typeof near?.props?.meters === "number" ? (near.props.meters as number) : null;
+  const since = sinceOf(place)?.slice(0, 4) ?? null;
+  const kind = L.kind ?? (typeof ev.props?.kind === "string" ? (ev.props.kind as string) : "event");
+  const free = ev.props?.free === true;
+  const sch = (A.schedule ?? {}) as Record<string, unknown>;
+  const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? sch.runsUntil : null;
+  const venueEn = L.venue ?? (venue ? names(venue).en : null);
+  const placeEn = L.place ?? names(place).en;
+  const evSrc = a.sources.find((s) => (s as unknown as Record<string, unknown>).forNode === ev.id) ?? a.sources[0];
+  const plSrc = a.sources.find((s) => (s as unknown as Record<string, unknown>).forNode === place.id);
+  const official = typeof ev.props?.officialUrl === "string" ? (ev.props.officialUrl as string) : null;
+  const day = typeof q.params?.date === "string" ? fmtDay(q.params.date as string) : "";
+  const link = (href: string, text: string, cls = "") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  const Kind = kind.charAt(0).toUpperCase() + kind.slice(1);
+  box.innerHTML = `
+    <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span></div>
+    <p class="as-text">${free ? `A free ${esc(kind)}` : `${esc(Kind)}`} is on tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, open until ${esc(until)}` : ""}.
+      <b>${esc(placeEn)}</b>${since ? `, a restaurant open since ${esc(since)},` : ""} is ${walkMin != null ? `a ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
+      Opening hours aren't in the public record, so check before you go.</p>
+    <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, sourced from ${evSrc?.publisher ?? "public records"}`)}">
+      <span class="ap-node ev"><i class="shape diamond"></i><span>${free ? "Free " : ""}${esc(kind)}<small>tonight${until ? ` · until ${esc(until)}` : ""}</small></span></span>
+      <span class="ap-walk">${walkMin != null ? `${walkMin} min walk` : "walk"}</span>
+      <span class="ap-node pl"><i class="shape circle"></i><span>${esc(placeEn)}<small>${since ? `since ${esc(since)}` : "old restaurant"}</small></span></span>
+      <span class="ap-arrow" aria-hidden="true">→</span>
+      ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>source ↗</small></span>`, "ap-node src") : ""}
+    </div>
+    <div class="as-src">Sources:
+      ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>` : ""}
+      ${official ? ` · ${link(official, "the event's page")} <span class="muted">(Seoul culture portal)</span>` : ""}
+      ${plSrc ? ` · ${link(plSrc.url, esc(plSrc.publisher.replace(/ \(.*\)$/, "")))} <span class="muted">licence record file, ${esc(fmtDay(plSrc.retrievedOn))}</span>` : ""}
+    </div>
+    <div class="as-foot"><a href="#q=${esc(q.id)}" class="as-see">▶ Follow this path in the graph</a>
+      <span class="muted">Written from the top row of <span class="mono">${esc(String((q as unknown as Record<string, unknown>).queryFile ?? q.cypher.match(/queries\/[\w.-]+\.cypher/)?.[0] ?? q.id))}</span>; every fact is a field of that row.</span></div>`;
+  box.querySelector(".as-see")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (curQ.id !== q.id) selectQuestion(q.id);
+    selectAnswer(q.answers[0]);
+    document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
 /* ---------- shell ---------- */
 function shell() {
   const m = D.meta;
@@ -147,14 +201,14 @@ function shell() {
     <div class="hero-main">
       <h1>${esc(TAGLINE)}</h1>
       <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant open for decades a few minutes' walk away, and the government source behind every fact.</p>
-      <div class="hero-why">
-        <div><b>Who it's for</b>Visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</div>
-        <div><b>What it answers</b>What's on, which long-running restaurant is a short walk away, and how the two connect, as a path you can follow.</div>
-        <div><b>Why receipts</b>Without a source an agent guesses or says <q>I can't check that</q>. Here every fact links to the public record it came from, with the date it was retrieved.</div>
-      </div>
+      <ul class="hero-why">
+        <li><b>For</b> visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</li>
+        <li><b>Answers</b> what's on, which long-running restaurant is a short walk away, and how they connect, as a path you can follow.</li>
+        <li><b>Receipts</b> without a source an agent guesses; here every fact links to its public record and retrieval date.</li>
+      </ul>
       <div class="hero-cta">
         <a class="btn primary" href="#explore">▶ See tonight's answer</a>
-        <a class="btn" href="#console">Try your own Cypher <span class="muted">· runs in your browser</span></a>
+        <a class="btn" href="#console">Run it live <span class="muted">· Relate WASM in your browser</span></a>
         <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div class="badges">
@@ -165,7 +219,7 @@ function shell() {
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
       </div>
     </div>
-    <aside class="coverage" aria-label="What's in the graph and what isn't"></aside>
+    <aside class="agent-says" aria-label="What the agent tells a visitor"></aside>
   </header>
   ${D.isMock ? `<div class="mockbar">Showing <b>mock</b> placeholder data with fictional names. The real build replaces these files with results exported from <code>${esc(m.storePath)}</code>.</div>` : ""}
   <main>
@@ -208,6 +262,7 @@ function shell() {
         <pre class="cypher"><code></code></pre>
         <div class="liveout" hidden></div>
       </div>
+      <div class="panel scope"><div class="coverage" aria-label="What's in the graph and what isn't"></div></div>
     </section>
 
     <section id="console" class="panel"></section>
@@ -254,7 +309,7 @@ function shell() {
       </div>
     </section>
   </main>
-  <footer>Golmok · Relate by Neo4j hackathon entry · <a href="${REPO}" target="_blank" rel="noopener noreferrer">source on GitHub</a> · Event data: Seoul Open Data Plaza (KOGL Type 1) · Map data &copy; OpenStreetMap contributors · Graph file built ${esc(fmtTime(m.builtAt))}</footer>`;
+  <footer>Golmok · Relate by Neo4j Hackathon entry · <a href="${REPO}" target="_blank" rel="noopener noreferrer">source on GitHub</a> · Event data: Seoul Open Data Plaza (KOGL Type 1) · Map data &copy; OpenStreetMap contributors · Graph file built ${esc(fmtTime(m.builtAt))}</footer>`;
 }
 
 /* ---------- with vs without (bench.json, core contract shape) ---------- */
@@ -944,6 +999,7 @@ async function main() {
   curQ = D.questions.questions.find((q) => q.id === hp.get("q")) ?? D.questions.questions[0];
   shell();
   renderCoverage();
+  renderAgentSays();
   renderBench();
   renderLegend();
   renderFacts();
