@@ -1,0 +1,1700 @@
+{
+  "queries": [
+    {
+      "file": "01_tonight.cypher",
+      "cypher": "// queries/01_tonight.cypher\n// Tonight: free events on the evening of $date (e.g. \"2026-12-11\"), checked against each event's own\n// weekly schedule, plus the nearest restaurants licensed 30+ years before $date within a 10-minute walk,\n// with the source of every fact. At most 2 restaurants per event, so each answer is a different pairing\n// and events stay distinct. Data: Seoul Open Data event listing retrieved 2026-11-04 (a snapshot).\n// latestTimeByDay = latest time the schedule lists per weekday (Mon..Sun), \"-\" not listed/closed, \"?\" no time.\n// eventCheck: the latest re-check receipt of the event on or before $date (a Verification written by\n// `python -m golmok recheck` or the verifier agent), or [] when it was never re-checked.\nWITH date($date) AS day\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.free AND e.startDate <= day AND day <= e.endDate\nWITH day, k, e, v, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime\nWHERE lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30\nWITH day, k, e, v, lastTime, n, p ORDER BY n.meters\nWITH day, k, e, v, lastTime, collect({n: n, p: p})[0..2] AS nearest\nWITH day, k, e, v, lastTime, nearest, nearest[0].n.meters AS closest\nUNWIND nearest AS x\nWITH day, k, e, v, lastTime, closest, x.n AS n, x.p AS p\nMATCH (e)-[esf:SOURCED_FROM]->(es:Source)\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,\n       e.schedule AS schedule, lastTime AS runsUntil,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue,\n       p.id AS placeId, p.name AS restaurant, p.nameKo AS restaurantKo, p.nameEnSource AS restaurantNameSource,\n       duration.between(p.licensedSince, day).years AS years,\n       toString(p.licensedSince) AS licensedSince, n.meters AS meters, n.walkMin AS walkMin,\n       es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,\n       toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,\n       ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,\n       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields,\n       COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(e) WHERE cv.checkedOn <= day\n                 RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt), checker: cv.checker,\n                         httpStatus: cv.httpStatus, note: cv.note, url: cv.url}\n                 ORDER BY cv.checkedAt DESC LIMIT 1 } AS eventCheck\nORDER BY closest, eventId, meters\nLIMIT 10;\n",
+      "params": {
+        "date": "2026-12-11"
+      },
+      "columns": [
+        "eventId",
+        "eventName",
+        "event",
+        "kind",
+        "schedule",
+        "runsUntil",
+        "venueId",
+        "venueName",
+        "venue",
+        "placeId",
+        "restaurant",
+        "restaurantKo",
+        "restaurantNameSource",
+        "years",
+        "licensedSince",
+        "meters",
+        "walkMin",
+        "eventSourceId",
+        "eventSource",
+        "eventPublisher",
+        "eventRetrievedOn",
+        "eventFields",
+        "placeSourceId",
+        "placeSource",
+        "placePublisher",
+        "placeRetrievedOn",
+        "placeFields",
+        "eventCheck"
+      ],
+      "rows": [
+        {
+          "eventId": "seoul-159756",
+          "eventName": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+          "event": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+          "kind": "exhibition",
+          "schedule": "화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고",
+          "runsUntil": "21:00",
+          "venueId": "v_ccb3d259",
+          "venueName": "Seoul Museum of Art Seosomun Main Building",
+          "venue": "서울시립미술관 서소문본관",
+          "placeId": "cheongsongok-namdaemun",
+          "restaurant": "Cheongsongok",
+          "restaurantKo": "청송옥",
+          "restaurantNameSource": "machine-translated",
+          "years": 53,
+          "licensedSince": "1973-03-03",
+          "meters": 89,
+          "walkMin": 2,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:56+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_7c54b4e42ec7",
+              "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159756",
+          "eventName": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+          "event": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+          "kind": "exhibition",
+          "schedule": "화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고",
+          "runsUntil": "21:00",
+          "venueId": "v_ccb3d259",
+          "venueName": "Seoul Museum of Art Seosomun Main Building",
+          "venue": "서울시립미술관 서소문본관",
+          "placeId": "goryeo-samgyetang-namdaemun",
+          "restaurant": "Goryeo Samgyetang",
+          "restaurantKo": "고려삼계탕",
+          "restaurantNameSource": "machine-translated",
+          "years": 48,
+          "licensedSince": "1978-11-30",
+          "meters": 142,
+          "walkMin": 3,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:56+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_7c54b4e42ec7",
+              "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-157652",
+          "eventName": "2026 Culture Flows at Seoul Plaza",
+          "event": "2026 문화가 흐르는 서울광장",
+          "kind": "concert",
+          "schedule": "18:00 ~ 19:30",
+          "runsUntil": "19:30",
+          "venueId": "v_67eebd92",
+          "venueName": "Seoul Plaza",
+          "venue": "서울광장",
+          "placeId": "yurim-myeon-namdaemun",
+          "restaurant": "Yurim Myeon",
+          "restaurantKo": "주식회사 유림면",
+          "restaurantNameSource": "machine-translated",
+          "years": 53,
+          "licensedSince": "1973-12-10",
+          "meters": 186,
+          "walkMin": 3,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:54+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_f95c20ef178b",
+              "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+              "outcome": "changed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-157652",
+          "eventName": "2026 Culture Flows at Seoul Plaza",
+          "event": "2026 문화가 흐르는 서울광장",
+          "kind": "concert",
+          "schedule": "18:00 ~ 19:30",
+          "runsUntil": "19:30",
+          "venueId": "v_67eebd92",
+          "venueName": "Seoul Plaza",
+          "venue": "서울광장",
+          "placeId": "la-cantina-euljiro",
+          "restaurant": "La Cantina",
+          "restaurantKo": "라칸티나",
+          "restaurantNameSource": "machine-translated",
+          "years": 40,
+          "licensedSince": "1986-06-25",
+          "meters": 228,
+          "walkMin": 4,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:54+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_f95c20ef178b",
+              "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+              "outcome": "changed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159958",
+          "eventName": "2026 Seoul Lantern Festival",
+          "event": "2026 서울빛초롱축제",
+          "kind": "festival",
+          "schedule": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+          "runsUntil": "23:00",
+          "venueId": "v_0ac44de3",
+          "venueName": "Cheonggyecheon",
+          "venue": "청계천",
+          "placeId": "la-cantina-euljiro",
+          "restaurant": "La Cantina",
+          "restaurantKo": "라칸티나",
+          "restaurantNameSource": "machine-translated",
+          "years": 40,
+          "licensedSince": "1986-06-25",
+          "meters": 374,
+          "walkMin": 6,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:58+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_a8465f030367",
+              "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159958",
+          "eventName": "2026 Seoul Lantern Festival",
+          "event": "2026 서울빛초롱축제",
+          "kind": "festival",
+          "schedule": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+          "runsUntil": "23:00",
+          "venueId": "v_0ac44de3",
+          "venueName": "Cheonggyecheon",
+          "venue": "청계천",
+          "placeId": "daewonjip-euljiro",
+          "restaurant": "Daewonjip",
+          "restaurantKo": "대원집",
+          "restaurantNameSource": "machine-translated",
+          "years": 57,
+          "licensedSince": "1969-06-24",
+          "meters": 405,
+          "walkMin": 6,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:20:58+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_a8465f030367",
+              "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159960",
+          "eventName": "2026 Gwanghwamun Market",
+          "event": "2026 광화문마켓",
+          "kind": "festival",
+          "schedule": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+          "runsUntil": "23:00",
+          "venueId": "v_361da630",
+          "venueName": "Gwanghwamun Square",
+          "venue": "광화문광장",
+          "placeId": "daewonjip-euljiro",
+          "restaurant": "Daewonjip",
+          "restaurantKo": "대원집",
+          "restaurantNameSource": "machine-translated",
+          "years": 57,
+          "licensedSince": "1969-06-24",
+          "meters": 691,
+          "walkMin": 10,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:21:04+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_398233bd3aee",
+              "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159960",
+          "eventName": "2026 Gwanghwamun Market",
+          "event": "2026 광화문마켓",
+          "kind": "festival",
+          "schedule": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+          "runsUntil": "23:00",
+          "venueId": "v_361da630",
+          "venueName": "Gwanghwamun Square",
+          "venue": "광화문광장",
+          "placeId": "nampo-myeonok-euljiro",
+          "restaurant": "Nampo Myeonok",
+          "restaurantKo": "남포면옥",
+          "restaurantNameSource": "machine-translated",
+          "years": 58,
+          "licensedSince": "1968-07-06",
+          "meters": 700,
+          "walkMin": 10,
+          "eventSourceId": "s_5b784e0d",
+          "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "eventPublisher": "Seoul Open Data Plaza",
+          "eventRetrievedOn": "2026-11-04",
+          "eventFields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+          "placeSourceId": "s_43274f1d",
+          "placeSource": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "placePublisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "placeRetrievedOn": "2026-09-12",
+          "placeFields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+          "eventCheck": [
+            {
+              "checkedAt": "2026-12-11T15:21:04+09:00",
+              "checker": "script",
+              "httpStatus": 200,
+              "id": "ver_398233bd3aee",
+              "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "02_extend_course.cypher",
+      "cypher": "// queries/02_extend_course.cypher\n// Extend a course: events on between $date and $until whose venue is within a real walk of a stop on\n// one of the two walking courses: point.distance(stop, venue) <= 1,200 m (about 17 minutes on foot).\n// Sharing a district is not enough. Ongoing events first, then the nearest stop.\nWITH date($date) AS day, date($until) AS until\nMATCH (c:Course)-[st:HAS_STOP]->(stop:Place)\nWHERE stop.location IS NOT NULL\nMATCH (now:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE now.startDate <= until AND now.endDate >= day AND v.location IS NOT NULL\nWITH day, c, st, stop, now, v, d, toInteger(round(point.distance(stop.location, v.location))) AS meters\nWHERE meters <= 1200\nWITH day, c, now, v, d, st, stop, meters ORDER BY meters\nWITH day, c, now, v, d, collect({st: st, stop: stop, meters: meters})[0] AS best\nWITH day, c, now, v, d, best.st AS st, best.stop AS stop, best.meters AS meters,\n     CASE WHEN now.startDate <= day THEN 'ongoing' ELSE 'upcoming' END AS status\nMATCH (now)-[nsf:SOURCED_FROM]->(src:Source)\nRETURN c.id AS courseId, c.name AS course, st.order AS stopOrder, stop.id AS placeId, stop.name AS stopPlace,\n       stop.nameKo AS stopPlaceKo, meters, toInteger(ceil(meters / 70.0)) AS walkMin, status,\n       now.id AS eventId, now.name AS eventName, now.nameKo AS event, now.kind AS kind, now.free AS free,\n       now.schedule AS schedule, toString(now.startDate) AS startDate, toString(now.endDate) AS endDate,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue, d.name AS district,\n       src.id AS sourceId, src.url AS source, src.publisher AS publisher,\n       toString(nsf.retrievedOn) AS retrievedOn, nsf.fields AS fields\nORDER BY CASE status WHEN 'ongoing' THEN 0 ELSE 1 END, meters, courseId, eventId\nLIMIT 8;\n",
+      "params": {
+        "date": "2026-12-11",
+        "until": "2026-12-17"
+      },
+      "columns": [
+        "courseId",
+        "course",
+        "stopOrder",
+        "placeId",
+        "stopPlace",
+        "stopPlaceKo",
+        "meters",
+        "walkMin",
+        "status",
+        "eventId",
+        "eventName",
+        "event",
+        "kind",
+        "free",
+        "schedule",
+        "startDate",
+        "endDate",
+        "venueId",
+        "venueName",
+        "venue",
+        "district",
+        "sourceId",
+        "source",
+        "publisher",
+        "retrievedOn",
+        "fields"
+      ],
+      "rows": [
+        {
+          "courseId": "sinchon-college-student",
+          "course": "Sinchon like a Korean college student",
+          "stopOrder": 2,
+          "placeId": "sinchon-sujebi-sinchon",
+          "stopPlace": "Sinchon Sujebi",
+          "stopPlaceKo": "신촌수제비",
+          "meters": 980,
+          "walkMin": 14,
+          "status": "ongoing",
+          "eventId": "seoul-159701",
+          "eventName": "[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]",
+          "event": "[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]",
+          "kind": "exhibition",
+          "free": true,
+          "schedule": "9:00 ~ 18:00",
+          "startDate": "2026-10-01",
+          "endDate": "2026-12-31",
+          "venueId": "v_4c13c64d",
+          "venueName": "Mapo Seogang Public Library",
+          "venue": "마포구립서강도서관",
+          "district": "Mapo-gu",
+          "sourceId": "s_5b784e0d",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "publisher": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04",
+          "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon"
+        },
+        {
+          "courseId": "sinchon-college-student",
+          "course": "Sinchon like a Korean college student",
+          "stopOrder": 2,
+          "placeId": "sinchon-sujebi-sinchon",
+          "stopPlace": "Sinchon Sujebi",
+          "stopPlaceKo": "신촌수제비",
+          "meters": 1054,
+          "walkMin": 16,
+          "status": "ongoing",
+          "eventId": "seoul-158568",
+          "eventName": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+          "event": "[마포문화재단] 제11회 마포 M 클래식 축제",
+          "kind": "festival",
+          "free": false,
+          "schedule": "프로그램별 상이",
+          "startDate": "2026-06-04",
+          "endDate": "2026-12-23",
+          "venueId": "v_d9172c4c",
+          "venueName": "Mapo Art Center",
+          "venue": "마포아트센터",
+          "district": "Mapo-gu",
+          "sourceId": "s_5b784e0d",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "publisher": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04",
+          "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon"
+        },
+        {
+          "courseId": "yeonnam-hongdae-couple",
+          "course": "Yeonnam & Hongdae like a Korean couple",
+          "stopOrder": 4,
+          "placeId": "coffee-brown-hongdae",
+          "stopPlace": "Coffee Brown",
+          "stopPlaceKo": "커피브라운",
+          "meters": 1150,
+          "walkMin": 17,
+          "status": "ongoing",
+          "eventId": "seoul-159701",
+          "eventName": "[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]",
+          "event": "[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]",
+          "kind": "exhibition",
+          "free": true,
+          "schedule": "9:00 ~ 18:00",
+          "startDate": "2026-10-01",
+          "endDate": "2026-12-31",
+          "venueId": "v_4c13c64d",
+          "venueName": "Mapo Seogang Public Library",
+          "venue": "마포구립서강도서관",
+          "district": "Mapo-gu",
+          "sourceId": "s_5b784e0d",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "publisher": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04",
+          "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon"
+        }
+      ]
+    },
+    {
+      "file": "03_trust_audit.cypher",
+      "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC, o.id   // ties by id, so CLI, MCP and WASM list the same examples\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
+      "params": {
+        "date": "2026-12-11"
+      },
+      "columns": [
+        "sourceId",
+        "publisher",
+        "url",
+        "sourceKind",
+        "recheckDays",
+        "facts",
+        "staleFacts",
+        "oldestDays",
+        "newestDays",
+        "oldestRetrieval",
+        "newestRetrieval",
+        "needsRecheck",
+        "kinds",
+        "examples",
+        "checkedFacts",
+        "confirmedFacts",
+        "changedFacts",
+        "unreachableFacts",
+        "lastCheckedAt",
+        "receipts"
+      ],
+      "rows": [
+        {
+          "sourceId": "s_5b784e0d",
+          "publisher": "Seoul Open Data Plaza",
+          "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "sourceKind": "event listing",
+          "recheckDays": 14,
+          "facts": 209,
+          "staleFacts": 202,
+          "oldestDays": 37,
+          "newestDays": 0,
+          "oldestRetrieval": "2026-11-04",
+          "newestRetrieval": "2026-11-04",
+          "needsRecheck": true,
+          "kinds": [
+            "Event"
+          ],
+          "examples": [
+            {
+              "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+              "id": "seoul-153315",
+              "label": "Event",
+              "name": "[Seoul City] Public Art Waterside Gallery Project [Seonyudamdam] Artwork Exhibition Opening",
+              "retrievedOn": "2026-11-04"
+            },
+            {
+              "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+              "id": "seoul-155379",
+              "label": "Event",
+              "name": "[Seoul Archives] Exhibition [Boarding Record of a City]",
+              "retrievedOn": "2026-11-04"
+            },
+            {
+              "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+              "id": "seoul-155699",
+              "label": "Event",
+              "name": "[Jongno Culture Foundation] Park Nosu Museum 12th Anniversary Special Exhibition [Landscapes · Investigating Things]",
+              "retrievedOn": "2026-11-04"
+            }
+          ],
+          "checkedFacts": 8,
+          "confirmedFacts": 7,
+          "changedFacts": 1,
+          "unreachableFacts": 0,
+          "lastCheckedAt": "2026-12-11T15:22:43+09:00",
+          "receipts": [
+            {
+              "checkedAt": "2026-12-11T15:20:54+09:00",
+              "checker": "script",
+              "factId": "seoul-157652",
+              "label": "Event",
+              "name": "2026 Culture Flows at Seoul Plaza",
+              "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+              "outcome": "changed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008",
+              "verificationId": "ver_f95c20ef178b"
+            },
+            {
+              "checkedAt": "2026-12-11T15:22:38+09:00",
+              "checker": "agent",
+              "factId": "seoul-156491",
+              "label": "Event",
+              "name": "[DDP] Dream in Light",
+              "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009",
+              "verificationId": "ver_agent_seoul-156491"
+            },
+            {
+              "checkedAt": "2026-12-11T15:22:40+09:00",
+              "checker": "agent",
+              "factId": "seoul-158568",
+              "label": "Event",
+              "name": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+              "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010",
+              "verificationId": "ver_agent_seoul-158568"
+            },
+            {
+              "checkedAt": "2026-12-11T15:21:02+09:00",
+              "checker": "script",
+              "factId": "seoul-158657",
+              "label": "Event",
+              "name": "[Seoul Museum of History] Taehwagwan: A Space Connecting Time",
+              "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009",
+              "verificationId": "ver_8fc81fc0c0e8"
+            },
+            {
+              "checkedAt": "2026-12-11T15:22:43+09:00",
+              "checker": "agent",
+              "factId": "seoul-159624",
+              "label": "Event",
+              "name": "[Seoul Design Foundation] Hyundai Card Culture Project 31: Wayne Thiebaud Exhibition [The Order of Things]",
+              "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009",
+              "verificationId": "ver_agent_seoul-159624"
+            },
+            {
+              "checkedAt": "2026-12-11T15:20:56+09:00",
+              "checker": "script",
+              "factId": "seoul-159756",
+              "label": "Event",
+              "name": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+              "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009",
+              "verificationId": "ver_7c54b4e42ec7"
+            },
+            {
+              "checkedAt": "2026-12-11T15:20:58+09:00",
+              "checker": "script",
+              "factId": "seoul-159958",
+              "label": "Event",
+              "name": "2026 Seoul Lantern Festival",
+              "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010",
+              "verificationId": "ver_a8465f030367"
+            },
+            {
+              "checkedAt": "2026-12-11T15:21:04+09:00",
+              "checker": "script",
+              "factId": "seoul-159960",
+              "label": "Event",
+              "name": "2026 Gwanghwamun Market",
+              "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+              "outcome": "confirmed",
+              "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010",
+              "verificationId": "ver_398233bd3aee"
+            }
+          ]
+        },
+        {
+          "sourceId": "s_43274f1d",
+          "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+          "sourceKind": "licence record",
+          "recheckDays": 365,
+          "facts": 38,
+          "staleFacts": 0,
+          "oldestDays": 90,
+          "newestDays": 90,
+          "oldestRetrieval": "2026-09-12",
+          "newestRetrieval": "2026-09-12",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+              "id": "andongjang-euljiro",
+              "label": "Place",
+              "name": "Andongjang",
+              "retrievedOn": "2026-09-12"
+            },
+            {
+              "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+              "id": "buminok-euljiro",
+              "label": "Place",
+              "name": "Buminok",
+              "retrievedOn": "2026-09-12"
+            },
+            {
+              "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+              "id": "busanbokjip-euljiro",
+              "label": "Place",
+              "name": "Busan Bokjip",
+              "retrievedOn": "2026-09-12"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_f130d259",
+          "publisher": "Public Data Portal (data.go.kr)",
+          "url": "https://www.data.go.kr/data/15101753/openapi.do",
+          "sourceKind": "tourism database",
+          "recheckDays": 180,
+          "facts": 30,
+          "staleFacts": 0,
+          "oldestDays": 86,
+          "newestDays": 86,
+          "oldestRetrieval": "2026-09-16",
+          "newestRetrieval": "2026-09-16",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_en, category, lat, lng, name_en",
+              "id": "alive-museum-insa-dong-branch-euljiro",
+              "label": "Place",
+              "name": "Alive Museum (Insa-dong Branch) [박물관은 살아있다(인사동점)]",
+              "retrievedOn": "2026-09-16"
+            },
+            {
+              "fields": "address_en, category, lat, lng, name_en, name_ko, official_hours_text",
+              "id": "appenzeller-noble-memorial-museum-namdaemun",
+              "label": "Place",
+              "name": "Appenzeller Noble Memorial Museum",
+              "retrievedOn": "2026-09-16"
+            },
+            {
+              "fields": "address_en, category, lat, lng, name_en, name_ko, official_hours_text",
+              "id": "bank-of-korea-money-museum-namdaemun",
+              "label": "Place",
+              "name": "Bank of Korea Money Museum",
+              "retrievedOn": "2026-09-16"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_7f5fbe5c",
+          "publisher": "Public Data Portal (data.go.kr)",
+          "url": "https://www.data.go.kr/data/15101578/openapi.do",
+          "sourceKind": "tourism database",
+          "recheckDays": 180,
+          "facts": 10,
+          "staleFacts": 0,
+          "oldestDays": 86,
+          "newestDays": 86,
+          "oldestRetrieval": "2026-09-16",
+          "newestRetrieval": "2026-09-16",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_ko, name_ko",
+              "id": "alive-museum-insa-dong-branch-euljiro",
+              "label": "Place",
+              "name": "Alive Museum (Insa-dong Branch) [박물관은 살아있다(인사동점)]",
+              "retrievedOn": "2026-09-16"
+            },
+            {
+              "fields": "address_ko, name_ko",
+              "id": "bosingak-belfry-myeongdong",
+              "label": "Place",
+              "name": "Bosingak Belfry",
+              "retrievedOn": "2026-09-16"
+            },
+            {
+              "fields": "address_ko, name_ko",
+              "id": "chojun-textile-quilt-art-museum-myeongdong",
+              "label": "Place",
+              "name": "Chojun Textile & Quilt Art Museum",
+              "retrievedOn": "2026-09-16"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_62ffe842",
+          "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+          "sourceKind": "licence record",
+          "recheckDays": 365,
+          "facts": 7,
+          "staleFacts": 0,
+          "oldestDays": 89,
+          "newestDays": 89,
+          "oldestRetrieval": "2026-09-13",
+          "newestRetrieval": "2026-09-13",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "beolttae-sikdang-sinchon",
+              "label": "Place",
+              "name": "Beolttae Sikdang",
+              "retrievedOn": "2026-09-13"
+            },
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "coffee-brown-hongdae",
+              "label": "Place",
+              "name": "Coffee Brown",
+              "retrievedOn": "2026-09-13"
+            },
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "dongboseong-hongdae",
+              "label": "Place",
+              "name": "Dongboseong",
+              "retrievedOn": "2026-09-13"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_1c8b204b",
+          "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+          "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
+          "sourceKind": "licence record",
+          "recheckDays": 365,
+          "facts": 6,
+          "staleFacts": 0,
+          "oldestDays": 89,
+          "newestDays": 89,
+          "oldestRetrieval": "2026-09-13",
+          "newestRetrieval": "2026-09-13",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "gami-bunsik-sinchon",
+              "label": "Place",
+              "name": "Gami Bunsik",
+              "retrievedOn": "2026-09-13"
+            },
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "homilbat-sinchon",
+              "label": "Place",
+              "name": "Homilbat",
+              "retrievedOn": "2026-09-13"
+            },
+            {
+              "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+              "id": "minerva-sinchon",
+              "label": "Place",
+              "name": "Minerva",
+              "retrievedOn": "2026-09-13"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_15731064",
+          "publisher": "Public Data Portal (data.go.kr)",
+          "url": "https://www.data.go.kr/data/15132695/fileData.do",
+          "sourceKind": "designation list",
+          "recheckDays": 365,
+          "facts": 5,
+          "staleFacts": 0,
+          "oldestDays": 90,
+          "newestDays": 90,
+          "oldestRetrieval": "2026-09-12",
+          "newestRetrieval": "2026-09-12",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "heritage",
+              "id": "busanbokjip-euljiro",
+              "label": "Place",
+              "name": "Busan Bokjip",
+              "retrievedOn": "2026-09-12"
+            },
+            {
+              "fields": "heritage",
+              "id": "eunjusikdang-euljiro",
+              "label": "Place",
+              "name": "Eunju Sikdang",
+              "retrievedOn": "2026-09-12"
+            },
+            {
+              "fields": "heritage",
+              "id": "jinjuhoegwan-namdaemun",
+              "label": "Place",
+              "name": "Jinju Hoegwan",
+              "retrievedOn": "2026-09-12"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_dc6dd503",
+          "publisher": "Visit Seoul (Seoul Tourism Organization)",
+          "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
+          "sourceKind": "official web page",
+          "recheckDays": 180,
+          "facts": 2,
+          "staleFacts": 0,
+          "oldestDays": 89,
+          "newestDays": 89,
+          "oldestRetrieval": "2026-09-13",
+          "newestRetrieval": "2026-09-13",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "name_en, name_ko",
+              "id": "yonsei-ro-sinchon",
+              "label": "Place",
+              "name": "Yonsei-ro",
+              "retrievedOn": "2026-09-13"
+            },
+            {
+              "fields": "address_ko, name_en, name_ko",
+              "id": "yonsei-underwood-hall-sinchon",
+              "label": "Place",
+              "name": "Underwood Hall, Yonsei University",
+              "retrievedOn": "2026-09-13"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_e8fec9c5",
+          "publisher": "Golmok author (TripPups course curation)",
+          "url": "https://github.com/Sweet-Butters/golmok/blob/main/data/source/courses.json",
+          "sourceKind": "author curation",
+          "recheckDays": 365,
+          "facts": 2,
+          "staleFacts": 0,
+          "oldestDays": 86,
+          "newestDays": 86,
+          "oldestRetrieval": "2026-09-16",
+          "newestRetrieval": "2026-09-16",
+          "needsRecheck": false,
+          "kinds": [
+            "Course"
+          ],
+          "examples": [
+            {
+              "fields": "title, theme, stop order",
+              "id": "sinchon-college-student",
+              "label": "Course",
+              "name": "Sinchon like a Korean college student",
+              "retrievedOn": "2026-09-16"
+            },
+            {
+              "fields": "title, theme, stop order",
+              "id": "yeonnam-hongdae-couple",
+              "label": "Course",
+              "name": "Yeonnam & Hongdae like a Korean couple",
+              "retrievedOn": "2026-09-16"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        },
+        {
+          "sourceId": "s_f4ba9805",
+          "publisher": "Korea Heritage Service",
+          "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=79&ccbaAsno=0001360000000&ccbaCtcd=11&ccbaCpno=4411101360000&header=view&pageNo=1&sngl=Y",
+          "sourceKind": "official web page",
+          "recheckDays": 180,
+          "facts": 1,
+          "staleFacts": 0,
+          "oldestDays": 89,
+          "newestDays": 89,
+          "oldestRetrieval": "2026-09-13",
+          "newestRetrieval": "2026-09-13",
+          "needsRecheck": false,
+          "kinds": [
+            "Place"
+          ],
+          "examples": [
+            {
+              "fields": "address_ko, name_en, name_ko",
+              "id": "former-sinchon-station-sinchon",
+              "label": "Place",
+              "name": "Seoul Former Sinchon Station Building",
+              "retrievedOn": "2026-09-13"
+            }
+          ],
+          "checkedFacts": 0,
+          "confirmedFacts": 0,
+          "changedFacts": 0,
+          "unreachableFacts": 0,
+          "lastCheckedAt": null,
+          "receipts": []
+        }
+      ]
+    },
+    {
+      "file": "04_more_like_this.cypher",
+      "cypher": "// queries/04_more_like_this.cypher\n// More like this: vector SEARCH and graph traversal in one statement, with no\n// embedding model. The query vector is the stored embedding of an anchor event ($eventId,\n// e.g. the Seoul Museum of Art exhibition from 01_tonight). Filters run inside SEARCH,\n// so LIMIT is applied after the free/date filter, not before.\nWITH date($date) AS day\nMATCH (a:Event {id: $eventId})\nMATCH (e:Event)\n  SEARCH e IN (VECTOR INDEX event_embedding FOR a.embedding\n               WHERE e.free = true AND e.endDate >= day AND e.startDate <= day\n               LIMIT 6) SCORE AS score\nWITH e, score WHERE e.id <> $eventId\nMATCH (e)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nMATCH (e)-[sf:SOURCED_FROM]->(s:Source)\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, e.kind AS kind, round(score, 3) AS score,\n       v.name AS venueName, v.nameKo AS venue, d.name AS district, toString(e.endDate) AS until,\n       s.url AS source, toString(sf.retrievedOn) AS retrievedOn\nORDER BY score DESC\nLIMIT 5;\n",
+      "params": {
+        "date": "2026-12-11",
+        "eventId": "seoul-159756"
+      },
+      "columns": [
+        "eventId",
+        "eventName",
+        "event",
+        "kind",
+        "score",
+        "venueName",
+        "venue",
+        "district",
+        "until",
+        "source",
+        "retrievedOn"
+      ],
+      "rows": [
+        {
+          "eventId": "seoul-158044",
+          "eventName": "[Buk-Seoul Museum of Art] Gwon Byeongjun: You in My Heart",
+          "event": "[서울시립 북서울미술관] 권병준: 내 마음속에 너는",
+          "kind": "exhibition",
+          "score": 0.759,
+          "venueName": "Bukseoul Art Museum",
+          "venue": "서울시립 북서울미술관",
+          "district": "Nowon-gu",
+          "until": "2027-05-16",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-159420",
+          "eventName": "[Seoul Art Chaekbogo] Minumsa Editor's Recommendation: 30 Hidden Masterpieces From Our Company",
+          "event": "[서울아트책보고] 민음사 편집자가 추천하는 우리 회사 숨은 명작 30",
+          "kind": "exhibition",
+          "score": 0.735,
+          "venueName": "Seoul Art Chaekbogo",
+          "venue": "서울아트책보고",
+          "district": "Guro-gu",
+          "until": "2026-12-27",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-159358",
+          "eventName": "[Sookmyung Women's University Jeong Yeongyangja Embroidery Museum] Connection-Expansion",
+          "event": "[숙명여자대학교 정영양자수박물관] 이음-확장",
+          "kind": "exhibition",
+          "score": 0.725,
+          "venueName": "Sookmyung Women's University Renaissance Plaza",
+          "venue": "숙명여자대학교 르네상스플라자",
+          "district": "Yongsan-gu",
+          "until": "2026-12-30",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-159460",
+          "eventName": "[Seoul Museum of Art Archive] Collection Special Exhibition [O Yun]",
+          "event": "[서울시립 미술아카이브] 소장자료 기획전 [오윤]",
+          "kind": "exhibition",
+          "score": 0.722,
+          "venueName": "Seoul Museum of Art Archive",
+          "venue": "서울시립 미술아카이브",
+          "district": "Jongno-gu",
+          "until": "2027-02-14",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-158239",
+          "eventName": "[Buk-Seoul Museum of Art] Idle Space Exhibition 《The Universally Valid You - Sim Idaeun》",
+          "event": "[서울시립 북서울미술관] 유휴공간 전시 《보편타당한 당신 - 심이다은》",
+          "kind": "exhibition",
+          "score": 0.717,
+          "venueName": "Bukseoul Art Museum",
+          "venue": "서울시립 북서울미술관",
+          "district": "Nowon-gu",
+          "until": "2027-04-11",
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        }
+      ]
+    },
+    {
+      "file": "05_walk_chain.cypher",
+      "cypher": "// queries/05_walk_chain.cypher\n// Evening walk: from one event ($eventId), hop on foot through restaurants licensed 30+ years before $date\n// to other events that are still on in the evening of $date. One leg = Event -NEAR-> Restaurant <-NEAR- Event,\n// each walk <= $maxWalkMin minutes; 1 to 3 legs, found by a Cypher 25 quantified path pattern (variable length).\n// \"On in the evening\" uses the same rule as 01_tonight: $date is within the event's dates, and the latest time\n// its own schedule lists for that weekday (latestTimeByDay, Mon..Sun) is after 18:00, or \"?\" (listed, no time).\n// Every node on the path carries its own receipts: the sources it is SOURCED_FROM, with the retrieval date and\n// the fields, plus lastCheck: its latest re-check receipt (Verification) on or before $date, if any. Shortest chain per destination; ties are broken by the node ids on the path, so the CLI, MCP and\n// the browser (WASM) return the same rows in the same order. In SQL this is a recursive CTE over an\n// event-place-event table with a visited list, a depth bound and a schedule check on every step, then a join\n// to sources for every hop.\nWITH date($date) AS day\nMATCH (start:Event {id: $eventId})\nMATCH p = (start)\n      ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)\n         WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin\n           AND duration.between(r.licensedSince, day).years >= 30\n           AND b.startDate <= day AND day <= b.endDate\n           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\n           AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'\n                OR split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00')\n           AND point.distance(a.location, b.location) > 150){1,3}\n      (end:Event)\nWHERE none(i IN range(0, size(b) - 1) WHERE b[i] = start OR b[i] IN b[i + 1..])\nWITH day, end, p, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS total, [x IN nodes(p) | x.id] AS ids\nORDER BY length(p), total, ids\nWITH day, end, collect(p)[0] AS p\nRETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedule AS schedule,\n       split(end.latestTimeByDay, ',')[day.dayOfWeek - 1] AS runsUntil,\n       length(p) / 2 AS legs, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS walkMin,\n       [x IN nodes(p) | x.id] AS nodeIds,\n       [x IN relationships(p) | x.walkMin] AS legMinutes,\n       [x IN nodes(p) | {id: x.id, label: labels(x)[0], name: x.name, nameKo: x.nameKo,\n          receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)\n                              RETURN {sourceId: s.id, url: s.url, publisher: s.publisher,\n                                      retrievedOn: toString(sf.retrievedOn), fields: sf.fields}\n                              ORDER BY s.id LIMIT 5 },\n          lastCheck: COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(x) WHERE cv.checkedOn <= day\n                               RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt),\n                                       checker: cv.checker, note: cv.note, url: cv.url}\n                               ORDER BY cv.checkedAt DESC LIMIT 1 }}] AS hops\nORDER BY legs, walkMin, eventId\nLIMIT 8;\n",
+      "params": {
+        "date": "2026-12-11",
+        "eventId": "seoul-159756",
+        "maxWalkMin": 10
+      },
+      "columns": [
+        "eventId",
+        "eventName",
+        "event",
+        "schedule",
+        "runsUntil",
+        "legs",
+        "walkMin",
+        "nodeIds",
+        "legMinutes",
+        "hops"
+      ],
+      "rows": [
+        {
+          "eventId": "seoul-157652",
+          "eventName": "2026 Culture Flows at Seoul Plaza",
+          "event": "2026 문화가 흐르는 서울광장",
+          "schedule": "18:00 ~ 19:30",
+          "runsUntil": "19:30",
+          "legs": 1,
+          "walkMin": 7,
+          "nodeIds": [
+            "seoul-159756",
+            "yurim-myeon-namdaemun",
+            "seoul-157652"
+          ],
+          "legMinutes": [
+            4,
+            3
+          ],
+          "hops": [
+            {
+              "id": "seoul-159756",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:56+09:00",
+                  "checker": "script",
+                  "id": "ver_7c54b4e42ec7",
+                  "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+                  "outcome": "confirmed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+                }
+              ],
+              "name": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+              "nameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            },
+            {
+              "id": "yurim-myeon-namdaemun",
+              "label": "Place",
+              "lastCheck": [],
+              "name": "Yurim Myeon",
+              "nameKo": "주식회사 유림면",
+              "receipts": [
+                {
+                  "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+                  "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+                  "retrievedOn": "2026-09-12",
+                  "sourceId": "s_43274f1d",
+                  "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000"
+                }
+              ]
+            },
+            {
+              "id": "seoul-157652",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:54+09:00",
+                  "checker": "script",
+                  "id": "ver_f95c20ef178b",
+                  "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+                  "outcome": "changed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+                }
+              ],
+              "name": "2026 Culture Flows at Seoul Plaza",
+              "nameKo": "2026 문화가 흐르는 서울광장",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159958",
+          "eventName": "2026 Seoul Lantern Festival",
+          "event": "2026 서울빛초롱축제",
+          "schedule": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+          "runsUntil": "23:00",
+          "legs": 1,
+          "walkMin": 12,
+          "nodeIds": [
+            "seoul-159756",
+            "yurim-myeon-namdaemun",
+            "seoul-159958"
+          ],
+          "legMinutes": [
+            4,
+            8
+          ],
+          "hops": [
+            {
+              "id": "seoul-159756",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:56+09:00",
+                  "checker": "script",
+                  "id": "ver_7c54b4e42ec7",
+                  "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+                  "outcome": "confirmed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+                }
+              ],
+              "name": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+              "nameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            },
+            {
+              "id": "yurim-myeon-namdaemun",
+              "label": "Place",
+              "lastCheck": [],
+              "name": "Yurim Myeon",
+              "nameKo": "주식회사 유림면",
+              "receipts": [
+                {
+                  "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+                  "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+                  "retrievedOn": "2026-09-12",
+                  "sourceId": "s_43274f1d",
+                  "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000"
+                }
+              ]
+            },
+            {
+              "id": "seoul-159958",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:58+09:00",
+                  "checker": "script",
+                  "id": "ver_a8465f030367",
+                  "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+                  "outcome": "confirmed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+                }
+              ],
+              "name": "2026 Seoul Lantern Festival",
+              "nameKo": "2026 서울빛초롱축제",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "eventId": "seoul-159960",
+          "eventName": "2026 Gwanghwamun Market",
+          "event": "2026 광화문마켓",
+          "schedule": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+          "runsUntil": "23:00",
+          "legs": 2,
+          "walkMin": 23,
+          "nodeIds": [
+            "seoul-159756",
+            "yurim-myeon-namdaemun",
+            "seoul-157652",
+            "daewonjip-euljiro",
+            "seoul-159960"
+          ],
+          "legMinutes": [
+            4,
+            3,
+            6,
+            10
+          ],
+          "hops": [
+            {
+              "id": "seoul-159756",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:56+09:00",
+                  "checker": "script",
+                  "id": "ver_7c54b4e42ec7",
+                  "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+                  "outcome": "confirmed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+                }
+              ],
+              "name": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+              "nameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            },
+            {
+              "id": "yurim-myeon-namdaemun",
+              "label": "Place",
+              "lastCheck": [],
+              "name": "Yurim Myeon",
+              "nameKo": "주식회사 유림면",
+              "receipts": [
+                {
+                  "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+                  "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+                  "retrievedOn": "2026-09-12",
+                  "sourceId": "s_43274f1d",
+                  "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000"
+                }
+              ]
+            },
+            {
+              "id": "seoul-157652",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:20:54+09:00",
+                  "checker": "script",
+                  "id": "ver_f95c20ef178b",
+                  "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+                  "outcome": "changed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+                }
+              ],
+              "name": "2026 Culture Flows at Seoul Plaza",
+              "nameKo": "2026 문화가 흐르는 서울광장",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            },
+            {
+              "id": "daewonjip-euljiro",
+              "label": "Place",
+              "lastCheck": [],
+              "name": "Daewonjip",
+              "nameKo": "대원집",
+              "receipts": [
+                {
+                  "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+                  "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+                  "retrievedOn": "2026-09-12",
+                  "sourceId": "s_43274f1d",
+                  "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000"
+                }
+              ]
+            },
+            {
+              "id": "seoul-159960",
+              "label": "Event",
+              "lastCheck": [
+                {
+                  "checkedAt": "2026-12-11T15:21:04+09:00",
+                  "checker": "script",
+                  "id": "ver_398233bd3aee",
+                  "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+                  "outcome": "confirmed",
+                  "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+                }
+              ],
+              "name": "2026 Gwanghwamun Market",
+              "nameKo": "2026 광화문마켓",
+              "receipts": [
+                {
+                  "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+                  "publisher": "Seoul Open Data Plaza",
+                  "retrievedOn": "2026-11-04",
+                  "sourceId": "s_5b784e0d",
+                  "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "06_keyword.cypher",
+      "cypher": "// queries/06_keyword.cypher\n// Keyword entry: find events by a word in Korean or English ($keyword, e.g. \"축제\" or \"lantern\") through the\n// full-text index event_text (titles, English titles, kind, venue, schedule), keep the ones on during $date,\n// then walk to the nearest restaurant licensed 30+ years earlier within 10 minutes, if any.\nWITH date($date) AS day\nMATCH (e:Event)\n  SEARCH e IN (FULLTEXT INDEX event_text FOR $keyword LIMIT 50) SCORE AS score\nWITH day, e, score WHERE e.startDate <= day AND day <= e.endDate\nMATCH (e)-[:HELD_AT]->(v:Venue)\nMATCH (e)-[sf:SOURCED_FROM]->(s:Source)\nOPTIONAL CALL (e, day) {\n  MATCH (e)-[n:NEAR]->(p:Restaurant)\n  WHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30\n  RETURN p, n ORDER BY n.meters LIMIT 1\n}\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, e.kind AS kind, round(score, 3) AS score,\n       e.schedule AS schedule, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS runsUntil,\n       v.name AS venueName, v.nameKo AS venue, p.name AS restaurant, p.nameKo AS restaurantKo,\n       toString(p.licensedSince) AS licensedSince, n.walkMin AS walkMin,\n       s.url AS source, toString(sf.retrievedOn) AS retrievedOn\nORDER BY score DESC\nLIMIT 10;\n",
+      "params": {
+        "date": "2026-12-11",
+        "keyword": "축제"
+      },
+      "columns": [
+        "eventId",
+        "eventName",
+        "event",
+        "kind",
+        "score",
+        "schedule",
+        "runsUntil",
+        "venueName",
+        "venue",
+        "restaurant",
+        "restaurantKo",
+        "licensedSince",
+        "walkMin",
+        "source",
+        "retrievedOn"
+      ],
+      "rows": [
+        {
+          "eventId": "seoul-158568",
+          "eventName": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+          "event": "[마포문화재단] 제11회 마포 M 클래식 축제",
+          "kind": "festival",
+          "score": 3.19,
+          "schedule": "프로그램별 상이",
+          "runsUntil": "?",
+          "venueName": "Mapo Art Center",
+          "venue": "마포아트센터",
+          "restaurant": null,
+          "restaurantKo": null,
+          "licensedSince": null,
+          "walkMin": null,
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-159958",
+          "eventName": "2026 Seoul Lantern Festival",
+          "event": "2026 서울빛초롱축제",
+          "kind": "festival",
+          "score": 1.154,
+          "schedule": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+          "runsUntil": "23:00",
+          "venueName": "Cheonggyecheon",
+          "venue": "청계천",
+          "restaurant": "La Cantina",
+          "restaurantKo": "라칸티나",
+          "licensedSince": "1986-06-25",
+          "walkMin": 6,
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "eventId": "seoul-159960",
+          "eventName": "2026 Gwanghwamun Market",
+          "event": "2026 광화문마켓",
+          "kind": "festival",
+          "score": 1.154,
+          "schedule": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+          "runsUntil": "23:00",
+          "venueName": "Gwanghwamun Square",
+          "venue": "광화문광장",
+          "restaurant": "Daewonjip",
+          "restaurantKo": "대원집",
+          "licensedSince": "1969-06-24",
+          "walkMin": 10,
+          "source": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+          "retrievedOn": "2026-11-04"
+        }
+      ]
+    },
+    {
+      "file": "07_receipts.cypher",
+      "cypher": "// queries/07_receipts.cypher\n// Re-check receipts: every Verification written on or before $date, newest first, with the fact it checked,\n// the page it fetched and the source record that fact came from. Written by `python -m golmok recheck`\n// (checker 'script') or by the verifier agent over MCP (checker 'agent'); read here by any read-only opener.\n// A Verification never changes a fact: it is a node of its own, (v)-[:VERIFIES]->(fact), (v)-[:USED_SOURCE]->(s).\nWITH date($date) AS day\nMATCH (v:Verification)-[:VERIFIES]->(f)\nWHERE v.checkedOn <= day\nMATCH (v)-[u:USED_SOURCE]->(s:Source)\nOPTIONAL MATCH (f)-[sf:SOURCED_FROM]->(s)\nRETURN v.id AS verificationId, toString(v.checkedAt) AS checkedAt, v.checker AS checker, v.outcome AS outcome,\n       v.httpStatus AS httpStatus, v.method AS method, v.note AS note,\n       labels(f)[0] AS factLabel, f.id AS factId, f.name AS factName, f.nameKo AS factNameKo,\n       toString(f.startDate) + '~' + toString(f.endDate) AS storedDates,\n       u.url AS checkedUrl, s.id AS sourceId, s.publisher AS source, toString(sf.retrievedOn) AS retrievedOn\nORDER BY checkedAt DESC, factId\nLIMIT 20;\n",
+      "params": {
+        "date": "2026-12-11"
+      },
+      "columns": [
+        "verificationId",
+        "checkedAt",
+        "checker",
+        "outcome",
+        "httpStatus",
+        "method",
+        "note",
+        "factLabel",
+        "factId",
+        "factName",
+        "factNameKo",
+        "storedDates",
+        "checkedUrl",
+        "sourceId",
+        "source",
+        "retrievedOn"
+      ],
+      "rows": [
+        {
+          "verificationId": "ver_agent_seoul-159624",
+          "checkedAt": "2026-12-11T15:22:43+09:00",
+          "checker": "agent",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "golmok probe (http-get, robots.txt honoured)",
+          "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+          "factLabel": "Event",
+          "factId": "seoul-159624",
+          "factName": "[Seoul Design Foundation] Hyundai Card Culture Project 31: Wayne Thiebaud Exhibition [The Order of Things]",
+          "factNameKo": "[서울디자인재단] 현대카드 컬처프로젝트 31 웨인 티보 전 [The Order of Things]",
+          "storedDates": "2026-09-19~2027-02-21",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_agent_seoul-158568",
+          "checkedAt": "2026-12-11T15:22:40+09:00",
+          "checker": "agent",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "golmok probe (http-get, robots.txt honoured)",
+          "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
+          "factLabel": "Event",
+          "factId": "seoul-158568",
+          "factName": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+          "factNameKo": "[마포문화재단] 제11회 마포 M 클래식 축제",
+          "storedDates": "2026-06-04~2026-12-23",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_agent_seoul-156491",
+          "checkedAt": "2026-12-11T15:22:38+09:00",
+          "checker": "agent",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "golmok probe (http-get, robots.txt honoured)",
+          "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+          "factLabel": "Event",
+          "factId": "seoul-156491",
+          "factName": "[DDP] Dream in Light",
+          "factNameKo": "[DDP] Dream in Light",
+          "storedDates": "2026-01-09~2026-12-31",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_398233bd3aee",
+          "checkedAt": "2026-12-11T15:21:04+09:00",
+          "checker": "script",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "http-get official page (robots.txt honoured)",
+          "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+          "factLabel": "Event",
+          "factId": "seoul-159960",
+          "factName": "2026 Gwanghwamun Market",
+          "factNameKo": "2026 광화문마켓",
+          "storedDates": "2026-12-11~2027-01-10",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_8fc81fc0c0e8",
+          "checkedAt": "2026-12-11T15:21:02+09:00",
+          "checker": "script",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "http-get official page (robots.txt honoured)",
+          "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+          "factLabel": "Event",
+          "factId": "seoul-158657",
+          "factName": "[Seoul Museum of History] Taehwagwan: A Space Connecting Time",
+          "factNameKo": "[서울역사박물관] 태화관_시간을 잇는 공간",
+          "storedDates": "2026-06-26~2027-03-07",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_a8465f030367",
+          "checkedAt": "2026-12-11T15:20:58+09:00",
+          "checker": "script",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "http-get official page (robots.txt honoured)",
+          "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+          "factLabel": "Event",
+          "factId": "seoul-159958",
+          "factName": "2026 Seoul Lantern Festival",
+          "factNameKo": "2026 서울빛초롱축제",
+          "storedDates": "2026-12-11~2027-01-31",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_7c54b4e42ec7",
+          "checkedAt": "2026-12-11T15:20:56+09:00",
+          "checker": "script",
+          "outcome": "confirmed",
+          "httpStatus": 200,
+          "method": "http-get official page (robots.txt honoured)",
+          "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+          "factLabel": "Event",
+          "factId": "seoul-159756",
+          "factName": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+          "factNameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+          "storedDates": "2026-10-21~2027-02-21",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        },
+        {
+          "verificationId": "ver_f95c20ef178b",
+          "checkedAt": "2026-12-11T15:20:54+09:00",
+          "checker": "script",
+          "outcome": "changed",
+          "httpStatus": 200,
+          "method": "http-get official page (robots.txt honoured)",
+          "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+          "factLabel": "Event",
+          "factId": "seoul-157652",
+          "factName": "2026 Culture Flows at Seoul Plaza",
+          "factNameKo": "2026 문화가 흐르는 서울광장",
+          "storedDates": "2026-05-06~2026-12-31",
+          "checkedUrl": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008",
+          "sourceId": "s_5b784e0d",
+          "source": "Seoul Open Data Plaza",
+          "retrievedOn": "2026-11-04"
+        }
+      ]
+    }
+  ]
+}

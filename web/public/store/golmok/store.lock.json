@@ -1,0 +1,31 @@
+{
+  "relate_version": "1.6.0",
+  "command": "relate clone --to-snapshot-format json data/golmok.rl <tmp>",
+  "rl_path": "data/golmok.rl",
+  "rl_sha256": "420f36c54c2c163c2fa8fb1e80eddc51c4095be42ecbfe4505a0b87998d1f308",
+  "rl_bytes": 2068480,
+  "checkpoint_lsn": 40,
+  "nodes": 511,
+  "relationships": 2813,
+  "files": [
+    {
+      "path": "manifest.json",
+      "bytes": 122,
+      "sha256": "f6f5975e21f27afa822381e3a0530ebe026ae4307c26c92cc2225eb96562d5f2"
+    },
+    {
+      "path": "graph.json",
+      "bytes": 1244160,
+      "sha256": "668b3acb23fc5b8e141683f8c687a3c002fd5f72515bb02660f4deef5d812f8e"
+    },
+    {
+      "path": "wal/00000001.log",
+      "bytes": 8,
+      "sha256": "c854f504150b40845749217d8e0c925805fe3a68cf0801f917dc3f59cca6c05f"
+    }
+  ],
+  "query_export": {
+    "path": "queries.json",
+    "sha256": "2fc15f12342a151fd6d0568647789de32b0fbbb9e2da286d69a128eb51400fcc"
+  }
+}

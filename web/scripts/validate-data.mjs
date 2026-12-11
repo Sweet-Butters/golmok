@@ -5,6 +5,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "data");
 const CONTRACT = 1;
@@ -17,6 +18,22 @@ const warnings = [];
 const err = (m) => errors.push(m);
 const warnOnce = new Set();
 const warn = (m) => { if (!warnOnce.has(m)) { warnOnce.add(m); warnings.push(m); } };
+// Deployment needs no CLI: the committed clone must match the committed .rl and every native file.
+const STORE = join(DIR, "..", "store", "golmok");
+const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
+try {
+  const lock = JSON.parse(readFileSync(join(STORE, "store.lock.json"), "utf8"));
+  const source = join(DIR, "..", "..", "..", "..", "data", "golmok.rl");
+  if (sha(source) !== lock.rl_sha256) err("browser store is stale; run scripts/export_browser_store.sh (or .ps1)");
+  if (lock.relate_version !== "1.6.0") err("browser store requires Relate 1.6.0");
+  for (const f of [...lock.files, lock.query_export]) {
+    if (!/^(manifest\.json|graph\.json|wal\/[\w.-]+\.log|queries\.json)$/.test(f.path)) throw new Error("unexpected store path");
+    const bytes = readFileSync(join(STORE, f.path));
+    if (sha(join(STORE, f.path)) !== f.sha256 || (f.bytes != null && bytes.length !== f.bytes)) err(`browser store file mismatch: ${f.path}`);
+  }
+  const manifest = JSON.parse(readFileSync(join(STORE, "manifest.json"), "utf8"));
+  if (manifest.codec !== "json" || manifest.checkpoint_lsn !== lock.checkpoint_lsn) err("browser clone codec/LSN mismatch");
+} catch (e) { err(`browser store validation failed: ${e.message}; run scripts/export_browser_store.sh (or .ps1)`); }
 const isScalar = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const isStr = (v) => typeof v === "string" && v.length > 0;
