@@ -1,7 +1,7 @@
 import "./style.css";
 import {
   type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm,
-  loadData, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
+  loadData, walkOf, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
 } from "./data";
 import { highlightCypher } from "./cypher";
 import { GraphView } from "./graph";
@@ -174,7 +174,7 @@ function shell() {
       <div class="explore-grid">
         <div class="panel qpanel">
           <div class="qdetail"></div>
-          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓</span></div>
+          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓ · keys 1–${D.questions.questions.length} switch question</span></div>
           <ol class="answers"></ol>
         </div>
         <div class="panel gpanel">
@@ -274,7 +274,13 @@ function renderBench() {
   if (!b || !box) return;
   const qs = b.questions;
   const hasFlat = qs.some((q) => q.flat && typeof q.flat === "object") || typeof b.summary?.flatAvg === "number";
-  const armMeta = (k: string) => (b.arms?.[k] ?? {}) as { label?: string; description?: string };
+  // armNames: {"without": "Without Golmok (no tools)", …} → title + sub; arms may also be an object of {label, description}
+  const armMeta = (k: string): { label?: string; description?: string } => {
+    const nm = (b.armNames as Record<string, unknown> | undefined)?.[k];
+    if (typeof nm === "string") { const m = nm.match(/^(.*?)\s*\((.*)\)\s*$/); return m ? { label: m[1], description: m[2] } : { label: nm }; }
+    const a = b.arms && !Array.isArray(b.arms) ? (b.arms as Record<string, unknown>)[k] : undefined;
+    return (a && typeof a === "object" ? a : {}) as { label?: string; description?: string };
+  };
   const arms: { key: ArmKey; title: string; sub: string }[] = [
     { key: "without", title: armMeta("without").label ?? "Claude alone", sub: armMeta("without").description ?? "without Golmok: no MCP, no web access" },
     ...(hasFlat ? [{ key: "flat" as const, title: armMeta("flat").label ?? "Flat files", sub: armMeta("flat").description ?? "the same records as plain files, no graph" }] : []),
@@ -308,25 +314,67 @@ function renderBench() {
     .join("");
   const ex = qs.find((q) => q.with.score === 1 && q.without.score === 0 && (!hasFlat || q.flat)) ?? qs.find((q) => q.with.score === 1 && q.without.score === 0) ?? qs[0];
 
-  // honest footnotes computed from the data (feasibleInGraph = how many valid answers the graph holds)
+  // honest footnotes: the core's notes (string, list, or the structured object), else computed from feasibleInGraph
   const notes: string[] = [];
-  const coreNotes = b.notes ?? (b.summary?.notes as string | string[] | undefined);
-  if (coreNotes) notes.push(...(Array.isArray(coreNotes) ? coreNotes : [coreNotes]).map((x) => esc(String(x))));
-  const feas = (q: (typeof qs)[number]) => {
-    const f = (q.with as BenchArm).feasibleInGraph ?? (q.without as BenchArm).feasibleInGraph ?? q.feasibleInGraph;
-    return typeof f === "number" ? f : null;
+  const titleOf = (k: string) => arms.find((x) => x.key === k)?.title ?? k;
+  const list = (v: unknown) => (Array.isArray(v) ? (v as unknown[]).map(String) : []);
+  const coreNotes = (b.notes ?? b.summary?.notes) as unknown;
+  if (typeof coreNotes === "string") notes.push(esc(coreNotes));
+  else if (Array.isArray(coreNotes)) notes.push(...coreNotes.map((x) => esc(String(x))));
+  else if (coreNotes && typeof coreNotes === "object") {
+    const N = coreNotes as Record<string, unknown>;
+    const un = list(N.unanswerableInGraph);
+    if (un.length) notes.push(`${un.length} of the ${qs.length} questions (${esc(un.join(", "))}) cannot be answered from the data in any arm; there, declining is the right answer and earns the checks.`);
+    for (const a of arms) {
+      const x = N[a.key] as Record<string, unknown> | undefined;
+      if (!x || typeof x !== "object") continue;
+      const share = typeof x.abstentionShareOfScore === "number" ? Math.round(x.abstentionShareOfScore * 100) : null;
+      const over = list(x.overAnswered), dec = list(x.declined);
+      const parts = [
+        `declined ${dec.length} question${dec.length === 1 ? "" : "s"}`,
+        over.length ? `over-answered ${over.length} unanswerable one${over.length === 1 ? "" : "s"} (${esc(over.join(", "))})` : "never over-answered",
+        share != null ? `${share}% of its score is abstention credit` : "",
+      ].filter(Boolean);
+      notes.push(`<b>${esc(a.title)}</b>: ${parts.join("; ")}.`);
+    }
+  } else {
+    const feas = (q: (typeof qs)[number]) => {
+      const f = (q.with as BenchArm).feasibleInGraph ?? q.feasibleInGraph;
+      return typeof f === "number" ? f : typeof f === "boolean" ? (f ? 1 : 0) : null;
+    };
+    const none = qs.filter((q) => feas(q) === 0);
+    if (none.length) {
+      const woAll = qs.reduce((t, q) => t + q.without.score, 0);
+      const woNone = none.reduce((t, q) => t + q.without.score, 0);
+      if (woAll > 0)
+        notes.push(`${woNone === woAll ? "All" : `${Math.round((woNone / woAll) * 100)}%`} of the <b>${esc(titleOf("without"))}</b> score comes from the ${none.length} questions the graph cannot answer either (${esc(none.map((q) => q.id).join(", "))}), where declining is the right answer: abstention credit, not knowledge of Seoul.`);
+      for (const a of arms.slice(1)) {
+        const over = none.filter((q) => (arm(q, a.key)?.score ?? 1) < 1).map((q) => q.id);
+        if (none.some((q) => arm(q, a.key)))
+          notes.push(`On those questions, <b>${esc(a.title)}</b> declined correctly ${none.length - over.length} time${none.length - over.length === 1 ? "" : "s"}${over.length ? ` and over-answered ${over.length} (${esc(over.join(", "))})` : ""}.`);
+      }
+    }
+  }
+  // per-arm effort, when the runs recorded it
+  const mean = (k: ArmKey, f: string) => {
+    const xs = qs.map((q) => (arm(q, k) as Record<string, unknown> | undefined)?.[f]).filter((x): x is number => typeof x === "number");
+    return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
   };
-  const none = qs.filter((q) => feas(q) === 0);
-  if (none.length && !coreNotes) {
-    const ids = none.map((q) => q.id).join(", ");
-    const woAll = qs.reduce((t, q) => t + q.without.score, 0);
-    const woNone = none.reduce((t, q) => t + q.without.score, 0);
-    if (woAll > 0)
-      notes.push(`${woNone === woAll ? "All" : `${Math.round((woNone / woAll) * 100)}%`} of the <b>${esc(arms[0].title)}</b> score comes from the ${none.length} questions the graph cannot answer either (${esc(ids)}), where declining is the right answer: it is abstention credit, not knowledge of Seoul.`);
-    for (const a of arms.slice(1)) {
-      const over = none.filter((q) => (arm(q, a.key)?.score ?? 1) < 1).map((q) => q.id);
-      if (none.some((q) => arm(q, a.key)))
-        notes.push(`On those ${none.length} unanswerable questions, <b>${esc(a.title)}</b> declined correctly ${none.length - over.length} time${none.length - over.length === 1 ? "" : "s"}${over.length ? ` and over-answered ${over.length} (${esc(over.join(", "))})` : ""}.`);
+  const effort = (k: ArmKey) => {
+    const c = mean(k, "costUsd"), sec = mean(k, "seconds"), calls = mean(k, "mcpCalls") ?? mean(k, "toolCalls"), turns = mean(k, "turns") ?? mean(k, "numTurns");
+    const bits = [c != null ? `$${c.toFixed(2)}` : "", sec != null ? `${sec.toFixed(0)} s` : "", calls != null ? `${calls.toFixed(1)} tool calls` : "", turns != null ? `${turns.toFixed(1)} turns` : ""].filter(Boolean);
+    return bits.length ? `<div class="bm-cell ${k} effort">${bits.join(" · ")}</div>` : `<div class="bm-cell ${k} effort muted">—</div>`;
+  };
+  const hasEffort = arms.some((a) => mean(a.key, "costUsd") != null || mean(a.key, "seconds") != null);
+  // the honest headline: how close flat files come to the graph
+  let verdict = "";
+  if (hasFlat) {
+    const fa = avg("flat"), wa = avg("with"), na = avg("without");
+    if (fa != null && wa != null) {
+      const diffs = checks.map((c) => ({ c, f: count("flat", c), w: count("with", c) })).filter((x) => x.f.pass !== x.w.pass);
+      const dtxt = diffs.map((x) => `${esc((CHECK_LABELS[x.c] ?? x.c).replace(/ \(.*\)$/, "").toLowerCase())}: flat ${x.f.pass}, graph ${x.w.pass}`).join("; ");
+      const fc = mean("flat", "costUsd"), wc = mean("with", "costUsd");
+      verdict = `<p class="bench-verdict"><b>Flat files nearly match the graph on these checks</b> (${fa.toFixed(2)} vs ${wa.toFixed(2)}): the same public records as plain files, searched with Read/Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? na.toFixed(2) : "—"}), which only scores by declining.${dtxt ? ` Where they differ: ${dtxt}.` : ""}${fc != null && wc != null ? ` The graph arm cost $${wc.toFixed(2)} a question, flat files $${fc.toFixed(2)}.` : ""} With n = ${qs.length} and one run each, the gap between flat files and the graph is within noise.</p>`;
     }
   }
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : v.toFixed(2)}</span></div>`; };
@@ -334,10 +382,12 @@ function renderBench() {
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
     <div class="phead"><h2>Does it help an agent? <span class="muted">· same ${qs.length} questions about Seoul tonight</span></h2>
       <span class="hint">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</span></div>
+    ${verdict}
     <div class="bench-grid">
       <div class="bm bench-head" ${cols}><div class="bm-label"></div>${arms.map((a) => `<div class="side ${a.key}"><div class="side-title">${esc(a.title)}</div><div class="side-sub">${esc(a.sub)}</div></div>`).join("")}</div>
       <div class="bm avg" ${cols}><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div>${arms.map((a) => avgHtml(a.key)).join("")}</div>
       ${rows}
+      ${hasEffort ? `<div class="bm effort-row" ${cols}><div class="bm-label">Per question, on average <span class="muted">(cost · time · tool calls)</span></div>${arms.map((a) => effort(a.key)).join("")}</div>` : ""}
     </div>
     ${
       ex
@@ -348,7 +398,7 @@ function renderBench() {
         : ""
     }
     <div class="bench-note">
-      <p>Checks ask whether each claim can be traced to a public record held in Golmok, so they favour arms that hold that data, by design: they measure checkability, not general knowledge.${hasFlat ? " The flat arm has the same records as files without the graph, so the gap between it and Golmok is what the connections add." : " A baseline with web search was not measured."} One run per question per arm; scored by the core's <code>bench/score.py</code>.</p>
+      <p>Checks ask whether each claim can be traced to a public record held in Golmok, so they favour arms that hold that data, by design: they measure checkability, not general knowledge.${hasFlat ? " The flat arm has the same records as files without the graph, so the gap between it and Golmok is what the connections add on these questions." : ""} A baseline with web search was not measured. One run per question per arm; scored by the core's <code>bench/score.py</code>.</p>
       ${notes.map((n) => `<p>${n}</p>`).join("")}
     </div>`;
 }
@@ -409,6 +459,24 @@ function answerLines(a: Answer): string {
     const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `<span class="kpill status" title="${esc(String(sch.text ?? "From the listing's schedule"))}">until ${esc(sch.runsUntil)}</span>` : "";
     return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${until}${nameLine(n, L.event, "event")}</div>`;
   };
+  if (typeof A.legs === "number") {
+    // walk_chain: Event, Place, Event, … with one NEAR walk per relationship (legMinutes in path order)
+    const hops = a.path.nodeIds.map((id) => D.nodeById.get(id)).filter((n): n is GNode => !!n && (n.label === "Event" || n.label === "Place"));
+    const mins = Array.isArray(A.legMinutes) ? (A.legMinutes as unknown[]).map(Number) : [];
+    const total = mins.reduce((t, x) => t + (Number.isFinite(x) ? x : 0), 0);
+    const sch = (A.schedule ?? {}) as Record<string, unknown>;
+    out.push(`<div class="al"><span class="kpill chain">evening walk</span><b>${A.legs} leg${A.legs === 1 ? "" : "s"}</b><span class="muted">· ${hops.length} stops · ${total} min on foot in all</span></div>`);
+    hops.forEach((n, i) => {
+      const m = i > 0 ? mins[i - 1] : null;
+      const walk = i === 0 ? `<span class="walk start">start</span>` : `<span class="walk">${Number.isFinite(m) ? `${m} min walk` : "walk"}</span>`;
+      const last = i === hops.length - 1;
+      const tag = n.label === "Event"
+        ? `<span class="kpill" style="--c:${colorOf("Event")}">${esc(String(n.props?.kind ?? "event"))}</span>${n.props?.free === true ? `<span class="kpill free">free</span>` : ""}${last && typeof sch.text === "string" ? `<span class="kpill status" title="Schedule in the listing: ${esc(sch.text)}">${esc(typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `until ${sch.runsUntil}` : "schedule")}</span>` : ""}`
+        : `<span class="kpill" style="--c:${colorOf("Place")}">${esc(String(n.props?.type ?? "place"))}</span>`;
+      out.push(`<div class="al sub chainhop">${walk}${tag}${nameLine(n, n.label === "Event" && last ? L.event : undefined)}${n.label === "Place" ? placeAge(n) : ""}</div>`);
+    });
+    return out.join("");
+  }
   if (course) {
     out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course, "course")}</div>`);
     if (place) {
@@ -420,16 +488,14 @@ function answerLines(a: Answer): string {
       const sc = typeof sim.props?.score === "number" ? ` ${(sim.props.score as number).toFixed(2)}` : "";
       out.push(`<div class="al via"><span class="via-k">via</span> similar${esc(sc)} to a past event held next to the stop: <span class="ko">${esc(names(past).ko ?? names(past).en)}</span></div>`);
     } else if (route) out.push(`<div class="al via"><span class="via-k">via</span> ${esc(route)}</div>`);
+    const w = walkOf(a);
+    if (w) out.push(`<div class="al sub"><span class="walk computed" title="Straight-line distance from the stop to the event's venue, computed by the query (not a stored relationship)">${w.walkMin != null ? `${w.walkMin} min walk` : "walk"}</span><span class="muted">${w.meters != null ? `${fmt.format(w.meters)} m from the stop to ` : "to "}</span>${(() => { const v = D.nodeById.get(w.toNodeId); return v ? nameLine(v, L.venue, "venue") : ""; })()}</div>`);
     if (ev) out.push(eventLine(ev));
   } else if (ev) {
     out.push(eventLine(ev));
     if (place) {
       const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
       out.push(`<div class="al sub">${walk}${nameLine(place, L.place, "place")}${placeAge(place)}</div>`);
-    }
-    if (typeof A.legs === "number") {
-      const lm = Array.isArray(A.legMinutes) ? (A.legMinutes as unknown[]).join(" + ") + " min" : "";
-      out.push(`<div class="al via"><span class="via-k">walk</span> ${A.legs} leg${A.legs === 1 ? "" : "s"}${lm ? ` · ${esc(lm)}` : ""}</div>`);
     }
   }
   if (!out.length) return `<div class="asum">${esc(a.summaryEn)}</div>`;

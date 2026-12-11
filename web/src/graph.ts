@@ -1,5 +1,5 @@
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
-import { type Data, type Question, type Answer, colorOf, hopText, names } from "./data";
+import { type Data, type Question, type Answer, type GEdge, colorOf, hopText, names, walkEdge } from "./data";
 
 const SHAPES: Record<string, string> = {
   Event: "diamond",
@@ -90,6 +90,8 @@ const GRAPH_STYLE: any[] = [
           } as any,
         },
         { selector: "edge.hl.near", style: { "line-color": "#fde68a", "target-arrow-color": "#fde68a", width: 6 } as any },
+        { selector: "edge.computed", style: { "line-style": "dashed", "line-dash-pattern": [6, 6], "line-color": "#93c5fd", "target-arrow-shape": "none" } as any },
+        { selector: "edge.hl.computed", style: { "line-color": "#93c5fd", "text-background-color": "#bfdbfe", width: 4 } as any },
 ];
 
 
@@ -129,14 +131,18 @@ export class GraphView {
       classes: extraClass,
     };
   }
+  /** computed walks of the current question (extend_course), keyed by id */
+  private extra = new Map<string, GEdge>();
+  private edgeOf(id: string) { return this.d.edgeById.get(id) ?? this.extra.get(id); }
   private edgeEl(id: string): ElementDefinition | null {
-    const e = this.d.edgeById.get(id);
+    const e = this.edgeOf(id);
     if (!e) return null;
-    return { group: "edges", data: { id, source: e.source, target: e.target, type: e.type, hop: hopText(e) }, classes: e.type === "NEAR" ? "near" : "" };
+    return { group: "edges", data: { id, source: e.source, target: e.target, type: e.type, hop: hopText(e) }, classes: e.type === "NEAR" ? "near" : e.type === "WALK" ? "computed" : "" };
   }
 
   /** Answer subgraph: union of all answer paths + edges among those nodes; columns = hop index. */
   showQuestion(q: Question) {
+    this.extra = new Map(q.answers.map(walkEdge).filter((e): e is GEdge => !!e).map((e) => [e.id, e]));
     const col = new Map<string, number>();
     const order: string[] = [];
     for (const a of q.answers)
@@ -153,6 +159,7 @@ export class GraphView {
     }
     const inSet = new Set(order);
     const edgeIds = new Set(q.answers.flatMap((a) => a.path.edgeIds));
+    for (const w of this.extra.keys()) edgeIds.add(w);
     for (const e of this.d.graph.edges) if (inSet.has(e.source) && inSet.has(e.target)) edgeIds.add(e.id);
     for (const id of edgeIds) {
       const el = this.edgeEl(id);
@@ -190,6 +197,9 @@ export class GraphView {
         this.cy.nodes().forEach((n) => { this.fullPositions![n.id()] = { ...n.position() }; });
       }
     }
+    // computed walks (not edges in graph.json) follow the current question
+    this.cy.edges(".computed").remove();
+    this.cy.add([...this.extra.keys()].map((id) => this.edgeEl(id)).filter((x): x is ElementDefinition => !!x));
     const f = new Set(focus);
     this.cy.nodes().forEach((n) => {
       n.toggleClass("ctx", !f.has(n.id()));
@@ -214,17 +224,18 @@ export class GraphView {
     this.pathEdges = new Set(a?.path.edgeIds ?? []);
     this.applySimilar();
     cy.elements().removeClass("hl faded");
-    cy.edges().forEach((e) => { e.data("hop", hopText(this.d.edgeById.get(e.id())!)); });
+    cy.edges().forEach((e) => { const x = this.edgeOf(e.id()); if (x) e.data("hop", hopText(x)); });
     window.clearInterval(this.dashTimer);
     if (!a) return;
     cy.elements().addClass("faded");
     const nodes = cy.collection();
     for (const id of a.path.nodeIds) nodes.merge(cy.getElementById(id));
     const edges = cy.collection();
-    a.path.edgeIds.forEach((id, i) => {
+    const w = walkEdge(a);
+    [...a.path.edgeIds, ...(w ? [w.id] : [])].forEach((id, i) => {
       const e = cy.getElementById(id);
       if (e.empty()) return;
-      e.data("hop", `${CIRCLED[i] ?? i + 1} ${hopText(this.d.edgeById.get(id)!)}`);
+      e.data("hop", `${CIRCLED[i] ?? i + 1} ${hopText(this.edgeOf(id)!)}`);
       edges.merge(e);
     });
     nodes.removeClass("faded").addClass("hl");

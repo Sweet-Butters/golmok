@@ -196,6 +196,7 @@ export function hopText(e: GEdge): string {
       if (typeof p.meters === "number") return `${p.meters} m walk`;
       return "nearby";
     case "HELD_AT": return "held at";
+    case "WALK": return typeof p.walkMin === "number" ? `${p.walkMin} min walk (computed)` : "walk (computed)";
     case "SOURCED_FROM": return "sourced from";
     case "HAS_STOP": return typeof p.order === "number" ? `stop ${p.order}` : "has stop";
     case "HAS_HERITAGE": return "heritage";
@@ -245,4 +246,18 @@ export function yearsOf(n: GNode): number | null {
 export function sinceOf(n: GNode): string | null {
   const p = n.props ?? {};
   return str(p.licensedSince) ?? (typeof p.since === "number" ? String(p.since) : null);
+}
+
+/** extend_course: the stop → venue walk the query computed (answers[].walk), drawn dashed because it is not an edge. */
+export function walkOf(a: Answer): { fromNodeId: string; toNodeId: string; meters: number | null; walkMin: number | null } | null {
+  const w = (a as unknown as Record<string, unknown>).walk as Record<string, unknown> | undefined;
+  if (!w || typeof w.fromNodeId !== "string" || typeof w.toNodeId !== "string") return null;
+  return { fromNodeId: w.fromNodeId, toNodeId: w.toNodeId, meters: typeof w.meters === "number" ? w.meters : null, walkMin: typeof w.walkMin === "number" ? w.walkMin : null };
+}
+
+/** The computed walk as an edge-like object, id "WALK:<from>-><to>" (not in graph.json). */
+export function walkEdge(a: Answer): GEdge | null {
+  const w = walkOf(a);
+  if (!w) return null;
+  return { id: `WALK:${w.fromNodeId}->${w.toNodeId}`, type: "WALK", source: w.fromNodeId, target: w.toNodeId, props: { meters: w.meters, walkMin: w.walkMin } };
 }

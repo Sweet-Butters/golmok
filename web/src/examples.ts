@@ -8,6 +8,8 @@ export interface Example {
   query: string;
   /** only offered when vectors.json is present */
   needsVectors?: boolean;
+  /** Cypher parameters bound with the query ($date always comes from the date input) */
+  params?: Record<string, unknown>;
 }
 
 export const EXAMPLES: Example[] = [
@@ -30,19 +32,33 @@ ORDER BY walkMin
 LIMIT 5`,
   },
   {
-    id: "fulltext",
+    id: "keyword",
     label: "Full-text keyword",
-    hint: "full-text index over English, Korean and romanized names; try 'concert', '국악', '전시'",
-    query: `// Full-text keyword search on the event_text index (English, Korean and
-// romanized names, kinds and venues), then hop to the venue and district.
-// Change the keyword: 'concert', 'exhibition', '국악' (Korean traditional music), '전시'.
+    hint: "queries/06_keyword.cypher: full-text index event_text (titles, English titles, kind, venue, schedule), then the nearest old restaurant",
+    params: { keyword: "축제" },
+    query: `// queries/06_keyword.cypher
+// Keyword entry: find events by a word in Korean or English ($keyword, e.g. "축제" or "lantern") through the
+// full-text index event_text (titles, English titles, kind, venue, schedule), keep the ones on during $date,
+// then walk to the nearest restaurant licensed 30+ years earlier within 10 minutes, if any.
+// $keyword = "축제" (festival). To try another word, replace $keyword with a string, e.g. 'lantern'.
+WITH date($date) AS day
 MATCH (e:Event)
-  SEARCH e IN (FULLTEXT INDEX event_text FOR 'concert' LIMIT 25) SCORE AS score
-WITH e, score WHERE e.endDate >= date($date)
-MATCH p = (e)-[:HELD_AT]->(:Venue)-[:IN_DISTRICT]->(:District)
-RETURN p, e.name AS event, toString(e.endDate) AS until, round(score, 3) AS score
+  SEARCH e IN (FULLTEXT INDEX event_text FOR $keyword LIMIT 50) SCORE AS score
+WITH day, e, score WHERE e.startDate <= day AND day <= e.endDate
+MATCH (e)-[:HELD_AT]->(v:Venue)
+MATCH (e)-[sf:SOURCED_FROM]->(s:Source)
+OPTIONAL CALL (e, day) {
+  MATCH (e)-[n:NEAR]->(p:Restaurant)
+  WHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30
+  RETURN p, n ORDER BY n.meters LIMIT 1
+}
+RETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, e.kind AS kind, round(score, 3) AS score,
+       e.schedule AS schedule, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS runsUntil,
+       v.name AS venueName, v.nameKo AS venue, p.name AS restaurant, p.nameKo AS restaurantKo,
+       toString(p.licensedSince) AS licensedSince, n.walkMin AS walkMin,
+       s.url AS source, toString(sf.retrievedOn) AS retrievedOn
 ORDER BY score DESC
-LIMIT 10`,
+LIMIT 10;`,
   },
   {
     id: "near",
@@ -63,10 +79,11 @@ LIMIT 10`,
     label: "Vector SEARCH",
     hint: "more like this: stored embeddings from vectors.json, filtered inside SEARCH",
     needsVectors: true,
+    params: { eventId: "seoul-159756" },
     query: `// Vector SEARCH in your browser, with the embeddings stored in the graph
 // (no model needed). "More like this" for the Seoul Museum of Art exhibition,
 // filtered inside SEARCH to free events that are on $date.
-MATCH (a:Event {id: 'seoul-159756'})
+MATCH (a:Event {id: $eventId})
 MATCH (e:Event)
   SEARCH e IN (VECTOR INDEX event_embedding FOR a.embedding
                WHERE e.free = true AND e.startDate <= date($date) AND e.endDate >= date($date)

@@ -19,7 +19,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     ...D.questions.questions.map((q, i) => ({
       id: q.id, label: `${i + 1}. ${q.title}`, hint: `fixed question: ${q.questionEn}`, query: q.cypher.trim(), params: q.params as Record<string, unknown>,
     })),
-    ...EXAMPLES.filter((e) => !e.needsVectors || D.hasVectors),
+    ...EXAMPLES.filter((e) => (!e.needsVectors || D.hasVectors) && !D.questions.questions.some((q) => q.id === e.id)),
   ];
   root.innerHTML = `
     <div class="phead">
@@ -37,6 +37,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
       <button class="btn live cx-run" title="Ctrl+Enter">▶ Run <kbd>Ctrl</kbd><kbd>Enter</kbd></button>
       <label class="cx-param" title="Every example reads the demo date from this parameter, so the answers are reproducible. It is not today's date.">
         <code>$date</code> <input type="date" class="cx-date" value="${esc(demoDate)}" /></label>
+      <span class="cx-bound" title="Parameters bound from the selected example (queries/params.json); $date comes from the date input"></span>
       <span class="cx-rules">read-only (writes are refused) · first ${MAX_ROWS} rows shown · 10 s time limit</span>
     </div>
     <div class="cx-status" hidden></div>
@@ -65,6 +66,8 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     ta.value = e.query;
     paint();
     root.querySelectorAll<HTMLElement>(".cx-chip").forEach((b) => b.classList.toggle("on", b.dataset.ex === e.id));
+    const extra = Object.entries(e.params ?? {}).filter(([k]) => k !== "date");
+    root.querySelector(".cx-bound")!.innerHTML = extra.map(([k, v]) => `<code>$${esc(k)}</code> = <span class="mono">${esc(JSON.stringify(v))}</span>`).join(" · ");
   };
   ta.addEventListener("input", paint);
   ta.addEventListener("scroll", () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });

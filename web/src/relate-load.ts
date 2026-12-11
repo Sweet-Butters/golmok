@@ -78,7 +78,7 @@ export function loadGraph(db: ExecDb, g: GraphLite): { nodes: number; relationsh
 export function addSearchIndexes(db: ExecDb) {
   run(db, "MATCH (n) WHERE n.lat IS NOT NULL AND n.lon IS NOT NULL SET n.location = point({latitude: n.lat, longitude: n.lon})");
   for (const ddl of [
-    "CREATE FULLTEXT INDEX event_text IF NOT EXISTS FOR (e:Event) ON EACH [e.name, e.nameKo, e.nameRomanized, e.kind, e.kindKo, e.venueKo]",
+    "CREATE FULLTEXT INDEX event_text IF NOT EXISTS FOR (e:Event) ON EACH [e.name, e.nameKo, e.nameRomanized, e.kind, e.kindKo, e.venueKo, e.schedule]",
     "CREATE FULLTEXT INDEX place_text IF NOT EXISTS FOR (p:Place) ON EACH [p.name, p.nameKo, p.category, p.addressKo]",
   ]) {
     try { run(db, ddl); } catch { /* full-text is optional for the fixed queries */ }

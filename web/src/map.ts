@@ -1,6 +1,6 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { type Data, type Question, type Answer, coordsOf, colorOf, hopText, esc, names } from "./data";
+import { type Data, type Question, type Answer, coordsOf, colorOf, hopText, esc, names, walkEdge } from "./data";
 
 const SEOUL: [number, number] = [37.5704, 126.9876];
 
@@ -75,6 +75,15 @@ export class MapView {
       L.polyline([cs, ct], { color: "#0b1220", weight: 9, opacity: 0.6 }).addTo(this.path);
       L.polyline([cs, ct], { color: "#fde68a", weight: 5, className: "walk-line" })
         .bindTooltip(hopText(e), { permanent: true, direction: "center", className: "walk-tt" })
+        .addTo(this.path);
+    }
+    // computed walk (extend_course): straight line stop → venue, dashed because it is not an edge
+    const w = walkEdge(a);
+    const ws = w && this.d.nodeById.get(w.source), wt = w && this.d.nodeById.get(w.target);
+    const cws = ws && coordsOf(this.d, ws), cwt = wt && coordsOf(this.d, wt);
+    if (w && cws && cwt) {
+      L.polyline([cws, cwt], { color: "#93c5fd", weight: 4, dashArray: "6 8" })
+        .bindTooltip(hopText(w), { permanent: true, direction: "center", className: "walk-tt computed" })
         .addTo(this.path);
     }
     if (pts.length >= 2) this.map.flyToBounds(L.latLngBounds(pts), { padding: [70, 70], maxZoom: 17, duration: 0.6 });
