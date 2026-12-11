@@ -48,7 +48,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       const [response, queries] = await Promise.all([fetch("./data/seoul/subset.manifest.json"), queryExports("seoul")]);
       if (!response.ok) throw new Error(`Seoul manifest unavailable (HTTP ${response.status})`);
       const manifest: SubsetManifest = await response.json();
-      banner.textContent = `Explore ${manifest.counts.byLabel.Event.toLocaleString("en-US")} event listings and ${manifest.counts.byLabel.Restaurant.toLocaleString("en-US")} nearby restaurants from Seoul public data, prepared December 12, 2026. This browser subset has no later official-page checks; use Demo to see those receipts.`;
+      banner.textContent = `Explore ${manifest.counts.byLabel.Event.toLocaleString("en-US")} event listings and ${manifest.counts.byLabel.Restaurant.toLocaleString("en-US")} nearby restaurants from Seoul public data, prepared December 12, 2026 (KST). This browser subset has no later official-page checks; use Demo to see those receipts.`;
       date.max = manifest.rules.exactForDatesUpTo;
       return queries;
     })();

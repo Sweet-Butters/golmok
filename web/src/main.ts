@@ -287,7 +287,7 @@ function shell() {
         <li><b>Follow the evidence.</b> Open the record behind a listing or restaurant licence. Source pages may be in Korean.</li>
         <li><b>See why an answer changes.</b> In Demo, a later official-page check removes an event from the route while keeping its original record.</li>
       </ul>
-      <p class="hint"><b>Tested with people:</b> five travellers from TripPups, our meetup community of foreign travellers in Seoul, tried the live site on December 12, 2026 and gave <b>4.6 / 5</b> to “Would you use this when travelling in Seoul?”</p>
+      <p class="hint"><b>Tested with people:</b> five travellers from TripPups, our meetup community of foreign travellers in Seoul, tried the live site on December 12, 2026 (KST) and gave <b>4.6 / 5</b> to “Would you use this when travelling in Seoul?”</p>
       <div class="hero-cta">
         <a class="btn primary" href="#explore">▶ Try the demo answer</a>
         <a class="btn" href="#console">Try a live query <span class="muted">· in your browser</span></a>
