@@ -1,7 +1,10 @@
 # Participant task protocol (not completed)
 
-No participant has completed this protocol. Prior TripPups photos show problem context, not Golmok outcomes.
-No participant was contacted as part of the local round-3 fixes.
+No participant has completed this protocol on the current build. In-person user tests of an earlier version of
+Golmok ran at TripPups meetups at MMCA Seoul (2026-11-22) and in Sindang (2026-11-25); their records were lost, so no
+outcomes are claimed from them. The Hongdae booth (2026-11-01) was TripPups field work, not a Golmok test. In their
+place, an AI agent ran three scenario walkthroughs on the current build ([user-scenarios.md](user-scenarios.md)); those
+are not measured visitor data. This protocol, with real participants, is the next step.
 
 Give 2–3 non-Korean-speaking visitors the built demo on a 390 px or laptop screen. Ask each to choose an
 exhibition and restaurant for the demo date, inspect the excluded concert, then choose a route to the market.

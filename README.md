@@ -189,8 +189,9 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
   prose failures.
 - **Agent sessions.** Both were re-recorded with current notes and guard, separately from the historical bench.
   The verifier's 3 new receipts exist only on its disposable store copy; the published graph is unchanged.
-- **Users.** No user outcomes are measured yet; the [user validation protocol](docs/user-validation.md) is written but
-  not run.
+- **Users.** The in-person tests of an earlier version (Nov 2026) lost their records; the current build has only
+  [agent-run scenario walkthroughs](docs/user-scenarios.md), not visitor data; the measured
+  [user validation protocol](docs/user-validation.md) is the next step.
 
 ## Why we built this
 
@@ -199,11 +200,16 @@ We run TripPups, small in-person meetups for foreign visitors in Seoul. In Novem
 | | |
 |---|---|
 | ![TripPups meetup with foreign visitors at MMCA Seoul, 2026-11-22](docs/real_world/trippups_meetup_mmca_20261122.jpg) | ![TripPups street booth in Hongdae, 2026-11-01](docs/real_world/trippups_hongdae_booth_20261101.jpg) |
-| Golmok field work & results: TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | Golmok field work & results: TripPups street booth, Hongdae (2026-11-01) |
+| Golmok user test (earlier version): TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | TripPups field work: street booth, Hongdae (2026-11-01) |
 | ![A long-running restaurant owner in Sindang reading the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept demo (fictional shops)](docs/real_world/golmokcall_concept_demo.jpg) |
-| Golmok field work & results: a restaurant owner in Sindang reviewing our one-pager | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
+| Golmok user test (earlier version): a restaurant owner in Sindang reviewing our one-pager (2026-11-25) | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
 
-These photos are Golmok's field work and results so far. Photos are our own and are used with the consent of the people shown. Next, we want to test Golmok itself here: we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
+At MMCA Seoul (2026-11-22) and in Sindang (2026-11-25) we ran in-person user tests of an earlier version of Golmok. The records of those tests were lost, so we make no claims from them. In their place, an AI agent ran three user scenarios on the current build: [docs/user-scenarios.md](docs/user-scenarios.md). These are agent-run walkthroughs, not measured visitor data. The Hongdae booth (2026-11-01) was TripPups field work, where we first saw the problem; it was not a Golmok test. Photos are our own and are used with the consent of the people shown.
+
+**What's next**
+
+- Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
+- Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
 ## Use case
 
