@@ -1,10 +1,10 @@
 import "./style.css";
 import {
-  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm, type Bench,
+  type Data, type Question, type Answer, type Verification, type SessionStep, type SourceRef, type GNode, type BenchArm, type Bench,
   loadData, walkOf, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText, linkNote,
 } from "./data";
 import { highlightCypher } from "./cypher";
-import { GraphView } from "./graph";
+import { GraphView, type ReplayScene } from "./graph";
 import { MapView } from "./map";
 import { getDataset, runRelate } from "./engine";
 import { mountConsole } from "./console";
@@ -229,34 +229,117 @@ function renderReroute() {
   const near = new Map<string, number>();
   for (const e of D.graph.edges) if (e.type === "NEAR" && typeof e.props?.walkMin === "number") near.set(`${e.source}>${e.target}`, e.props.walkMin as number);
   const leg = (a: string, b: string) => {
-    let best: number | null = null;
+    let best: number | null = null, via: string | null = null;
     for (const [k, w] of near) {
       const [s, r] = k.split(">");
       if (s !== a || w > maxWalk) continue;
       const w2 = near.get(`${b}>${r}`);
       const yrs = D.nodeById.get(r)?.props?.yearsInBusiness;
       if (w2 == null || w2 > maxWalk || typeof yrs !== "number" || yrs < minYears) continue;
-      if (best == null || w + w2 < best) best = w + w2;
+      if (best == null || w + w2 < best) { best = w + w2; via = r; }
     }
-    return best;
+    return best == null ? null : { min: best, via: via! };
   };
-  const l1 = leg(start, ex.factId), l2 = leg(ex.factId, end);
-  if (l1 == null || l2 == null || l1 + l2 >= afterMin) { box.remove(); return; }
+  const g1 = leg(start, ex.factId), g2 = leg(ex.factId, end);
+  const l1 = g1?.min ?? null, l2 = g2?.min ?? null;
+  if (g1 == null || g2 == null || l1 == null || l2 == null || l1 + l2 >= afterMin) { box.remove(); return; }
   const nm = (id: string) => { const n = D.nodeById.get(id); return n ? names(n).en : id; };
   const short = (t: string) => t.match(/^\[([^\]]+)\]/)?.[1] ?? t.replace(/^2026 /, "");
+  const scene = replayScene(ids, after.path.edgeIds, [start, g1.via, ex.factId, g2.via, end], ex, short, nm);
   box.innerHTML = `<b class="rr-k">An official-page check changed the route</b>
     <span class="rr-line">${esc(short(nm(start)))} → ${esc(short(nm(end)))}:
       <s title="Snapshot route via the event whose official page now disagrees">${l1 + l2} min</s> → <b class="rr-new">${afterMin} min</b>
       via ${esc(short(nm(via)))}</span>
     <span class="rr-why">${esc(short(nm(ex.factId)))} dropped after its official page changed (page dates: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking time. The original listing stays visible.</span>
-    <a href="#q=walk_chain" class="rr-see">Follow the changed route ▸</a>`;
+    <span class="rr-acts">${scene ? `<button type="button" class="btn rr-play">▶ Replay the re-check</button>` : ""}<a href="#q=walk_chain" class="rr-see">Follow the changed route ▸</a></span>`;
   box.querySelector(".rr-see")?.addEventListener("click", (e) => {
     e.preventDefault();
     if (curQ.id !== q.id) selectQuestion(q.id);
     selectAnswer(after);
     document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
   });
+  if (scene) box.querySelector(".rr-play")?.addEventListener("click", () => {
+    if (curQ.id !== q.id) selectQuestion(q.id);
+    startReplay(scene, l1 + l2, afterMin, short(nm(start)), short(nm(end)));
+  });
 }
+
+/** Scene for the replay: the before route uses the same exported NEAR edges as the 23-minute figure above;
+ *  the receipt is the exported Verification node and its VERIFIES edge. Returns null if any piece is missing. */
+function replayScene(afterIds: string[], afterEdges: string[], beforeIds: string[], ex: Verification, short: (t: string) => string, nm: (id: string) => string): ReplayScene | null {
+  const beforeEdges: string[] = [];
+  for (let i = 0; i + 1 < beforeIds.length; i++) {
+    const [a, b] = [beforeIds[i], beforeIds[i + 1]];
+    const id = [`NEAR:${a}->${b}`, `NEAR:${b}->${a}`].find((x) => D.edgeById.has(x));
+    if (!id) return null;
+    beforeEdges.push(id);
+  }
+  const vg = D.graph.verifications;
+  const vn = vg?.nodes.find((n) => n.id === ex.id || n.id === `Verification:${ex.id}`);
+  const ve = vg?.edges.find((e) => e.type === "VERIFIES" && e.source === vn?.id && e.target === ex.factId);
+  if (!vn || !ve) return null;
+  const labels: Record<string, string> = {};
+  for (const id of [...beforeIds, ...afterIds]) labels[id] = short(nm(id));
+  return {
+    before: { nodeIds: beforeIds, edgeIds: beforeEdges }, after: { nodeIds: afterIds, edgeIds: afterEdges },
+    dropped: ex.factId, labels,
+    receipt: { id: vn.id, edgeId: ve.id, label: `Verification · ${ex.outcome}`, full: `${vn.id}\n${ex.checkedAt} · ${ex.note}`, edgeLabel: `VERIFIES · ${ex.outcome}` },
+  };
+}
+
+/* ---------- replay controls: Before → receipt → After on the graph panel ---------- */
+let rpTimers: number[] = [];
+function stopReplayTimers() { rpTimers.forEach((t) => window.clearTimeout(t)); rpTimers = []; }
+function startReplay(sc: ReplayScene, beforeMin: number, afterMin: number, from: string, to: string) {
+  const panel = app.querySelector<HTMLElement>(".gpanel")!;
+  let bar = panel.querySelector<HTMLElement>(".rp-bar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.className = "rp-bar";
+    bar.setAttribute("aria-live", "polite");
+    panel.insertBefore(bar, panel.querySelector("#cy"));
+  }
+  bar.innerHTML = `<span class="rp-route">${esc(from)} → ${esc(to)}</span>
+    <span class="rp-min"><b>${beforeMin}</b> min</span><span class="rp-stage"></span>
+    <span class="rp-acts"><button type="button" class="btn rp-reset">Reset</button><button type="button" class="btn rp-close" aria-label="Close the replay">✕</button></span>`;
+  const stage = bar.querySelector<HTMLElement>(".rp-stage")!, num = bar.querySelector<HTMLElement>(".rp-min b")!;
+  const toast = (on: boolean) => {
+    let t = document.querySelector<HTMLElement>(".rp-toast");
+    if (!t) { t = document.createElement("div"); t.className = "rp-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = `Official-page re-check: listing disagreed → route recomputed, ${beforeMin} → ${afterMin} min. Original record kept.`;
+    t.classList.toggle("on", on);
+  };
+  const set = (k: 0 | 1 | 2) => {
+    graph.replayStage(k);
+    bar!.dataset.stage = String(k);
+    stage.textContent = k === 0 ? "Before: snapshot route" : k === 1 ? "Receipt: official page disagrees" : "After: route with receipts applied";
+  };
+  const count = () => {
+    const t0 = performance.now(), dur = 1100;
+    const step = (now: number) => {
+      const f = Math.min(1, (now - t0) / dur);
+      num.textContent = String(Math.round(beforeMin + (afterMin - beforeMin) * f));
+      if (f < 1 && bar!.isConnected && graph.inReplay) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const run = () => {
+    stopReplayTimers(); toast(false);
+    num.textContent = String(beforeMin);
+    set(0);
+    rpTimers.push(window.setTimeout(() => set(1), 2600));
+    rpTimers.push(window.setTimeout(() => { set(2); count(); toast(true); }, 5200));
+  };
+  const close = () => { stopReplayTimers(); toast(false); bar!.remove(); panel.classList.remove("rp-on"); replayCleanup = null; graph.showQuestion(curQ); graph.highlight(curA); };
+  bar.querySelector(".rp-reset")!.addEventListener("click", () => { stopReplayTimers(); toast(false); num.textContent = String(beforeMin); set(0); });
+  bar.querySelector(".rp-close")!.addEventListener("click", close);
+  replayCleanup = () => { stopReplayTimers(); toast(false); bar!.remove(); panel.classList.remove("rp-on"); };
+  panel.classList.add("rp-on");
+  graph.showReplay(sc);
+  panel.scrollIntoView({ behavior: "smooth", block: "center" });
+  run();
+}
+let replayCleanup: (() => void) | null = null;
 
 /* ---------- shell ---------- */
 function shell() {
@@ -850,6 +933,7 @@ function renderLegend() {
 
 function selectAnswer(a: Answer | null) {
   curA = a;
+  if (replayCleanup) { replayCleanup(); replayCleanup = null; }
   const ol = app.querySelector<HTMLElement>(".answers")!;
   app.querySelectorAll<HTMLElement>(".answer").forEach((li) => {
     const on = !!a && li.dataset.rank === String(a.rank);

@@ -745,3 +745,23 @@ ol.answers { overflow-y: visible; }
 .seoul-answer p.where { margin: -4px 0 10px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .as-where { margin: 6px 0 0; }
 .as-where .where { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+
+/* ---------- "Replay the re-check" ---------- */
+.rr-acts { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.rr-play { font-size: 13.5px; padding: 5px 11px; font-weight: 800; border-color: #a16207; color: #fde68a; }
+.rp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; padding: 7px 10px; border: 1px solid #854d0e; border-radius: 10px; background: #1c1a10; font-size: 13.5px; }
+.rp-route { font-weight: 700; }
+.rp-min { font-weight: 800; color: #fde68a; white-space: nowrap; }
+.rp-min b { font-size: 20px; font-variant-numeric: tabular-nums; display: inline-block; min-width: 1.3em; text-align: right; }
+.rp-bar[data-stage="1"] .rp-stage { color: #fca5a5; }
+.rp-bar[data-stage="2"] .rp-stage { color: #86efac; }
+.rp-stage { color: var(--muted); font-weight: 650; }
+.rp-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+.rp-acts .btn { padding: 3px 10px; font-size: 13px; }
+.rp-toast { position: fixed; left: 50%; bottom: 22px; z-index: 1000; max-width: min(560px, calc(100vw - 24px)); padding: 11px 16px; border-radius: 10px; border: 1px solid #16a34a; background: #0f2a1a; color: #dcfce7; font-size: 14px; font-weight: 650; line-height: 1.4; box-shadow: 0 10px 30px #0008; transform: translate(-50%, 140%); opacity: 0; transition: transform 0.35s ease, opacity 0.35s ease; pointer-events: none; }
+.rp-toast.on { transform: translate(-50%, 0); opacity: 1; }
+@media (max-width: 760px) { .rp-bar { font-size: 12.5px; } .rp-acts { margin-left: 0; } }
+@media (max-width: 760px) {
+  .gpanel.rp-on .legend, .gpanel.rp-on .row-gap { display: none; }
+  .explore-grid:has(.gpanel.rp-on) { grid-template-rows: auto 470px auto; }
+}
