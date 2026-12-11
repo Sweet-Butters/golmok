@@ -8,7 +8,7 @@
 
 **294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · one schema, same Cypher in Python / CLI / MCP / browser**
 
-We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
+We built it because foreign visitors at meetups of TripPups, our meetup community of foreign travellers in Seoul, and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun and NEAR Cheongsongok restaurant at a 2-minute estimated walk; the event is SOURCED_FROM Seoul Open Data Plaza and the restaurant from LOCALDATA. Below the graph, a receipt card from the same page with an added label: the Verification that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
 
@@ -42,11 +42,17 @@ Our mission is to make Seoul's nights easy to enjoy for every visitor, whatever 
 
 An official page for the Seoul Plaza concert disagreed with the stored listing. Golmok kept the original fact and added a receipt recording that disagreement. The concert then dropped out of recommendations, and the walk from SeMA to Gwanghwamun Market changed from **23 to 28 estimated minutes**, via the Lantern Festival.
 
-![A receipt removes a disputed concert and changes the route from 23 to 28 estimated minutes](docs/receipt-route.svg)
+![When a listing changes, the plan changes: before, an estimated 23-minute walk from an art exhibition via a concert listing to a market; after an official-page disagreement, the concert is excluded and the walk becomes 28 estimated minutes via the Lantern Festival](docs/img/card-listing-changes-23-28.png)
+
+*Simplified: restaurant stops between the events are omitted. [Detailed route with every stop and leg](docs/receipt-route.svg).*
 
 This is a real re-check from the curated demo. The official page itself contains conflicting text, so the receipt records an unresolved disagreement rather than declaring a definitive end date. Queries follow the latest receipt; the original record remains available to inspect. [Write-back policy, locking and reproducible checks](docs/submission-evidence.md#re-check-with-receipts-an-agent-write-back-loop).
 
 ## What we learned from 100 travel scenarios
+
+| Real people | AI-run simulations |
+|---|---|
+| ![Real people: 5 travellers from our meetup community of foreign travellers in Seoul tried the live site and rated it 4.6 out of 5 on the question Would you use this when travelling in Seoul?](docs/img/card-real-people-4.6.png) | ![AI-run simulations: in 100 simulated travellers, 83 found an event-and-restaurant outing candidate for their date and area in the full local Seoul-wide store; broader criteria, not a match to every preference](docs/img/card-ai-simulations-83.png) |
 
 Separately from the five real members, an AI agent ran **100 composite travel scenarios** based on the kinds of travellers we met. **83% found event-and-restaurant candidates for their date and area** in the full local Seoul-wide store's Tonight search. This measures candidate discovery under broader rules, not satisfaction or a match to every preference.
 
