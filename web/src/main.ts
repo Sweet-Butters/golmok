@@ -1,0 +1,707 @@
+import "./style.css";
+import {
+  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode,
+  loadData, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
+} from "./data";
+import { highlightCypher } from "./cypher";
+import { GraphView } from "./graph";
+import { MapView } from "./map";
+import type { WorkerOut } from "./relate-worker";
+
+const app = document.getElementById("app")!;
+const fmt = new Intl.NumberFormat("en-US");
+
+const TAGLINE = "Golmok: Seoul tonight, with receipts.";
+const PITCH =
+  "One Relate file of Seoul's live events, walkable decades-old restaurants and the public record behind every fact. Claude answers “what's on tonight?” over MCP, with a path you can check.";
+
+let D: Data;
+let graph: GraphView;
+let map: MapView;
+let curQ: Question;
+let curA: Answer | null = null;
+let auditAll = false;
+
+function fmtTime(iso: string) {
+  const d = new Date(iso);
+  if (isNaN(+d)) return iso;
+  return d.toLocaleString("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" }) + " KST";
+}
+/** Re-check period in days for a source: sources[].recheckDays, else the Source node's props.recheckDays, else 30. */
+let srcNodeByUrl: Map<string, GNode> | null = null;
+function sourceNode(url: string): GNode | undefined {
+  srcNodeByUrl ??= new Map(D.graph.nodes.filter((n) => n.label === "Source" && typeof n.props?.url === "string").map((n) => [n.props!.url as string, n]));
+  return srcNodeByUrl.get(url);
+}
+const recheckOf = (s: SourceRef) => {
+  const r = (s as unknown as Record<string, unknown>).recheckDays ?? sourceNode(s.url)?.props?.recheckDays;
+  return typeof r === "number" && r > 0 ? r : STALE_DAYS;
+};
+const sourceKind = (s: SourceRef) => {
+  const k = (s as unknown as Record<string, unknown>).kind ?? sourceNode(s.url)?.props?.kind;
+  return typeof k === "string" ? k : null;
+};
+
+/* ---------- shell ---------- */
+function shell() {
+  const m = D.meta;
+  app.innerHTML = `
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="brand-text">
+        <h1>${esc(TAGLINE)}</h1>
+        <div class="tagline">${esc(PITCH)}</div>
+      </div>
+    </div>
+    <div class="badges">
+      ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
+      <span class="badge"><b>Relate</b> ${esc(m.relateVersion)}</span>
+      <span class="badge"><b>mode</b> ${esc(m.mode)}</span>
+      <span class="badge mono"><b>store</b> ${esc(m.storePath)}</span>
+      <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes</span>
+      <span class="badge"><b>${fmt.format(m.counts.relationships)}</b> relationships</span>
+    </div>
+    <nav class="tabs">
+      ${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#explore">Explore</a><a href="#sources">Sources</a><a href="#session">Agent session</a><a href="#relate">How it uses Relate</a>
+    </nav>
+  </header>
+  ${D.isMock ? `<div class="mockbar">Showing <b>mock</b> placeholder data with fictional names. The real build replaces these files with results exported from <code>${esc(m.storePath)}</code>.</div>` : ""}
+  <main>
+    ${D.bench ? `<section id="bench" class="panel bench"></section>` : ""}
+    <section id="explore">
+      <div class="qcards" role="tablist"></div>
+      <div class="explore-grid">
+        <div class="panel qpanel">
+          <div class="qdetail"></div>
+          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓</span></div>
+          <ol class="answers"></ol>
+        </div>
+        <div class="panel gpanel">
+          <div class="phead">
+            <h3>Graph <span class="muted gscope">· answer subgraph</span></h3>
+            <div class="row-gap">
+              <label class="toggle" title="SIMILAR_TO edges are vector-similarity links built at load time"><input type="checkbox" class="simtoggle" /> SIMILAR_TO</label>
+              <div class="seg" role="group" aria-label="Graph scope">
+                <button data-mode="answers" class="on">Answer paths</button><button data-mode="full">Whole graph</button>
+              </div>
+            </div>
+          </div>
+          <div id="cy"></div>
+          <div class="legend"></div>
+        </div>
+        <div class="rcol">
+          <div class="panel receipts"></div>
+          <div class="panel mpanel">
+            <div class="phead"><h3>Map <span class="muted">· walking hops</span></h3><span class="hint">numbers = hop order</span></div>
+            <div id="map"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel cypher-panel">
+        <div class="phead">
+          <h3>Cypher <span class="muted cyfile"></span></h3>
+          <div class="cymeta"></div>
+          <button class="btn live" title="Load graph.json into an in-memory Relate database compiled to WebAssembly and run this exact query">▶ Run live in your browser</button>
+          <button class="btn copy">Copy</button>
+        </div>
+        <pre class="cypher"><code></code></pre>
+        <div class="liveout" hidden></div>
+      </div>
+    </section>
+
+    <section id="sources" class="panel">
+      <div class="phead">
+        <h2>Sources &amp; trust audit</h2>
+        <div class="seg" role="group" aria-label="Audit scope">
+          <button data-scope="q" class="on">This question</button><button data-scope="all">All questions</button>
+        </div>
+      </div>
+      <p class="lead src-summary"></p>
+      <div class="table-wrap"><table class="srctable"><thead><tr>
+        <th>#</th><th>Fact (answer)</th><th>Facts from this source</th><th>Publisher</th><th>Source URL</th><th>Retrieved</th><th>Age</th><th>Status</th>
+      </tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section id="session" class="panel">
+      <div class="phead">
+        <h2>Agent session <span class="muted sess-client"></span></h2>
+        <div class="row-gap"><button class="btn replay">▶ Replay</button><button class="btn showall">Show all</button></div>
+      </div>
+      <p class="lead">A recorded conversation where an AI agent answers a local question by calling the Relate MCP server on the same <code>${esc(m.storePath)}</code> file.</p>
+      <div class="chat"></div>
+    </section>
+
+    <section id="relate" class="panel">
+      <h2>How it uses Relate</h2>
+      <div class="relate-grid">
+        <div>
+          <ol class="flow">
+            <li><b>Build one file.</b> The Python core loads Seoul public records (events, venues, licensed restaurants, heritage, walking courses) and writes them as a graph into a single Relate store: <code>${esc(m.storePath)}</code>.</li>
+            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry real walking distance (meters, minutes), so “within a 7-minute walk” is a graph hop, not a guess.</li>
+            <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
+            <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
+            <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> re-runs the same Cypher in Relate compiled to WebAssembly, on the exported graph, so you can check it yourself.</li>
+            <li><b>Serve agents.</b> The same file is opened by Relate’s MCP server (read-only), so Claude Code or any MCP client gets the same connected, sourced context.</li>
+          </ol>
+          ${D.isMock ? `<p class="warn-note">Current files are <b>mock</b> placeholders (marked <code>"mock": true</code>). Running <code>python -m golmok export</code> overwrites them with real results.</p>` : ""}
+        </div>
+        <div class="facts"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Golmok · Relate hackathon entry · Map data &copy; OpenStreetMap contributors · Data snapshot built ${esc(fmtTime(m.builtAt))}</footer>`;
+}
+
+/* ---------- with vs without (bench.json, core contract shape) ---------- */
+const CHECK_LABELS: Record<string, string> = {
+  ongoing: "Event is on that day (in the Seoul Open Data listing)",
+  oldRestaurant: "Restaurant licence date meets the cut-off (licence records)",
+  publicSource: "Cites a public-sector URL",
+  verified: "Every claim checks out against the graph",
+};
+/** Answer text for display: drop the trailing machine-readable ```json block. */
+const benchText = (t: string) => t.replace(/```json[\s\S]*?```/g, "").trim();
+
+function renderBench() {
+  const b = D.bench;
+  const box = app.querySelector("#bench");
+  if (!b || !box) return;
+  const qs = b.questions;
+  const checks = b.checks?.length ? b.checks : Object.keys(qs[0]?.with.checks ?? {});
+  const count = (arm: "without" | "with", c: string) => {
+    let pass = 0, of = 0;
+    for (const q of qs) {
+      const v = q[arm].checks?.[c];
+      if (v == null) continue;
+      of++;
+      if (v) pass++;
+    }
+    return { pass, of };
+  };
+  const avg = (arm: "without" | "with") =>
+    (arm === "without" ? b.summary?.withoutAvg : b.summary?.withAvg) ?? qs.reduce((k, q) => k + q[arm].score, 0) / Math.max(1, qs.length);
+  const bar = (side: "without" | "with", pass: number, of: number) => {
+    const pct = of ? (pass / of) * 100 : 0;
+    const num = `<span class="bm-num">${pass}<small>/${of}</small></span>`;
+    const track = `<span class="bm-track"><i style="width:${pct}%"></i></span>`;
+    return `<div class="bm-bar ${side}">${side === "without" ? num + track : track + num}</div>`;
+  };
+  const rows = checks
+    .map((c) => {
+      const wo = count("without", c), wi = count("with", c);
+      return `<div class="bm">${bar("without", wo.pass, wo.of)}<div class="bm-label">${esc(CHECK_LABELS[c] ?? c)}</div>${bar("with", wi.pass, wi.of)}</div>`;
+    })
+    .join("");
+  const ex = qs.find((q) => q.with.score === 1 && q.without.score === 0) ?? qs[0];
+  const woA = avg("without"), wiA = avg("with");
+  box.innerHTML = `
+    ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
+    <div class="bench-head">
+      <div class="side without"><div class="side-title">Without Golmok</div><div class="side-sub">same agent, no MCP, no web access</div></div>
+      <div class="bench-mid"><div class="bench-title">Same ${qs.length} questions about Seoul tonight</div>
+        <div class="side-sub">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</div></div>
+      <div class="side with"><div class="side-title">With Golmok</div><div class="side-sub">+ Relate MCP (read-only) on ${esc(D.meta.storePath)}</div></div>
+    </div>
+    <div class="bench-metrics">
+      <div class="bm avg"><div class="bm-bar without"><span class="bm-num big">${woA.toFixed(2)}</span></div><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div><div class="bm-bar with"><span class="bm-num big">${wiA.toFixed(2)}</span></div></div>
+      ${rows}
+    </div>
+    ${
+      ex
+        ? `<div class="bench-ex">
+        <div class="ex-ans without"><div class="ex-q">${esc(ex.id)} · “${esc(ex.questionEn)}”</div><div class="ex-text">${mdLite(benchText(ex.without.answerText))}</div></div>
+        <div class="ex-ans with"><div class="ex-q">${esc(ex.id)} · same question, with Golmok</div><div class="ex-text">${mdLite(benchText(ex.with.answerText))}</div></div>
+      </div>`
+        : ""
+    }
+    <p class="bench-note">Checks ask whether each claim can be traced to a public record held in Golmok, so they favour the Golmok arm by design: they measure checkability, not general knowledge. Without web access the agent honestly declined to recommend; one run per question per arm. Scored by the core's <code>bench/score.py</code>.</p>`;
+}
+
+/* ---------- questions & answers ---------- */
+function renderCards() {
+  const box = app.querySelector(".qcards")!;
+  box.innerHTML = D.questions.questions
+    .map(
+      (q, i) => `
+    <button class="qcard${q.id === curQ.id ? " on" : ""}" data-q="${esc(q.id)}" role="tab" aria-selected="${q.id === curQ.id}">
+      <div class="qnum">${i + 1}</div>
+      <div class="qbody">
+        <div class="qtitle">${esc(q.title)}</div>
+        <div class="qtext">${esc(q.questionEn)}</div>
+        <div class="qfoot"><span>${q.answers.length} answers</span><span>${q.elapsedMs} ms in Relate</span></div>
+      </div>
+    </button>`,
+    )
+    .join("");
+}
+
+const firstOf = (a: Answer, label: string): GNode | undefined =>
+  a.path.nodeIds.map((id) => D.nodeById.get(id)).find((n) => n?.label === label);
+
+/** Structured English-first lines for an answer: kind, event, place (romanized) with Korean originals. */
+function answerLines(a: Answer): string {
+  const A = a as unknown as Record<string, unknown>;
+  const audit = A.audit as Record<string, unknown> | undefined;
+  if (audit && typeof audit === "object") {
+    const src = a.sources[0];
+    const due = audit.needsRecheck === true || (typeof audit.staleFacts === "number" && audit.staleFacts > 0);
+    const n = (k: string) => (typeof audit[k] === "number" ? (audit[k] as number) : null);
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Source")}">${esc(String(audit.sourceKind ?? "source"))}</span><span class="nm">${esc(src?.publisher ?? "Source")}</span></div>
+      <div class="al sub"><span class="walk ${due ? "due" : "okk"}">${due ? "re-check due" : "fresh"}</span>
+        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-check every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="bad-text">${n("staleFacts")} stale</b>` : ""}</span></div>`;
+  }
+  const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
+  const edges = a.path.edgeIds.map((id) => D.edgeById.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof D.edgeById.get>>[];
+  const sim = edges.find((e) => e.type === "SIMILAR_TO");
+  const held = edges.find((e) => e.type === "HELD_AT");
+  // the event the answer recommends: SIMILAR_TO target (course route 2), else the one with HELD_AT, else the first Event
+  const ev = D.nodeById.get(sim?.target ?? held?.source ?? "") ?? firstOf(a, "Event");
+  const past = sim ? D.nodeById.get(sim.source) : undefined;
+  const place = firstOf(a, "Place");
+  const course = firstOf(a, "Course");
+  const kind = L.kind ?? (ev?.props?.kind as string | undefined) ?? firstOf(a, "Kind")?.name;
+  const near = edges.find((e) => e.type === "NEAR");
+  const stop = edges.find((e) => e.type === "HAS_STOP");
+  const out: string[] = [];
+  const nameLine = (n: GNode, en?: string) => {
+    const nm = names(n);
+    return `<span class="nm">${esc(en ?? nm.en)}</span>${nm.ko ? `<span class="ko">${esc(nm.ko)}</span>` : ""}`;
+  };
+  const placeAge = (n: GNode) => {
+    const yrs = yearsOf(n), since = sinceOf(n);
+    const t = since ? `licensed ${since}${yrs != null ? ` · ${yrs} yrs` : ""}` : yrs != null ? `${yrs} yrs` : "";
+    return t ? ` <span class="since">${esc(t)}</span>` : "";
+  };
+  const eventLine = (n: GNode) => {
+    const free = n.props?.free === true ? `<span class="kpill free">free</span>` : "";
+    const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${nameLine(n, L.event)}</div>`;
+  };
+  if (course) {
+    out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course)}</div>`);
+    if (place) {
+      const ord = stop?.props?.order;
+      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place)}${placeAge(place)}</div>`);
+    }
+    const route = typeof A.route === "string" ? A.route : null;
+    if (sim && past) {
+      const sc = typeof sim.props?.score === "number" ? ` ${(sim.props.score as number).toFixed(2)}` : "";
+      out.push(`<div class="al via"><span class="via-k">via</span> similar${esc(sc)} to a past event held next to the stop: <span class="ko">${esc(names(past).ko ?? names(past).en)}</span></div>`);
+    } else if (route) out.push(`<div class="al via"><span class="via-k">via</span> ${esc(route)}</div>`);
+    if (ev) out.push(eventLine(ev));
+  } else if (ev) {
+    out.push(eventLine(ev));
+    if (place) {
+      const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
+      out.push(`<div class="al sub">${walk}${nameLine(place, L.place)}${placeAge(place)}</div>`);
+    }
+  }
+  if (!out.length) return `<div class="asum">${esc(a.summaryEn)}</div>`;
+  return out.join("");
+}
+
+function pathChips(a: Answer) {
+  return a.path.nodeIds
+    .map((id) => D.nodeById.get(id))
+    .filter(Boolean)
+    .map((n) => `<span class="chip" style="--c:${colorOf(n!.label)}">${esc(n!.label)}</span>`)
+    .join('<span class="arrow">→</span>');
+}
+
+function renderQuestion() {
+  const q = curQ;
+  const params = q.params && Object.keys(q.params).length ? JSON.stringify(q.params) : "none";
+  app.querySelector(".qdetail")!.innerHTML = `
+    <div class="qlabel">Question · <span class="mono">${esc(q.id)}</span></div>
+    <p class="qbig">${esc(q.questionEn)}</p>
+    ${q.questionKo ? `<p class="qko">${esc(q.questionKo)}</p>` : ""}
+    <div class="stats">
+      <div class="stat"><div class="v">${q.elapsedMs}<small> ms</small></div><div class="k">query time</div></div>
+      <div class="stat"><div class="v">${q.answers.length}</div><div class="k">answers</div></div>
+      <div class="stat"><div class="v small">${esc(fmtTime(q.ranAt))}</div><div class="k">ran at</div></div>
+    </div>`;
+  const ol = app.querySelector<HTMLElement>(".answers")!;
+  ol.scrollTop = 0;
+  ol.innerHTML = q.answers.length
+    ? q.answers
+        .map((a) => {
+          const stale = a.sources.filter((s) => ageDays(s.retrievedOn, q.ranAt) > recheckOf(s)).length;
+          return `<li class="answer" data-rank="${a.rank}" tabindex="0" title="${esc(a.summaryEn)}">
+        <div class="rank">${a.rank}</div>
+        <div class="abody">
+          ${answerLines(a)}
+          <div class="ameta">${pathChips(a)}
+            <span class="srcn">${a.sources.length} receipt${a.sources.length === 1 ? "" : "s"}</span>
+            ${stale ? `<span class="stale-pill">${stale} due for re-check</span>` : ""}
+          </div>
+        </div></li>`;
+        })
+        .join("")
+    : `<li class="empty">No rows returned for this question.</li>`;
+
+  app.querySelector(".cypher code")!.innerHTML = highlightCypher(q.cypher);
+  const qf = (q as unknown as Record<string, unknown>).queryFile;
+  const fileMatch = typeof qf === "string" ? [qf] : q.cypher.match(/queries\/[\w.-]+\.cypher/);
+  app.querySelector(".cyfile")!.textContent = fileMatch ? `· ${fileMatch[0]}` : "";
+  app.querySelector(".cymeta")!.innerHTML = `<span><b>params</b> <span class="mono">${esc(params)}</span></span><span><b>elapsed</b> ${q.elapsedMs} ms</span>`;
+  const lo = app.querySelector<HTMLElement>(".liveout")!;
+  lo.hidden = true;
+  lo.innerHTML = "";
+}
+
+/* ---------- receipts ---------- */
+/** Which path nodes a source backs: via SOURCED_FROM edges on the path into a Source node with that URL. */
+function backedBy(a: Answer, s: SourceRef): GNode[] {
+  const fn = (s as unknown as Record<string, unknown>).forNode;
+  if (typeof fn === "string" && D.nodeById.get(fn)) return [D.nodeById.get(fn)!];
+  const srcIds = a.path.nodeIds.filter((id) => {
+    const n = D.nodeById.get(id);
+    return n?.label === "Source" && n.props?.url === s.url;
+  });
+  const out: GNode[] = [];
+  for (const id of a.path.edgeIds) {
+    const e = D.edgeById.get(id);
+    if (e?.type === "SOURCED_FROM" && srcIds.includes(e.target)) {
+      const n = D.nodeById.get(e.source);
+      if (n && !out.includes(n)) out.push(n);
+    }
+  }
+  return out;
+}
+
+function renderReceipts() {
+  const box = app.querySelector(".receipts")!;
+  const a = curA;
+  if (!a) {
+    box.innerHTML = `<div class="phead"><h3>Receipts</h3></div><p class="muted">Pick an answer to see where each fact came from.</p>`;
+    return;
+  }
+  const facts = a.sources.reduce((k, s) => k + fieldList(s.fields).length, 0);
+  const items = a.sources
+    .map((s) => {
+      const age = ageDays(s.retrievedOn, curQ.ranAt);
+      const due = age > recheckOf(s);
+      const fl = fieldList(s.fields);
+      const backs = backedBy(a, s);
+      return `<div class="rcpt${due ? " due" : ""}">
+        <div class="rcpt-top">
+          <span class="rcpt-pub">${esc(s.publisher)}</span>
+          <span class="flag ${due ? "bad" : "ok"}" title="re-check every ${recheckOf(s)} days">${age} d old${due ? ` · re-check (${recheckOf(s)} d)` : ` · ok ≤ ${recheckOf(s)} d`}</span>
+        </div>
+        ${sourceKind(s) ? `<div class="rcpt-backs">${esc(sourceKind(s)!)} · re-check every ${recheckOf(s)} days</div>` : ""}
+        ${backs.length ? `<div class="rcpt-backs">for ${backs.map((n) => `<span style="color:${colorOf(n.label)}">${esc(names(n).en)}</span>`).join(", ")}</div>` : ""}
+        ${fl.length ? `<div class="rcpt-fields">${fl.map((f) => `<span class="fchip">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
+        <div class="rcpt-meta">retrieved <b>${esc(s.retrievedOn)}</b> · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//, ""))}</a></div>
+      </div>`;
+    })
+    .join("");
+  box.innerHTML = `
+    <div class="phead"><h3>Receipts <span class="muted">· answer ${a.rank}</span></h3>
+      <span class="hint">${facts ? `${facts} facts · ` : ""}${a.sources.length} public source${a.sources.length === 1 ? "" : "s"}</span></div>
+    <div class="rcpt-list">${items || `<p class="muted">This answer lists no sources.</p>`}</div>`;
+}
+
+function renderLegend() {
+  const present = new Set(D.graph.nodes.map((n) => n.label));
+  app.querySelector(".legend")!.innerHTML = LABEL_ORDER.filter((l) => present.has(l))
+    .map((l) => `<span class="lg"><i style="--c:${colorOf(l)}"></i>${l}</span>`)
+    .join("");
+}
+
+function selectAnswer(a: Answer | null) {
+  curA = a;
+  const ol = app.querySelector<HTMLElement>(".answers")!;
+  app.querySelectorAll<HTMLElement>(".answer").forEach((li) => {
+    const on = !!a && li.dataset.rank === String(a.rank);
+    li.classList.toggle("on", on);
+    if (on && (li.offsetTop < ol.scrollTop || li.offsetTop + li.offsetHeight > ol.scrollTop + ol.clientHeight))
+      ol.scrollTo({ top: li.offsetTop - 8, behavior: "smooth" });
+  });
+  graph.highlight(a);
+  map.highlight(a);
+  renderReceipts();
+  renderSources();
+}
+
+function selectQuestion(id: string) {
+  curQ = D.questions.questions.find((q) => q.id === id) ?? D.questions.questions[0];
+  renderCards();
+  renderQuestion();
+  graph.showQuestion(curQ);
+  map.showQuestion(curQ);
+  selectAnswer(curQ.answers[0] ?? null);
+  history.replaceState(null, "", `#q=${curQ.id}`);
+}
+
+/* ---------- sources table ---------- */
+function renderSources() {
+  const qs = auditAll ? D.questions.questions : [curQ];
+  const rows: string[] = [];
+  let total = 0, stale = 0;
+  const urls = new Set<string>();
+  for (const q of qs)
+    for (const a of q.answers)
+      for (const s of a.sources) {
+        total++;
+        urls.add(s.url);
+        const age = ageDays(s.retrievedOn, q.ranAt);
+        const lim = recheckOf(s);
+        const isStale = age > lim;
+        if (isStale) stale++;
+        const on = !auditAll && curA && a.rank === curA.rank;
+        const fl = fieldList(s.fields);
+        rows.push(`<tr class="${isStale ? "stale" : ""}${on ? " on" : ""}">
+          <td class="num">${auditAll ? `${esc(q.title)} · ` : ""}${a.rank}</td>
+          <td class="fact">${esc(a.summaryEn)}</td>
+          <td class="fields">${fl.length ? fl.map((f) => `<span class="fchip sm">${esc(prettyField(f))}</span>`).join("") : `<span class="muted">—</span>`}</td>
+          <td>${esc(s.publisher)}</td>
+          <td class="url"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a></td>
+          <td class="mono">${esc(s.retrievedOn)}</td>
+          <td class="num">${age} d</td>
+          <td>${isStale ? `<span class="flag bad">older than ${lim} days</span>` : `<span class="flag ok">within ${lim} days</span>`}</td>
+        </tr>`);
+      }
+  app.querySelector(".srctable tbody")!.innerHTML = rows.join("") || `<tr><td colspan="8" class="empty">No sources.</td></tr>`;
+  app.querySelector(".src-summary")!.innerHTML =
+    `<b>${total}</b> fact–source links across <b>${urls.size}</b> distinct public sources. ` +
+    (stale
+      ? `<span class="bad-text"><b>${stale}</b> rely on a source older than its re-check period</span>; an agent should re-check these before answering.`
+      : `All sources are within their re-check period.`) +
+    ` Age runs from <code>retrievedOn</code> to the query's <code>ranAt</code>; the period is the source's <code>recheckDays</code> when exported, else ${STALE_DAYS} days.`;
+}
+
+function renderFacts() {
+  const m = D.meta;
+  const byLabel = Object.entries(m.counts.byLabel ?? {}).sort((a, b) => b[1] - a[1]);
+  const byType = Object.entries(m.counts.byType ?? {}).sort((a, b) => b[1] - a[1]);
+  const maxL = Math.max(1, ...byLabel.map((x) => x[1]));
+  const maxT = Math.max(1, ...byType.map((x) => x[1]));
+  const bars = (rows: [string, number][], max: number, colored: boolean) =>
+    rows
+      .map(
+        ([k, v]) => `<div class="bar"><span class="bk">${esc(k)}</span><span class="bt"><i style="width:${(v / max) * 100}%;${colored ? `background:${colorOf(k)}` : ""}"></i></span><span class="bv">${fmt.format(v)}</span></div>`,
+      )
+      .join("");
+  app.querySelector(".facts")!.innerHTML = `
+    <dl class="kv">
+      <dt>Relate version</dt><dd>${esc(m.relateVersion)}</dd>
+      <dt>Mode</dt><dd>${esc(m.mode)}</dd>
+      <dt>Store</dt><dd class="mono">${esc(m.storePath)}</dd>
+      <dt>Built</dt><dd>${esc(fmtTime(m.builtAt))}</dd>
+      <dt>Nodes / rels</dt><dd>${fmt.format(m.counts.nodes)} / ${fmt.format(m.counts.relationships)}</dd>
+      ${m.embeddingModel ? `<dt>Embeddings</dt><dd class="mono">${esc(m.embeddingModel)}</dd>` : ""}
+      ${(m.indexes ?? []).length ? `<dt>Indexes</dt><dd>${(m.indexes ?? []).map((i) => `<span class="mono">${esc(i.name)}</span> <span class="muted">(${esc(i.kind)}${i.dims ? `, ${i.dims}d` : ""})</span>`).join("<br>")}</dd>` : ""}
+      <dt>In-browser</dt><dd><span class="mono">@relate/relate-wasm</span> <span class="muted">(Run live button)</span></dd>
+    </dl>
+    ${byLabel.length ? `<h4>Nodes by label</h4>${bars(byLabel, maxL, true)}` : ""}
+    ${byType.length ? `<h4>Relationships by type</h4>${bars(byType, maxT, false)}` : ""}`;
+}
+
+/* ---------- live Relate (WASM) ---------- */
+let worker: Worker | null = null;
+let runSeq = 0;
+function runLive() {
+  const q = curQ;
+  const lo = app.querySelector<HTMLElement>(".liveout")!;
+  const btn = app.querySelector<HTMLButtonElement>(".btn.live")!;
+  lo.hidden = false;
+  lo.innerHTML = `<div class="live-status"><span class="spinner"></span><span class="lt">Starting…</span></div>`;
+  btn.disabled = true;
+  worker ??= new Worker(new URL("./relate-worker.ts", import.meta.url), { type: "module" });
+  const id = ++runSeq;
+  const t0 = performance.now();
+  worker.onmessage = (ev: MessageEvent<WorkerOut>) => {
+    const m = ev.data;
+    if (m.id !== id) return;
+    if (m.type === "progress") {
+      const lt = lo.querySelector(".lt");
+      if (lt) lt.textContent = m.text;
+      return;
+    }
+    btn.disabled = false;
+    if (q !== curQ) return;
+    if (m.type === "error" || m.error) {
+      const msg = m.type === "error" ? m.message : m.error;
+      lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> The exported results above are unchanged.<pre class="json">${esc(msg)}</pre></div>`;
+      return;
+    }
+    // show the columns that tell rows apart (skip ids, prefer values that vary), in query order
+    const key = (v: unknown) => JSON.stringify(v ?? null);
+    const named = m.columns.filter((c) => !/Id$/.test(c));
+    const varies = (c: string) => new Set(m.rows.map((r) => key(r[c]))).size > 1;
+    const pickSet = new Set([...named.filter(varies), ...named.filter((c) => !varies(c))].slice(0, 7));
+    const cols = m.columns.filter((c) => pickSet.has(c));
+    const cell = (v: unknown) => {
+      const t = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+      return esc(t.length > 70 ? t.slice(0, 69) + "…" : t);
+    };
+    const same = m.rows.length === q.answers.length;
+    lo.innerHTML = `
+      <div class="live-compare">
+        <div class="lc exported"><div class="lc-k">Exported from ${esc(D.meta.storePath)}</div><div class="lc-v">${q.answers.length} <small>answers</small> · ${q.elapsedMs} <small>ms</small></div><div class="lc-s">Relate ${esc(D.meta.relateVersion)} (CLI) · ran ${esc(fmtTime(q.ranAt))}</div></div>
+        <div class="lc live"><div class="lc-k">Live in your browser</div><div class="lc-v">${m.rows.length} <small>rows</small> · ${(m.engineMs ?? m.wallMs).toFixed(1)} <small>ms</small></div><div class="lc-s">@relate/relate-wasm, :memory: store · ${fmt.format(m.counts.nodes)} nodes / ${fmt.format(m.counts.relationships)} rels loaded in ${(m.loadMs / 1000).toFixed(2)} s · total ${((performance.now() - t0) / 1000).toFixed(1)} s</div></div>
+        <div class="lc verdict ${same ? "ok" : "warn"}">${same ? "✓ same number of results" : `row count differs from exported answers (${m.rows.length} vs ${q.answers.length})`}</div>
+      </div>
+      <div class="table-wrap live-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}${m.columns.length > cols.length ? `<th>+${m.columns.length - cols.length} cols</th>` : ""}</tr></thead>
+      <tbody>${m.rows.slice(0, 10).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join("")}${m.columns.length > cols.length ? "<td></td>" : ""}</tr>`).join("")}</tbody></table></div>`;
+  };
+  worker.onerror = (e) => {
+    btn.disabled = false;
+    lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> ${esc(e.message || "worker error")}</div>`;
+    worker?.terminate();
+    worker = null;
+  };
+  worker.postMessage({ type: "run", id, graphUrl: new URL("./data/graph.json", location.href).href, query: q.cypher, params: q.params ?? {} });
+}
+
+/* ---------- agent session ---------- */
+function mdLite(s: string) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\n/g, "<br>");
+}
+function stepHtml(s: SessionStep, i: number) {
+  if (s.role === "user") return `<div class="msg user" data-i="${i}"><div class="who">User</div><div class="bubble">${mdLite(s.text ?? "")}</div></div>`;
+  if (s.role === "assistant") return `<div class="msg assistant" data-i="${i}"><div class="who">${esc(D.session?.client ?? "Agent")}</div><div class="bubble">${mdLite(s.text ?? "")}</div></div>`;
+  if (s.role === "tool_call") {
+    const inp = (s.input ?? {}) as Record<string, unknown>;
+    const query = typeof inp.query === "string" ? inp.query : null;
+    const rest = { ...inp };
+    delete rest.query;
+    return `<div class="msg tool" data-i="${i}"><div class="tool-card call">
+      <div class="tool-head"><span class="tag">MCP tool call</span><span class="mono tname">${esc(s.tool)}</span><span class="muted">→ Relate · ${esc(D.meta.storePath)}</span></div>
+      ${query ? `<pre class="cypher small"><code>${highlightCypher(query)}</code></pre>` : ""}
+      ${Object.keys(rest).length ? `<pre class="json">${esc(JSON.stringify(rest, null, 2))}</pre>` : ""}
+    </div></div>`;
+  }
+  let out = typeof s.output === "string" ? s.output : JSON.stringify(s.output, null, 2);
+  try { out = JSON.stringify(JSON.parse(out), null, 1); } catch { /* not JSON: show as is */ }
+  return `<div class="msg tool" data-i="${i}"><div class="tool-card result">
+    <div class="tool-head"><span class="tag ok">result</span><span class="mono tname">${esc(s.tool)}</span></div>
+    <pre class="json">${esc(out)}</pre></div></div>`;
+}
+function renderSession() {
+  const sec = app.querySelector<HTMLElement>("#session")!;
+  if (!D.session || !D.session.steps?.length) {
+    sec.querySelector(".chat")!.innerHTML = `<p class="muted">No recorded MCP session in this build (mcp_session.json is optional).</p>`;
+    sec.querySelectorAll("button").forEach((b) => ((b as HTMLButtonElement).disabled = true));
+    return;
+  }
+  sec.querySelector(".sess-client")!.textContent = `· ${D.session.client ?? "MCP client"} ↔ Relate MCP`;
+  sec.querySelector(".chat")!.innerHTML = D.session.steps.map(stepHtml).join("");
+}
+let replayTimer = 0;
+function replay() {
+  const msgs = [...app.querySelectorAll<HTMLElement>(".chat .msg")];
+  window.clearTimeout(replayTimer);
+  msgs.forEach((m) => m.classList.add("hidden"));
+  let i = 0;
+  const next = () => {
+    if (i >= msgs.length) return;
+    const m = msgs[i++];
+    m.classList.remove("hidden");
+    m.classList.add("appear");
+    m.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const delay = m.classList.contains("user") ? 1400 : m.querySelector(".call") ? 1600 : m.querySelector(".result") ? 2000 : 2200;
+    replayTimer = window.setTimeout(next, delay);
+  };
+  next();
+}
+
+/* ---------- wiring ---------- */
+function wire() {
+  app.querySelector(".qcards")!.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>(".qcard");
+    if (b) selectQuestion(b.dataset.q!);
+  });
+  const ol = app.querySelector(".answers")!;
+  const pick = (e: Event) => {
+    const li = (e.target as HTMLElement).closest<HTMLElement>(".answer");
+    if (li) selectAnswer(curQ.answers.find((a) => String(a.rank) === li.dataset.rank) ?? null);
+  };
+  ol.addEventListener("click", pick);
+  ol.addEventListener("keydown", (e) => (e as KeyboardEvent).key === "Enter" && pick(e));
+
+  app.querySelector(".copy")!.addEventListener("click", async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(curQ.cypher);
+      b.textContent = "Copied ✓";
+    } catch {
+      b.textContent = "Copy failed";
+    }
+    setTimeout(() => (b.textContent = "Copy"), 1500);
+  });
+  app.querySelector(".btn.live")!.addEventListener("click", runLive);
+
+  app.querySelectorAll<HTMLButtonElement>(".gpanel .seg button").forEach((b) =>
+    b.addEventListener("click", () => {
+      app.querySelectorAll(".gpanel .seg button").forEach((x) => x.classList.toggle("on", x === b));
+      graph.setMode(b.dataset.mode as "answers" | "full");
+      app.querySelector(".gscope")!.textContent = b.dataset.mode === "full" ? "· whole graph, answer path lit" : "· answer subgraph";
+      graph.showQuestion(curQ);
+      graph.highlight(curA);
+    }),
+  );
+  app.querySelector<HTMLInputElement>(".simtoggle")!.addEventListener("change", (e) => graph.setShowSimilar((e.target as HTMLInputElement).checked));
+  app.querySelectorAll<HTMLButtonElement>("#sources .seg button").forEach((b) =>
+    b.addEventListener("click", () => {
+      app.querySelectorAll("#sources .seg button").forEach((x) => x.classList.toggle("on", x === b));
+      auditAll = b.dataset.scope === "all";
+      renderSources();
+    }),
+  );
+  app.querySelector(".replay")!.addEventListener("click", replay);
+  app.querySelector(".showall")!.addEventListener("click", () => {
+    window.clearTimeout(replayTimer);
+    app.querySelectorAll(".chat .msg").forEach((m) => m.classList.remove("hidden"));
+  });
+
+  graph.onNodeClick = (id) => {
+    const a = curQ.answers.find((x) => x.path.nodeIds.includes(id));
+    if (a && a !== curA) selectAnswer(a);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("input, textarea")) return;
+    const qs = D.questions.questions;
+    if (/^[1-9]$/.test(e.key) && qs[+e.key - 1]) selectQuestion(qs[+e.key - 1].id);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!curQ.answers.length) return;
+      e.preventDefault();
+      const i = curA ? curQ.answers.indexOf(curA) : -1;
+      const n = Math.max(0, Math.min(curQ.answers.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
+      selectAnswer(curQ.answers[n]);
+    }
+  });
+  window.addEventListener("resize", () => {
+    graph.resize();
+    map.resize();
+  });
+}
+
+async function main() {
+  try {
+    D = await loadData();
+  } catch (e) {
+    app.innerHTML = `<div class="loading error">Could not load data: ${esc((e as Error).message)}</div>`;
+    return;
+  }
+  const hp = new URLSearchParams(location.hash.slice(1));
+  curQ = D.questions.questions.find((q) => q.id === hp.get("q")) ?? D.questions.questions[0];
+  shell();
+  renderBench();
+  renderLegend();
+  renderFacts();
+  renderSession();
+  graph = new GraphView(document.getElementById("cy")!, D);
+  map = new MapView(document.getElementById("map")!, D);
+  wire();
+  selectQuestion(curQ.id);
+  const sec = hp.get("section");
+  if (sec) document.getElementById(sec)?.scrollIntoView();
+}
+main();
