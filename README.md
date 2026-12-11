@@ -17,7 +17,7 @@
   We also generated 100 composite personas from the travellers we met and ran their questions through Golmok (**AI-run simulations**): [results](docs/personas_100.md).
 - **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; a separate script loads all 109,260 open Seoul restaurants with coordinates into one Relate file with the same schema in about a minute.
 - **Check it yourself:** The command line, AI agents (over MCP) and the browser all run the same queries on one Relate file, so you can check any answer.
-- **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots. No agreement or endorsement yet.
+- **Next, with the city:** We're in talks with the Seoul Metropolitan Government about visitor pilots. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok. The scope of a visitor pilot is still being discussed; no formal partnership or institutional endorsement is claimed.
 
 ### All of Seoul, one file
 
@@ -76,7 +76,7 @@ In December 2026 we also mocked up GolmokCall at the Seoul night-economy hackath
 
 **What's next**
 
-- Test the website's All of Seoul mode in the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with its Hongdae answer. Extend re-check receipts beyond the curated demo. No agreement or endorsement yet.
+- Test the website's All of Seoul mode in the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with its Hongdae answer. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok; the pilot scope is still being discussed, with no formal partnership or institutional endorsement claimed. Extend re-check receipts beyond the curated demo.
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
 - Offer Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
