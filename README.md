@@ -2,24 +2,20 @@
 
 ![A verification receipt changes the route from 23 to 28 estimated minutes via the Lantern Festival](docs/receipt-route.svg)
 
-**Seoul tonight, with receipts.** Connect an exhibition to nearby food, with a public source on every step.
-When an official page disagrees, its receipt changes the recommendation: the disputed Seoul Plaza concert
-is excluded, and the market walk takes the Lantern Festival route instead. Original facts remain unchanged.
+**Seoul tonight, with receipts.** Golmok is one Relate file of Seoul public records: tonight's events, restaurants
+licensed decades ago a short walk away, and the government source behind every fact. An agent queries it over MCP;
+a visitor explores it in the browser.
 
-[Live demo](https://golmok-seoul.vercel.app) · [Run locally](#setup-and-run) · [Recorded video](https://youtu.be/p1m95K9J84w)
-(the recording predates receipt-aware routing; see the current demo and diagram above).
+**A receipt changes the answer.** A re-check found that the Seoul Plaza concert's official page now disagrees with our
+snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
+minutes** via the Lantern Festival. The original facts stay unchanged.
 
-> Event snapshot: **2026-11-04**. Demo date: **2026-12-11**, passed as `$date`.
-> 503 fact nodes + 8 verification nodes; 51 restaurants in five Seoul areas. Restaurant hours are unknown.
-> Walks use straight-line estimates. Confirmed receipts check event title/dates only.
+**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:53](https://youtu.be/p1m95K9J84w)** (only the MCP agent
+clip at about 1:17 predates receipt-aware routing) · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
-The same Cypher runs in Python, CLI, read-only MCP and the browser. **Verify query parity** compares all rows of
-four displayed questions with the CLI export; it does not certify current event availability. The browser opens a
-Relate-native OPFS clone of `data/golmok.rl`; a labelled export rebuild is the fallback. [Browser details](web/README.md).
-
-The historical benchmark measures structured snapshot answers, not current recommendations: one-hop graph
-0.900 / flat 0.925; multi-hop 1.0 / 1.0. Graph cost was lower only in the recorded multi-hop aggregate, under the
-stated tool restrictions. [Results and limits](bench/results.md) · [46-answer prose review](bench/semantic_review.md).
+**Why Relate:** one committed `.rl` file holds the facts, their sources and the agents' re-check receipts, and the same
+Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
+[Details](#why-relate-not-flat-files-not-a-neo4j-server) · [Limits](#limits)
 
 ### Why a graph
 
@@ -41,8 +37,7 @@ cost of the work, not correctness; see the bench.
 
 ### Why a graph, not SQL (or flat files)
 
-Our bench shows the graph is not more *accurate* than the same records as flat files. What it changes is the shape
-of the work. The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
+What the graph changes is the shape of the work (see [Limits](#limits) for accuracy). The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
 foot through restaurants licensed 30+ years ago to other events that are still on that evening (their own schedule
 lists that weekday until after 18:00, the same rule as "tonight"), 1 to 3 legs, each walk at most 10 minutes, and
 return every hop's source:
@@ -142,9 +137,16 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
   verifier session runs it holds the writer lock, so the read-only MCP server cannot start until it exits. A rebuild
   from `data/source` copies the receipts into the new store (`build` → `copy_receipts`).
 
+- **Receipt-aware regression, without another model call.** `python -m unittest -v
+  tests.test_recheck.CommittedStoreTests` checks that the market path changes from 23 to 28 estimated minutes via the
+  Lantern Festival, that changed/unreachable start and intermediate events are excluded, that a later confirmed
+  receipt restores eligibility, that future receipts are ignored, and that course extensions follow the same policy.
+  All fact fingerprints remain unchanged. This deterministic policy regression is separate from the historical LLM
+  scores; no new accuracy or cost result is claimed.
+
 ## Why Relate (not flat files, not a Neo4j server)
 
-The bench shows the graph is not more accurate than flat files on these questions. The reasons we use Relate are
+The reasons we use Relate are
 about how the data is kept, shared and updated. Only what we ran is claimed:
 
 | | Golmok on Relate (what we ran) | Same data as flat files | A Neo4j server or Aura |
@@ -156,6 +158,25 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 | **Vector `SEARCH` + traversal in one query** | `04_more_like_this.cypher` and `golmok ask`: vector search with filters inside `SEARCH`, then a walk to restaurants and sources, one statement | No index; the agent compares text itself | Vector indexes exist; on the server |
 | **Provenance as graph structure** | `SOURCED_FROM {retrievedOn, fields}` per fact, and receipts as `Verification` nodes linked to fact and source; one statement audits both | A receipts log beside the data, joined by hand | Same model, on the server |
 | **Push to Neo4j / Aura** | `relate push` ("Copy a database subgraph into Neo4j/Aura") is in relate 1.6.0: **possible, not used**; we did not test it | — | — |
+
+## Limits
+
+- **Data.** Event snapshot **2026-11-04**; demo date **2026-12-11**, passed as `$date`. 503 fact nodes + 8 verification
+  nodes; 51 restaurants in five Seoul areas. Restaurant hours are unknown. Walks use straight-line estimates.
+  Confirmed receipts check event title/dates only.
+- **Verify.** The same Cypher runs in Python, CLI, read-only MCP and the browser. **Verify query parity** compares all
+  rows of four displayed questions with the CLI export; it does not certify current event availability. The browser
+  opens a Relate-native OPFS clone of `data/golmok.rl`; a labelled export rebuild is the fallback.
+  [Browser details](web/README.md).
+- **Bench.** The historical benchmark measures structured snapshot answers, not current recommendations: one-hop graph
+  0.900 / flat 0.925; multi-hop 1.0 / 1.0. The graph is not more accurate than the same records as flat files. Graph
+  cost was lower only in the recorded multi-hop aggregate, under the stated tool restrictions.
+  [Results and limits](bench/results.md) · [46-answer prose review](bench/semantic_review.md), including all four b11
+  prose failures.
+- **Agent sessions.** The recorded MCP session predates receipt exclusion (its answer still routes via the concert);
+  the recorded verifier session predates the exact-template guard hook. Neither has been re-recorded.
+- **Users.** No user outcomes are measured yet; the [user validation protocol](docs/user-validation.md) is written but
+  not run.
 
 ## Why we built this
 
@@ -397,18 +418,28 @@ pip install -r requirements-embed.txt
 python -m golmok ask "quiet free traditional music tonight" --date 2026-12-11
 ```
 
-The question is embedded locally (fastembed, ONNX on CPU), then one Cypher statement runs vector
-`SEARCH` (date and "free" filters inside the search) and walks to a nearby old restaurant and the sources.
-Real output (trimmed):
+The question is embedded locally (fastembed, ONNX on CPU), then one Cypher statement runs vector `SEARCH` (date range
+and "free" filters inside the search), drops receipt-excluded events, and looks for a restaurant licensed 30+ years ago
+within a 7-minute walk, with the sources. It does not apply the weekday/evening rule of "Tonight", so "tonight" in the
+question only shapes the embedding. Real output on 2026-12-11 (top 2 of 5; the receipt-excluded Seoul Plaza concert
+is not among the five, and `ask` would drop it if it were):
 
 ```
-5. 2026 문화가 흐르는 서울광장  [concert, free, score 0.736]
-   2026-05-06 .. 2026-12-31  18:00 ~ 19:30
-   path: (Event)-[:HELD_AT]->(Venue 서울광장)-[:IN_DISTRICT]->(Jung-gu)
-         (Event)-[:NEAR 186 m, 3 min]->(Restaurant Yurim Myeon 주식회사 유림면, licensed 1973-12-10, 53 yrs)
+1. [동작문화재단] 2026 상도어울마당 아트홀 하반기 정기 기획공연 [아트 박스 콘서트]  [concert, free, score 0.761]
+   2026-07-29 .. 2026-12-12  수요일 19:00 또는 토요일 14:00 (프로그램별 상이)
+   path: (Event)-[:HELD_AT]->(Venue 상도어울마당)-[:IN_DISTRICT]->(Dongjak-gu)
+         no restaurant licensed 30+ years within a 7-minute walk
    source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)
-   source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)
+
+2. [서울문화예술교육센터 서초] 상설 마티네콘서트 [스피리오 리사이틀]  [concert, free, score 0.74]
+   2026-04-07 .. 2026-12-29  매주 화요일 11:00~12:00 / 14:00~15:00
+   path: (Event)-[:HELD_AT]->(Venue 서울문화예술교육센터 서초)-[:IN_DISTRICT]->(Seocho-gu)
+         no restaurant licensed 30+ years within a 7-minute walk
+   source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)
 ```
+
+None of the five has a qualifying restaurant: they are outside the five restaurant areas. Semantic search finds the
+listing; the fixed "Tonight" query (`01`) is the one that checks the evening and the walk.
 
 ### Use it from an agent (MCP)
 
@@ -547,15 +578,3 @@ Claude Opus 5.5 for the benches and Claude Sonnet 5.5 for the displayed MCP/veri
 ## License
 
 Code: MIT (see `LICENSE`). Data: the terms of each source (see `DATA_SOURCES.md`).
-
-## Receipt-aware regression, without another model call
-
-`python -m unittest -v tests.test_recheck.CommittedStoreTests` checks that the market path changes from 23 to
-28 estimated minutes via the Lantern Festival, that changed/unreachable start and intermediate events are excluded,
-that a later confirmed receipt restores eligibility, that future receipts are ignored, and that course extensions
-follow the same policy. All fact fingerprints remain unchanged. This deterministic policy regression is separate
-from the historical LLM scores; no new accuracy or cost result is claimed.
-
-See [bench semantic review](bench/semantic_review.md) for all 46 saved answers, including all four b11 prose failures.
-See [user validation protocol](docs/user-validation.md) for the uncompleted participant study. No user outcomes,
-new official-page checks, deployment, video upload or Devpost submission are claimed by these local fixes.
