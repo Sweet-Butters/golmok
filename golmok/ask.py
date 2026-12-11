@@ -138,7 +138,15 @@ def ask(question: str, date: str = AS_OF, k: int = 5, free: bool | None = None, 
     from .embed import embed
     if free is None:
         free = bool(FREE_WORDS.search(question))
-    return check_area(question, ask_vector(embed([question])[0], date=date, k=k, free=free, years=years, walk=walk))
+    res = check_area(question, ask_vector(embed([question])[0], date=date, k=k, free=free, years=years, walk=walk))
+    return with_closest(question, res)
+
+
+def with_closest(question: str, res: dict, db=None) -> dict:
+    """Add `closest_options` (presentation only; answers and fallback untouched). [] when a strict answer fits."""
+    from .closest import closest_options
+    res["closest_options"] = closest_options(question, res, db=db)
+    return res
 
 
 def _lines(i: int, a: dict, walk: int, years: int, elsewhere: str | None = None) -> list[str]:
@@ -162,6 +170,15 @@ def _lines(i: int, a: dict, walk: int, years: int, elsewhere: str | None = None)
 
 
 def format_answers(question: str, date: str, res: dict) -> str:
+    """Strict answers (and the labelled semantic fallback), then the closest options when `ask` computed them."""
+    text = _format_strict(question, date, res)
+    if "closest_options" not in res:
+        return text
+    from .closest import format_closest
+    return "\n".join([text.rstrip("\n")] + format_closest(res["closest_options"], res))
+
+
+def _format_strict(question: str, date: str, res: dict) -> str:
     r = res["rules"]
     rules = (f"{'free, ' if r['free'] else ''}open on {date}, runs past {r['eveningAfter']} that weekday, "
              f"restaurant licensed {r['licensedYears']}+ years within {r['walkMin']} min walk, receipt exclusion")

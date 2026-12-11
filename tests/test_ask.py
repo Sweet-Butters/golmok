@@ -9,7 +9,8 @@ import unittest
 import copy
 import json
 
-from golmok.ask import ask_vector, check_area, find_area, format_answers
+from golmok.ask import ask_vector, check_area, find_area, format_answers, with_closest
+from golmok.closest import LABEL
 from golmok.db import open_read_only, read_query, rows, statement
 
 DATE = "2026-12-11"
@@ -114,6 +115,69 @@ class AreaCheckTests(unittest.TestCase):
         self.assertEqual(find_area("light show at DDP", areas), {"id": None, "name": "DDP", "inGraph": False})
         self.assertIsNone(find_area("Hongdaemun", areas))
         self.assertIsNone(find_area("quiet music tonight", areas))
+
+
+class ClosestOptionsTests(unittest.TestCase):
+    """No strict answer for the request -> at most 2 labelled options; strict answers and warnings unchanged."""
+
+    def run_ask(self, question, event_id="seoul-159756", **kw):
+        base = check_area(question, ask_vector(stored_vector(event_id), **kw))
+        res = with_closest(question, copy.deepcopy(base))
+        self.assertEqual(res["answers"], base["answers"])  # presentation only
+        self.assertEqual(res["fallback"], base["fallback"])
+        self.assertEqual(format_answers(question, res["date"], res).split("\n\n" + LABEL)[0].rstrip("\n"),
+                         format_answers(question, res["date"], base).rstrip("\n"))
+        return res, format_answers(question, res["date"], res)
+
+    def test_no_strict_answer_has_labelled_options(self):
+        res, text = self.run_ask("free night light show near DDP", "seoul-156491", date="2026-12-12", k=3, free=True)
+        self.assertFalse(res["area_matched"])
+        self.assertTrue(text.startswith("DDP is outside this demo store's coverage"), text)  # warning first, as before
+        opts = res["closest_options"]
+        self.assertEqual([o["option"] for o in opts], ["nearest_evening_event", "nearest_old_restaurant"])
+        self.assertEqual((opts[0]["nameKo"], opts[0]["metersFromArea"]), ("[DDP] Dream in Light", 0))
+        self.assertEqual((opts[1]["restaurantKo"], opts[1]["walkMin"]), ("오장동흥남집", 13))
+        self.assertEqual(opts[1]["rule_broken"], "13 min walk; Tonight's limit is 10")
+        tail = text.split(LABEL + ":")[1]
+        self.assertIn("breaks: 13 min walk; Tonight's limit is 10", tail)
+        self.assertEqual(tail.count("breaks: "), 2)
+        self.assertIn("source: https://", tail)
+
+    def test_next_date_option_when_date_has_no_answer(self):
+        res, text = self.run_ask("free music in Euljiro", date="2027-02-01", free=True)
+        self.assertEqual(res["answers"], [])
+        opts = res["closest_options"]
+        self.assertLessEqual(len(opts), 2)
+        nxt = [o for o in opts if o["option"] == "next_date"]
+        self.assertEqual(len(nxt), 1)
+        self.assertGreater(nxt[0]["date"], "2027-02-01")
+        self.assertLessEqual(nxt[0]["walkMin"], 10)
+        self.assertGreaterEqual(nxt[0]["years"], 30)
+        self.assertIn("Euljiro", event_areas(nxt[0]["eventId"]))
+        self.assertIn("FALLBACK (not tonight's answer)", text.split(LABEL)[0])  # existing block kept, before options
+
+    def test_strict_answer_has_no_options(self):
+        for q in ("Euljiro tonight", "quiet free traditional music tonight"):
+            res, text = self.run_ask(q, k=50)
+            self.assertTrue(res["answers"])
+            self.assertEqual(res["closest_options"], [], q)
+            self.assertNotIn(LABEL, text)
+
+    def test_json_fields(self):
+        res, _ = self.run_ask("free night light show near DDP", "seoul-156491", date="2026-12-12", k=3, free=True)
+        data = json.loads(json.dumps(res, ensure_ascii=False))
+        self.assertIn("closest_options", data)
+        for o in data["closest_options"]:
+            self.assertIn(o["option"], {"nearest_evening_event", "nearest_old_restaurant", "next_date"})
+            self.assertTrue(o["rule_broken"])
+        ok, _ = self.run_ask("Euljiro tonight", k=50)
+        self.assertEqual(json.loads(json.dumps(ok))["closest_options"], [])
+
+
+def event_areas(event_id: str) -> list[str]:
+    with open_read_only() as conn:
+        return [r["a"] for r in rows(conn, "MATCH (:Event {id: $id})-[n:NEAR]->(:Restaurant)-[:IN_AREA]->(a:Area) "
+                                            "WHERE n.walkMin <= 10 RETURN DISTINCT a.name AS a", {"id": event_id})]
 
 
 if __name__ == "__main__":
