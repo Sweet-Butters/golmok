@@ -319,29 +319,36 @@ const session = {
   ],
 };
 
-// bench.json: "without Golmok" vs "with Golmok" on the same fixed questions (shape in README.md).
+// bench.json: "without Golmok" vs "with Golmok", in the core contract's shape (docs/CONTRACT.md).
+const CHECKS = ["ongoing", "oldRestaurant", "publicSource", "verified"];
+const pattern = [ // [without checks, with checks] per mock question
+  [[0, 0, 0, 0], [1, 1, 1, 1]], [[0, 0, 0, 0], [1, 1, 1, 1]], [[1, 1, 0, 1], [1, 1, 1, 1]], [[0, 0, 0, 0], [1, 1, 1, 0]],
+  [[0, 0, 0, 0], [1, 1, 1, 1]], [[1, 0, 0, 0], [1, 0, 1, 0]], [[0, 1, 0, 0], [1, 1, 1, 1]], [[0, 0, 0, 0], [1, 1, 1, 1]],
+  [[0, 0, 0, 0], [0, 1, 1, 0]], [[0, 0, 0, 0], [1, 1, 1, 1]],
+];
+const arm = (bits, text) => {
+  const checks = Object.fromEntries(CHECKS.map((c, i) => [c, !!bits[i]]));
+  return { answerText: text, score: bits.reduce((a, b) => a + b, 0) / 4, checks };
+};
+const benchQs = pattern.map(([wo, wi], i) => ({
+  id: `b${String(i + 1).padStart(2, "0")}`,
+  questionEn: i === 0
+    ? "I'm near Insadong tonight. Recommend one free event on today, and one restaurant licensed 30+ years ago within a 7-minute walk. Cite your sources."
+    : `MOCK benchmark question ${i + 1} about Seoul tonight (placeholder).`,
+  without: arm(wo, "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source."),
+  with: arm(wi, `MOCK PLACEHOLDER: **${byId(e1).name}** (free, 19:30) at ${byId(vMoon).name}. ${walk(e1, p45)} min walk to **${byId(p45).name}**, licensed 1978-03-15. Sources: ${byId(sEvt).props.url} (retrieved ${byId(sEvt).props.retrievedOn}), ${byId(sShop1).props.url} (retrieved ${byId(sShop1).props.retrievedOn}). Opening hours are not in the data, so they are unknown.`),
+}));
+const avg = (k) => +(benchQs.reduce((a, q) => a + q[k].score, 0) / benchQs.length).toFixed(3);
 const bench = {
   contractVersion: 1,
   mock: true,
-  title: "10 fixed questions about Seoul tonight",
   ranAt,
+  model: "mock-model",
+  date: "2026-12-11",
   client: "Claude Code",
-  questions: 10,
-  conditions: {
-    without: "Claude Code alone: no MCP server, web search off",
-    with: "Claude Code + Relate MCP (read-only) on data/golmok.rl",
-  },
-  metrics: [
-    { id: "event_on_date", label: "Named event is really on that night", without: 2, with: 9 },
-    { id: "restaurant_30y", label: "Restaurant is licensed 30+ years in a public record", without: 3, with: 10 },
-    { id: "cites_public_record", label: "Cites a public-record URL for each fact", without: 0, with: 10 },
-  ],
-  example: {
-    question: "What's free in Seoul tonight, and where can I eat nearby in an old-school place?",
-    without: "MOCK PLACEHOLDER: a fluent answer naming a concert and a famous restaurant, with no date check and no source.",
-    with: `MOCK PLACEHOLDER: ${byId(e1).name} (free, 19:30) at ${byId(vMoon).name}; ${walk(e1, p45)} min walk to ${byId(p45).name}, licensed 1978.`,
-    withSources: [src(sEvt, e1), src(sShop1, p45)],
-  },
+  checks: CHECKS,
+  questions: benchQs,
+  summary: { withoutAvg: avg("without"), withAvg: avg("with"), n: benchQs.length },
 };
 
 const graph = { contractVersion: 1, mock: true, nodes, edges };

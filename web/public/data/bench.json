@@ -1,51 +1,261 @@
 {
   "contractVersion": 1,
   "mock": true,
-  "title": "10 fixed questions about Seoul tonight",
   "ranAt": "2026-12-11T15:00:00+09:00",
+  "model": "mock-model",
+  "date": "2026-12-11",
   "client": "Claude Code",
-  "questions": 10,
-  "conditions": {
-    "without": "Claude Code alone: no MCP server, web search off",
-    "with": "Claude Code + Relate MCP (read-only) on data/golmok.rl"
-  },
-  "metrics": [
+  "checks": [
+    "ongoing",
+    "oldRestaurant",
+    "publicSource",
+    "verified"
+  ],
+  "questions": [
     {
-      "id": "event_on_date",
-      "label": "Named event is really on that night",
-      "without": 2,
-      "with": 9
+      "id": "b01",
+      "questionEn": "I'm near Insadong tonight. Recommend one free event on today, and one restaurant licensed 30+ years ago within a 7-minute walk. Cite your sources.",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
     },
     {
-      "id": "restaurant_30y",
-      "label": "Restaurant is licensed 30+ years in a public record",
-      "without": 3,
-      "with": 10
+      "id": "b02",
+      "questionEn": "MOCK benchmark question 2 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
     },
     {
-      "id": "cites_public_record",
-      "label": "Cites a public-record URL for each fact",
-      "without": 0,
-      "with": 10
+      "id": "b03",
+      "questionEn": "MOCK benchmark question 3 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0.75,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": false,
+          "verified": true
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "b04",
+      "questionEn": "MOCK benchmark question 4 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 0.75,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": false
+        }
+      }
+    },
+    {
+      "id": "b05",
+      "questionEn": "MOCK benchmark question 5 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "b06",
+      "questionEn": "MOCK benchmark question 6 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0.25,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 0.5,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": false,
+          "publicSource": true,
+          "verified": false
+        }
+      }
+    },
+    {
+      "id": "b07",
+      "questionEn": "MOCK benchmark question 7 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0.25,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": true,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "b08",
+      "questionEn": "MOCK benchmark question 8 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "b09",
+      "questionEn": "MOCK benchmark question 9 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 0.5,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": false
+        }
+      }
+    },
+    {
+      "id": "b10",
+      "questionEn": "MOCK benchmark question 10 about Seoul tonight (placeholder).",
+      "without": {
+        "answerText": "MOCK PLACEHOLDER: a fluent answer that names a concert and a famous restaurant from memory, with no date check and no source.",
+        "score": 0,
+        "checks": {
+          "ongoing": false,
+          "oldRestaurant": false,
+          "publicSource": false,
+          "verified": false
+        }
+      },
+      "with": {
+        "answerText": "MOCK PLACEHOLDER: **Gugak by Moonlight (mock)** (free, 19:30) at Moonlit Hanok Hall (mock). 3 min walk to **Grandma Kim's Noodle Corner (mock)**, licensed 1978-03-15. Sources: https://example.org/mock/events/2026-12 (retrieved 2026-12-10), https://example.org/mock/registry/jongno (retrieved 2026-11-28). Opening hours are not in the data, so they are unknown.",
+        "score": 1,
+        "checks": {
+          "ongoing": true,
+          "oldRestaurant": true,
+          "publicSource": true,
+          "verified": true
+        }
+      }
     }
   ],
-  "example": {
-    "question": "What's free in Seoul tonight, and where can I eat nearby in an old-school place?",
-    "without": "MOCK PLACEHOLDER: a fluent answer naming a concert and a famous restaurant, with no date check and no source.",
-    "with": "MOCK PLACEHOLDER: Gugak by Moonlight (mock) (free, 19:30) at Moonlit Hanok Hall (mock); 3 min walk to Grandma Kim's Noodle Corner (mock), licensed 1978.",
-    "withSources": [
-      {
-        "url": "https://example.org/mock/events/2026-12",
-        "publisher": "Mock City Culture Calendar",
-        "retrievedOn": "2026-12-10",
-        "fields": "title, start_date, end_date, is_free, venue"
-      },
-      {
-        "url": "https://example.org/mock/registry/jongno",
-        "publisher": "Mock Long-Running Shops Registry",
-        "retrievedOn": "2026-11-28",
-        "fields": "license_date, name_ko, address_ko"
-      }
-    ]
+  "summary": {
+    "withoutAvg": 0.125,
+    "withAvg": 0.875,
+    "n": 10
   }
 }

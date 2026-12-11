@@ -27,9 +27,19 @@ function fmtTime(iso: string) {
   if (isNaN(+d)) return iso;
   return d.toLocaleString("en-GB", { timeZone: "Asia/Seoul", year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" }) + " KST";
 }
+/** Re-check period in days for a source: sources[].recheckDays, else the Source node's props.recheckDays, else 30. */
+let srcNodeByUrl: Map<string, GNode> | null = null;
+function sourceNode(url: string): GNode | undefined {
+  srcNodeByUrl ??= new Map(D.graph.nodes.filter((n) => n.label === "Source" && typeof n.props?.url === "string").map((n) => [n.props!.url as string, n]));
+  return srcNodeByUrl.get(url);
+}
 const recheckOf = (s: SourceRef) => {
-  const r = (s as unknown as Record<string, unknown>).recheckDays;
+  const r = (s as unknown as Record<string, unknown>).recheckDays ?? sourceNode(s.url)?.props?.recheckDays;
   return typeof r === "number" && r > 0 ? r : STALE_DAYS;
+};
+const sourceKind = (s: SourceRef) => {
+  const k = (s as unknown as Record<string, unknown>).kind ?? sourceNode(s.url)?.props?.kind;
+  return typeof k === "string" ? k : null;
 };
 
 /* ---------- shell ---------- */
@@ -143,39 +153,69 @@ function shell() {
   <footer>Golmok · Relate hackathon entry · Map data &copy; OpenStreetMap contributors · Data snapshot built ${esc(fmtTime(m.builtAt))}</footer>`;
 }
 
-/* ---------- with vs without ---------- */
+/* ---------- with vs without (bench.json, core contract shape) ---------- */
+const CHECK_LABELS: Record<string, string> = {
+  ongoing: "Event is on that day (in the Seoul Open Data listing)",
+  oldRestaurant: "Restaurant licence date meets the cut-off (licence records)",
+  publicSource: "Cites a public-sector URL",
+  verified: "Every claim checks out against the graph",
+};
+/** Answer text for display: drop the trailing machine-readable ```json block. */
+const benchText = (t: string) => t.replace(/```json[\s\S]*?```/g, "").trim();
+
 function renderBench() {
   const b = D.bench;
   const box = app.querySelector("#bench");
   if (!b || !box) return;
-  const n = b.questions;
-  const rows = b.metrics
-    .map(
-      (m) => `<div class="bm">
-        <div class="bm-bar without"><span class="bm-num">${m.without}<small>/${n}</small></span><span class="bm-track"><i style="width:${(m.without / n) * 100}%"></i></span></div>
-        <div class="bm-label">${esc(m.label)}</div>
-        <div class="bm-bar with"><span class="bm-track"><i style="width:${(m.with / n) * 100}%"></i></span><span class="bm-num">${m.with}<small>/${n}</small></span></div>
-      </div>`,
-    )
+  const qs = b.questions;
+  const checks = b.checks?.length ? b.checks : Object.keys(qs[0]?.with.checks ?? {});
+  const count = (arm: "without" | "with", c: string) => {
+    let pass = 0, of = 0;
+    for (const q of qs) {
+      const v = q[arm].checks?.[c];
+      if (v == null) continue;
+      of++;
+      if (v) pass++;
+    }
+    return { pass, of };
+  };
+  const avg = (arm: "without" | "with") =>
+    (arm === "without" ? b.summary?.withoutAvg : b.summary?.withAvg) ?? qs.reduce((k, q) => k + q[arm].score, 0) / Math.max(1, qs.length);
+  const bar = (side: "without" | "with", pass: number, of: number) => {
+    const pct = of ? (pass / of) * 100 : 0;
+    const num = `<span class="bm-num">${pass}<small>/${of}</small></span>`;
+    const track = `<span class="bm-track"><i style="width:${pct}%"></i></span>`;
+    return `<div class="bm-bar ${side}">${side === "without" ? num + track : track + num}</div>`;
+  };
+  const rows = checks
+    .map((c) => {
+      const wo = count("without", c), wi = count("with", c);
+      return `<div class="bm">${bar("without", wo.pass, wo.of)}<div class="bm-label">${esc(CHECK_LABELS[c] ?? c)}</div>${bar("with", wi.pass, wi.of)}</div>`;
+    })
     .join("");
-  const ex = b.example;
+  const ex = qs.find((q) => q.with.score === 1 && q.without.score === 0) ?? qs[0];
+  const woA = avg("without"), wiA = avg("with");
   box.innerHTML = `
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
     <div class="bench-head">
-      <div class="side without"><div class="side-title">Without Golmok</div><div class="side-sub">${esc(b.conditions.without)}</div></div>
-      <div class="bench-mid"><div class="bench-title">${esc(b.title ?? "Same questions, same agent")}</div><div class="side-sub">${esc(b.client ?? "Agent")} · ${n} questions${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</div></div>
-      <div class="side with"><div class="side-title">With Golmok</div><div class="side-sub">${esc(b.conditions.with)}</div></div>
+      <div class="side without"><div class="side-title">Without Golmok</div><div class="side-sub">same agent, no MCP, no web access</div></div>
+      <div class="bench-mid"><div class="bench-title">Same ${qs.length} questions about Seoul tonight</div>
+        <div class="side-sub">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</div></div>
+      <div class="side with"><div class="side-title">With Golmok</div><div class="side-sub">+ Relate MCP (read-only) on ${esc(D.meta.storePath)}</div></div>
     </div>
-    <div class="bench-metrics">${rows}</div>
+    <div class="bench-metrics">
+      <div class="bm avg"><div class="bm-bar without"><span class="bm-num big">${woA.toFixed(2)}</span></div><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div><div class="bm-bar with"><span class="bm-num big">${wiA.toFixed(2)}</span></div></div>
+      ${rows}
+    </div>
     ${
       ex
         ? `<div class="bench-ex">
-        <div class="ex-ans without"><div class="ex-q">“${esc(ex.question)}”</div><p>${esc(ex.without)}</p><div class="ex-foot bad-text">No source to check</div></div>
-        <div class="ex-ans with"><div class="ex-q">“${esc(ex.question)}”</div><p>${esc(ex.with)}</p>
-          <div class="ex-foot">${(ex.withSources ?? []).map((s) => `<a class="rcpt-chip" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.publisher)} · ${esc(s.retrievedOn)}</a>`).join("")}</div></div>
+        <div class="ex-ans without"><div class="ex-q">${esc(ex.id)} · “${esc(ex.questionEn)}”</div><div class="ex-text">${mdLite(benchText(ex.without.answerText))}</div></div>
+        <div class="ex-ans with"><div class="ex-q">${esc(ex.id)} · same question, with Golmok</div><div class="ex-text">${mdLite(benchText(ex.with.answerText))}</div></div>
       </div>`
         : ""
-    }`;
+    }
+    <p class="bench-note">Checks ask whether each claim can be traced to a public record held in Golmok, so they favour the Golmok arm by design: they measure checkability, not general knowledge. Without web access the agent honestly declined to recommend; one run per question per arm. Scored by the core's <code>bench/score.py</code>.</p>`;
 }
 
 /* ---------- questions & answers ---------- */
@@ -199,30 +239,54 @@ function renderCards() {
 const firstOf = (a: Answer, label: string): GNode | undefined =>
   a.path.nodeIds.map((id) => D.nodeById.get(id)).find((n) => n?.label === label);
 
-/** Structured English-first lines for an answer: kind, event, place (romanized), Korean originals. */
+/** Structured English-first lines for an answer: kind, event, place (romanized) with Korean originals. */
 function answerLines(a: Answer): string {
-  const L = ((a as unknown as Record<string, unknown>).labelsEn ?? {}) as Record<string, string | undefined>;
-  const ev = firstOf(a, "Event");
+  const A = a as unknown as Record<string, unknown>;
+  const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
+  const edges = a.path.edgeIds.map((id) => D.edgeById.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof D.edgeById.get>>[];
+  const sim = edges.find((e) => e.type === "SIMILAR_TO");
+  const held = edges.find((e) => e.type === "HELD_AT");
+  // the event the answer recommends: SIMILAR_TO target (course route 2), else the one with HELD_AT, else the first Event
+  const ev = D.nodeById.get(sim?.target ?? held?.source ?? "") ?? firstOf(a, "Event");
+  const past = sim ? D.nodeById.get(sim.source) : undefined;
   const place = firstOf(a, "Place");
   const course = firstOf(a, "Course");
-  const kindNode = firstOf(a, "Kind");
-  const kind = L.kind ?? (ev?.props?.kind as string | undefined) ?? kindNode?.name;
-  const near = a.path.edgeIds.map((id) => D.edgeById.get(id)).find((e) => e?.type === "NEAR");
+  const kind = L.kind ?? (ev?.props?.kind as string | undefined) ?? firstOf(a, "Kind")?.name;
+  const near = edges.find((e) => e.type === "NEAR");
+  const stop = edges.find((e) => e.type === "HAS_STOP");
   const out: string[] = [];
   const nameLine = (n: GNode, en?: string) => {
     const nm = names(n);
-    return `<span class="nm">${esc(en ?? nm.en)}</span>${nm.ko ? ` <span class="ko">${esc(nm.ko)}</span>` : ""}`;
+    return `<span class="nm">${esc(en ?? nm.en)}</span>${nm.ko ? `<span class="ko">${esc(nm.ko)}</span>` : ""}`;
   };
-  if (course) out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course)}</div>`);
-  if (ev) {
-    const free = ev.props?.free === true ? `<span class="kpill free">free</span>` : "";
-    out.push(`<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${nameLine(ev, L.event)}</div>`);
-  }
-  if (place && (ev || course)) {
-    const yrs = yearsOf(place), since = sinceOf(place);
-    const age = since ? `licensed ${esc(since)}${yrs != null ? ` · ${yrs} yrs` : ""}` : yrs != null ? `${yrs} yrs` : "";
-    const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
-    out.push(`<div class="al sub">${walk}${nameLine(place, L.place)}${age ? ` <span class="since">${age}</span>` : ""}</div>`);
+  const placeAge = (n: GNode) => {
+    const yrs = yearsOf(n), since = sinceOf(n);
+    const t = since ? `licensed ${since}${yrs != null ? ` · ${yrs} yrs` : ""}` : yrs != null ? `${yrs} yrs` : "";
+    return t ? ` <span class="since">${esc(t)}</span>` : "";
+  };
+  const eventLine = (n: GNode) => {
+    const free = n.props?.free === true ? `<span class="kpill free">free</span>` : "";
+    const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${nameLine(n, L.event)}</div>`;
+  };
+  if (course) {
+    out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course)}</div>`);
+    if (place) {
+      const ord = stop?.props?.order;
+      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place)}${placeAge(place)}</div>`);
+    }
+    const route = typeof A.route === "string" ? A.route : null;
+    if (sim && past) {
+      const sc = typeof sim.props?.score === "number" ? ` ${(sim.props.score as number).toFixed(2)}` : "";
+      out.push(`<div class="al via"><span class="via-k">via</span> similar${esc(sc)} to a past event held next to the stop: <span class="ko">${esc(names(past).ko ?? names(past).en)}</span></div>`);
+    } else if (route) out.push(`<div class="al via"><span class="via-k">via</span> ${esc(route)}</div>`);
+    if (ev) out.push(eventLine(ev));
+  } else if (ev) {
+    out.push(eventLine(ev));
+    if (place) {
+      const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
+      out.push(`<div class="al sub">${walk}${nameLine(place, L.place)}${placeAge(place)}</div>`);
+    }
   }
   if (!out.length) return `<div class="asum">${esc(a.summaryEn)}</div>`;
   return out.join("");
@@ -280,6 +344,8 @@ function renderQuestion() {
 /* ---------- receipts ---------- */
 /** Which path nodes a source backs: via SOURCED_FROM edges on the path into a Source node with that URL. */
 function backedBy(a: Answer, s: SourceRef): GNode[] {
+  const fn = (s as unknown as Record<string, unknown>).forNode;
+  if (typeof fn === "string" && D.nodeById.get(fn)) return [D.nodeById.get(fn)!];
   const srcIds = a.path.nodeIds.filter((id) => {
     const n = D.nodeById.get(id);
     return n?.label === "Source" && n.props?.url === s.url;
@@ -312,8 +378,9 @@ function renderReceipts() {
       return `<div class="rcpt${due ? " due" : ""}">
         <div class="rcpt-top">
           <span class="rcpt-pub">${esc(s.publisher)}</span>
-          <span class="flag ${due ? "bad" : "ok"}">${age} d old${due ? " · re-check" : ""}</span>
+          <span class="flag ${due ? "bad" : "ok"}" title="re-check every ${recheckOf(s)} days">${age} d old${due ? ` · re-check (${recheckOf(s)} d)` : ` · ok ≤ ${recheckOf(s)} d`}</span>
         </div>
+        ${sourceKind(s) ? `<div class="rcpt-backs">${esc(sourceKind(s)!)} · re-check every ${recheckOf(s)} days</div>` : ""}
         ${backs.length ? `<div class="rcpt-backs">for ${backs.map((n) => `<span style="color:${colorOf(n.label)}">${esc(names(n).en)}</span>`).join(", ")}</div>` : ""}
         ${fl.length ? `<div class="rcpt-fields">${fl.map((f) => `<span class="fchip">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
         <div class="rcpt-meta">retrieved <b>${esc(s.retrievedOn)}</b> · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//, ""))}</a></div>

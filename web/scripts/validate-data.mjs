@@ -126,18 +126,19 @@ if (session) {
 }
 
 if (bench) {
-  if (!isNum(bench.questions) || bench.questions <= 0) err("bench.json: questions must be a positive number");
-  if (!bench.conditions || !isStr(bench.conditions.without) || !isStr(bench.conditions.with)) err("bench.json: conditions.without and conditions.with required");
-  if (!Array.isArray(bench.metrics) || !bench.metrics.length) err("bench.json: metrics must be a non-empty array");
-  for (const [i, m] of (bench.metrics || []).entries()) {
-    const at = `bench.json metrics[${i}]`;
-    if (!isStr(m.id) || !isStr(m.label)) err(`${at}: id and label required`);
-    for (const k of ["without", "with"]) if (!isNum(m[k]) || m[k] < 0 || m[k] > bench.questions) err(`${at}: ${k} must be a number between 0 and questions`);
-  }
-  if (bench.example != null) {
-    const ex = bench.example;
-    if (!isStr(ex.question) || !isStr(ex.without) || !isStr(ex.with)) err("bench.json: example needs question, without, with");
-    if (ex.withSources != null && !Array.isArray(ex.withSources)) err("bench.json: example.withSources must be an array");
+  // shape owned by the core contract: questions[].{id, questionEn, without, with}, each arm {answerText, score, checks}
+  if (!Array.isArray(bench.questions) || !bench.questions.length) err("bench.json: questions must be a non-empty array");
+  for (const [i, q] of (bench.questions || []).entries()) {
+    const at = `bench.json questions[${i}] (${q?.id})`;
+    if (!isStr(q.id) || !isStr(q.questionEn)) err(`${at}: id and questionEn required`);
+    for (const k of ["without", "with"]) {
+      const a = q[k];
+      if (!a || typeof a !== "object") { err(`${at}: ${k} required`); continue; }
+      if (typeof a.answerText !== "string") err(`${at}: ${k}.answerText required`);
+      if (!isNum(a.score) || a.score < 0 || a.score > 1) err(`${at}: ${k}.score must be 0..1`);
+      if (!a.checks || typeof a.checks !== "object") err(`${at}: ${k}.checks required`);
+      else for (const [c, v] of Object.entries(a.checks)) if (v !== null && typeof v !== "boolean") err(`${at}: ${k}.checks.${c} must be boolean or null`);
+    }
   }
 }
 

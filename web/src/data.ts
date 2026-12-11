@@ -32,22 +32,23 @@ export interface SourceRef {
   /** Optional: which facts came from this source, "a, b" or ["a", "b"]. */
   fields?: string | string[];
 }
-export interface BenchMetric {
-  id: string;
-  label: string;
-  without: number;
-  with: number;
+/** bench.json, shape owned by the core contract (docs/CONTRACT.md "bench.json"). */
+export interface BenchArm {
+  answerText: string;
+  score: number;
+  checks: Record<string, boolean | null>;
+  [k: string]: unknown;
 }
 export interface Bench {
   contractVersion: number;
   mock?: boolean;
-  title?: string;
   ranAt?: string;
+  model?: string;
+  date?: string;
   client?: string;
-  questions: number;
-  conditions: { without: string; with: string };
-  metrics: BenchMetric[];
-  example?: { question: string; without: string; with: string; withSources?: SourceRef[] };
+  checks?: string[];
+  questions: { id: string; questionEn: string; without: BenchArm; with: BenchArm }[];
+  summary?: { withoutAvg?: number; withAvg?: number; n?: number; [k: string]: unknown };
 }
 export interface Answer {
   rank: number;

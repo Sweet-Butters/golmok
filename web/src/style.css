@@ -337,3 +337,15 @@ footer { color: var(--muted); font-size: 13px; padding: 10px 32px 28px; }
   .rcol { flex-direction: column; }
   .live-compare { grid-template-columns: 1fr; }
 }
+
+/* ---------- scope update 2 ---------- */
+.al .ko { color: #e2e8f0; font-size: 15px; font-weight: 500; background: #1b2540; border-radius: 5px; padding: 0 6px; }
+.al.via { font-size: 13.5px; color: var(--muted); }
+.via-k { color: #94a3b8; font-weight: 800; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.06em; }
+.kpill.status { --c: #38bdf8; }
+.bm.avg { padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.bm-num.big { font-size: 40px; }
+.bm.avg .bm-bar.with { justify-content: flex-end; }
+.ex-text { font-size: 14.5px; line-height: 1.45; margin-top: 6px; max-height: 128px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
+.ex-ans.with .ex-text b { color: #86efac; }
+.bench-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
