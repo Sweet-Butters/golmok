@@ -503,3 +503,32 @@ abbr.mt { font-size: 10.5px; font-weight: 800; color: #fde68a; border: 1px solid
 .bm-cell.effort { font-size: 13.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; }
 .bm.effort-row { padding-top: 8px; border-top: 1px solid var(--line); }
 .cx-bound { font-size: 13.5px; color: #cbd5e1; } .cx-bound code { color: #38bdf8; }
+
+/* ---------- round 3: agent session tool results ---------- */
+.tr-sum { font-size: 14px; color: #cbd5e1; margin-bottom: 6px; }
+.tr-sum b { color: var(--accent); }
+.tr-table { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.tr-table .srctable { font-size: 13px; }
+.tr-table .srctable th { position: sticky; top: 0; background: #0d1528; font-size: 11.5px; padding: 6px 8px; }
+.tr-table .srctable td { padding: 5px 8px; white-space: nowrap; }
+.tr-table .srctable td.props { white-space: normal; min-width: 220px; color: #cbd5e1; }
+details.rawjson { margin-top: 6px; font-size: 13px; color: var(--muted); }
+details.rawjson summary { cursor: pointer; }
+details.rawjson pre { margin-top: 6px; }
+pre.txt { margin: 0; white-space: pre-wrap; font: 13.5px/1.5 var(--mono); color: #cbd5e1; }
+.tc-args { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: #cbd5e1; }
+
+/* ---------- round 3: trust audit, one row per answer ---------- */
+.srctable.audit td.fact { max-width: 560px; width: 45%; }
+.srctable.audit td.srcs { min-width: 320px; }
+.asrc { padding: 4px 0 6px 10px; border-left: 3px solid #166534; }
+.asrc.stale { border-left-color: #f59e0b; }
+.asrc + .asrc { margin-top: 6px; }
+.asrc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; }
+.asrc-top a { font-weight: 650; }
+.asrc-fields { margin-top: 3px; }
+@media (max-width: 760px) {
+  .srctable.audit thead { display: none; }
+  .srctable.audit tr { display: block; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .srctable.audit td { display: block; border: 0; padding: 3px 4px; max-width: none; width: auto; min-width: 0; }
+}

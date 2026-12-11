@@ -222,8 +222,8 @@ function shell() {
         </div>
       </div>
       <p class="lead src-summary"></p>
-      <div class="table-wrap"><table class="srctable"><thead><tr>
-        <th>#</th><th>Fact (answer)</th><th>Facts from this source</th><th>Publisher</th><th>Source URL</th><th>Retrieved</th><th>Age</th><th>Status</th>
+      <div class="table-wrap"><table class="srctable audit"><thead><tr>
+        <th>#</th><th>Answer</th><th>Its sources · facts each one supplied · age</th>
       </tr></thead><tbody></tbody></table></div>
     </section>
 
@@ -657,31 +657,35 @@ function renderSources() {
   const rows: string[] = [];
   let total = 0, stale = 0;
   const urls = new Set<string>();
+  // one row per answer; its sources stack inside the row (no repeated fact text)
   for (const q of qs)
-    for (const a of q.answers)
-      for (const s of a.sources) {
+    for (const a of q.answers) {
+      const on = !auditAll && curA && a.rank === curA.rank;
+      let anyStale = false;
+      const srcs = a.sources.map((s) => {
         total++;
         urls.add(s.url);
         const age = ageDays(s.retrievedOn, q.ranAt);
         const lim = recheckOf(s);
         const isStale = age > lim;
-        if (isStale) stale++;
-        const on = !auditAll && curA && a.rank === curA.rank;
+        if (isStale) { stale++; anyStale = true; }
         const fl = fieldList(s.fields);
-        rows.push(`<tr class="${isStale ? "stale" : ""}${on ? " on" : ""}">
+        return `<div class="asrc${isStale ? " stale" : ""}">
+          <div class="asrc-top"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.publisher)}</a>
+            <span class="muted mono">retrieved ${esc(s.retrievedOn)} · ${age} d</span>
+            ${isStale ? `<span class="flag warn" title="Older than this source's ${lim}-day re-check period: confirm on the linked page">check: older than ${lim} days</span>` : `<span class="flag ok" title="Within this source's ${lim}-day re-check period">current (within ${lim} days)</span>`}</div>
+          ${fl.length ? `<div class="asrc-fields">${fl.map((f) => `<span class="fchip sm">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
+        </div>`;
+      });
+      rows.push(`<tr class="${anyStale ? "stale" : ""}${on ? " on" : ""}">
           <td class="num">${auditAll ? `${esc(q.title)} · ` : ""}${a.rank}</td>
           <td class="fact">${esc(a.summaryEn)}</td>
-          <td class="fields">${fl.length ? fl.map((f) => `<span class="fchip sm">${esc(prettyField(f))}</span>`).join("") : `<span class="muted">—</span>`}</td>
-          <td>${esc(s.publisher)}</td>
-          <td class="url"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a></td>
-          <td class="mono">${esc(s.retrievedOn)}</td>
-          <td class="num">${age} d</td>
-          <td>${isStale ? `<span class="flag warn" title="Older than this source's ${lim}-day re-check period: confirm on the linked page">check: older than ${lim} days</span>` : `<span class="flag ok" title="Within this source's ${lim}-day re-check period">current (within ${lim} days)</span>`}</td>
+          <td class="srcs">${srcs.join("") || `<span class="muted">no sources</span>`}</td>
         </tr>`);
-      }
-  app.querySelector(".srctable tbody")!.innerHTML = rows.join("") || `<tr><td colspan="8" class="empty">No sources.</td></tr>`;
-  app.querySelector(".src-summary")!.innerHTML =
-    `<b>${total}</b> fact–source links across <b>${urls.size}</b> distinct public sources. ` +
+    }
+  app.querySelector("#sources .srctable tbody")!.innerHTML = rows.join("") || `<tr><td colspan="3" class="empty">No sources.</td></tr>`;
+  app.querySelector("#sources .src-summary")!.innerHTML =
+    `<b>${rows.length}</b> answer${rows.length === 1 ? "" : "s"}, <b>${total}</b> fact–source links across <b>${urls.size}</b> distinct public sources. ` +
     (stale
       ? `<span class="warn-text"><b>${stale}</b> rely on a source older than its re-check period</span>; an agent should say so and point to the source page before answering.`
       : `All sources are within their re-check period.`) +
@@ -775,14 +779,47 @@ function stepHtml(s: SessionStep, i: number) {
     return `<div class="msg tool" data-i="${i}"><div class="tool-card call">
       <div class="tool-head"><span class="tag">MCP tool call</span><span class="mono tname">${esc(s.tool)}</span><span class="muted">→ Relate · ${esc(D.meta.storePath)}</span></div>
       ${query ? `<pre class="cypher small"><code>${highlightCypher(query)}</code></pre>` : ""}
-      ${Object.keys(rest).length ? `<pre class="json">${esc(JSON.stringify(rest, null, 2))}</pre>` : ""}
+      ${Object.keys(rest).length ? `<div class="tc-args">${Object.entries(rest).map(([k, x]) => `<span><code>${esc(k)}</code> = <span class="mono">${esc(typeof x === "string" ? x : JSON.stringify(x))}</span></span>`).join("")}</div>` : ""}
     </div></div>`;
   }
-  let out = typeof s.output === "string" ? s.output : JSON.stringify(s.output, null, 2);
-  try { out = JSON.stringify(JSON.parse(out), null, 1); } catch { /* not JSON: show as is */ }
   return `<div class="msg tool" data-i="${i}"><div class="tool-card result">
     <div class="tool-head"><span class="tag ok">result</span><span class="mono tname">${esc(s.tool)}</span></div>
-    <pre class="json">${esc(out)}</pre></div></div>`;
+    ${toolOutputHtml(s.output)}</div></div>`;
+}
+/** A tool result as people read it: rows as a table, a schema as a label table; the raw response stays one click away. */
+function toolOutputHtml(output: unknown): string {
+  let v: unknown = output;
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch { /* plain text */ } }
+  const raw = typeof output === "string" ? output : JSON.stringify(output);
+  let pretty = raw;
+  try { pretty = JSON.stringify(JSON.parse(raw), null, 1); } catch { /* keep */ }
+  const rawBox = `<details class="rawjson"><summary>raw response</summary><pre class="json">${esc(pretty)}</pre></details>`;
+  const short = (x: unknown) => {
+    if (x == null) return `<span class="muted">null</span>`;
+    const t = typeof x === "object" ? JSON.stringify(x) : String(x);
+    if (/^https?:\/\//.test(t)) return `<a href="${esc(t)}" target="_blank" rel="noopener noreferrer">${esc(t.replace(/^https?:\/\//, "").slice(0, 48))}${t.length > 56 ? "…" : ""}</a>`;
+    return esc(t.length > 90 ? t.slice(0, 89) + "…" : t);
+  };
+  if (typeof v !== "object" || v == null) return `<pre class="txt">${esc(String(v ?? ""))}</pre>`;
+  const o = v as Record<string, unknown>;
+  if (Array.isArray(o.columns) && Array.isArray(o.rows)) {
+    const cols = (o.columns as string[]).map(String);
+    const rows = o.rows as Record<string, unknown>[];
+    const ms = typeof o.elapsed_ms === "number" ? o.elapsed_ms : null;
+    const shown = rows.slice(0, 8);
+    return `<div class="tr-sum"><b>${rows.length}</b> row${rows.length === 1 ? "" : "s"}${ms != null ? ` · ${ms.toFixed(1)} ms in Relate` : ""}${rows.length > shown.length ? ` · first ${shown.length} shown` : ""}</div>
+      <div class="table-wrap tr-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c.replace(/^\w+\./, ""))}</th>`).join("")}</tr></thead>
+      <tbody>${shown.map((r) => `<tr>${cols.map((c) => `<td>${short(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${rawBox}`;
+  }
+  const entries = Object.entries(o).filter(([, x]) => x && typeof x === "object" && typeof (x as Record<string, unknown>).type === "string");
+  if (entries.length && entries.length === Object.keys(o).length) {
+    const rels = (x: Record<string, unknown>) => Object.entries((x.relationships ?? {}) as Record<string, Record<string, unknown>>)
+      .map(([t, r]) => `${esc(t)}${Array.isArray(r.labels) ? ` → ${esc((r.labels as string[]).join(" | "))}` : ""}`).join("<br>");
+    return `<div class="tr-sum">Graph schema · <b>${entries.filter(([, x]) => (x as Record<string, unknown>).type === "node").length}</b> labels</div>
+      <div class="table-wrap tr-table"><table class="srctable"><thead><tr><th>label</th><th>count</th><th>properties</th><th>relationships</th></tr></thead>
+      <tbody>${entries.map(([k, x]) => { const X = x as Record<string, unknown>; return `<tr><td><b>${esc(k)}</b> <span class="muted">${esc(String(X.type))}</span></td><td class="num">${typeof X.count === "number" ? fmt.format(X.count) : ""}</td><td class="props">${esc(Object.keys((X.properties ?? {}) as object).join(", "))}</td><td class="props">${rels(X)}</td></tr>`; }).join("")}</tbody></table></div>${rawBox}`;
+  }
+  return `<pre class="txt">${esc(pretty)}</pre>`;
 }
 function renderSession() {
   const sec = app.querySelector<HTMLElement>("#session")!;
