@@ -32,7 +32,7 @@ export class MapView {
         const c = n && coordsOf(this.d, n);
         if (!n || !c) continue;
         L.circleMarker(c, { radius: 6, color: "#0b1220", weight: 1.5, fillColor: colorOf(n.label), fillOpacity: 0.55 })
-          .bindTooltip(`${esc(names(n).en)}${names(n).ko ? `<br>${esc(names(n).ko)}` : ""}<br><span class="tt-label">${esc(n.label)}</span>`)
+          .bindTooltip(`${esc(names(n).en)}${names(n).ko ? `<br><span lang="ko">${esc(names(n).ko)}</span>` : ""}<br><span class="tt-label">${esc(n.label)}</span>`)
           .addTo(this.base);
       }
   }
@@ -57,7 +57,7 @@ export class MapView {
         iconAnchor: [15, 15],
       });
       L.marker(c, { icon, zIndexOffset: 1000 + i })
-        .bindTooltip(`<b>${i + 1}. ${esc(names(n).en)}</b>${names(n).ko ? `<br>${esc(names(n).ko)}` : ""}<br><span class="tt-label">${esc(n.label)}</span>`, {
+        .bindTooltip(`<b>${i + 1}. ${esc(names(n).en)}</b>${names(n).ko ? `<br><span lang="ko">${esc(names(n).ko)}</span>` : ""}<br><span class="tt-label">${esc(n.label)}</span>`, {
           direction: "top",
           offset: [0, -14],
           permanent: false,

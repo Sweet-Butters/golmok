@@ -1,4 +1,4 @@
-import { type Answer, type Data, type Verification, esc, names } from "./data";
+import { type Answer, type Data, type Verification, esc, linkNote, names } from "./data";
 
 /** All optional receipt representations feed one latest-per-fact view. Fact nodes stay untouched. */
 export function latestReceipts(D: Data, answer: Answer, date: string): Verification[] {
@@ -36,7 +36,7 @@ export function exclusionNotice(D: Data, date: string): string {
       return `<article class="verification ${esc(v.outcome)}"><b>${esc(fact ? names(fact).en : v.factId)}</b>
         <div>${esc(v.outcome)} · checked ${esc(v.checkedAt)} · ${esc(v.factId)}</div>
         <p>${esc(v.note)}</p><div>Stored snapshot: ${esc(fact?.props?.startDate)} – ${esc(fact?.props?.endDate)} (preserved)</div>
-        <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">See official source ↗</a></article>`;
+        <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">See official source ↗</a>${linkNote(v.url)}</article>`;
     }).join("")}</details>`;
 }
 export function changedWarning(D: Data, answer: Answer, date: string) {
@@ -51,6 +51,6 @@ export function receiptCards(D: Data, answer: Answer, date: string) {
     return `<article class="verification ${esc(v.outcome)}"><div><b>${esc(v.outcome)}${v.outcome === "confirmed" ? " · title & dates only" : ""}</b> · ${esc(fact ? names(fact).en : v.factId)}</div>
       <div class="verification-meta">${esc(v.checkedAt)} · checker: ${esc(v.checker)} · ${esc(v.method ?? "")}</div>
       <div class="verification-scope">Fields checked: ${esc(v.fieldsChecked || "scope not recorded")}. Schedule, fee, location and opening hours were not re-checked; source retrieval dates remain unchanged.</div>
-      <p>${esc(v.note)}</p><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Official source ↗</a></article>`;
+      <p>${esc(v.note)}</p><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Official source ↗</a>${linkNote(v.url)}</article>`;
   }).join("")}`;
 }

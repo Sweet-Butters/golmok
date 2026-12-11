@@ -162,7 +162,7 @@ function renderAgentSays() {
   const link = (href: string, text: string, cls = "") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   const Kind = kind.charAt(0).toUpperCase() + kind.slice(1);
   box.innerHTML = `
-    <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span></div>
+    <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span>${day ? ` <span class="demo-day" title="Every question takes the date as a parameter, so the answers stay the same during judging.">fixed demo date, not today</span>` : ""}</div>
     <p class="as-text">The snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
       <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
@@ -174,8 +174,8 @@ function renderAgentSays() {
       ${plSrc ? `<span class="ap-link src-link"><span class="ap-lab">licence from</span></span>` + link(plSrc.url, `<i class="shape pentagon"></i><span>${esc(plSrc.publisher.replace(/ \(.*\)$/, ""))}<small>licence record ↗</small></span>`, "ap-node src") : ""}
     </div>
     <div class="as-src">Sources:
-      ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>` : ""}
-      ${official ? ` · ${link(official, "the event's page")} <span class="muted">(Seoul culture portal)</span>` : ""}
+      ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>${linkNote(evSrc.url)}` : ""}
+      ${official ? ` · ${link(official, "the event's page")} <span class="muted">(Seoul culture portal)</span>${linkNote(official)}` : ""}
       ${plSrc ? ` · ${link(plSrc.url, esc(plSrc.publisher.replace(/ \(.*\)$/, "")))} <span class="muted">licence record file, ${esc(fmtDay(plSrc.retrievedOn))}</span>${linkNote(plSrc.url)}` : ""}
     </div>
     ${receiptCards(D, a, String(q.params?.date ?? demoDate()))}
@@ -283,7 +283,7 @@ function shell() {
       <div class="explore-grid">
         <div class="panel qpanel">
           <div class="qdetail"></div>
-          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓ · keys 1–${D.questions.questions.length} switch question</span></div>
+          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓ · keys 1–${D.questions.questions.length} switch question</span><span class="mt-key"><abbr class="mt">MT</abbr> = English machine-translated from the Korean name, shown beside it</span></div>
           <ol class="answers"></ol>
         </div>
         <div class="panel gpanel">
@@ -661,7 +661,7 @@ function answerLines(a: Answer): string {
     const free = n.props?.free === true ? `<span class="kpill free">free</span>` : "";
     const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
     const sch = (A.schedule ?? {}) as Record<string, unknown>;
-    const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `<span class="kpill status" title="${esc(String(sch.text ?? "From the listing's schedule"))}">until ${esc(sch.runsUntil)}</span>` : "";
+    const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `<span class="kpill status" title="${esc(sch.text != null ? `Schedule in the listing (in Korean): ${sch.text}` : "From the listing's schedule")}">until ${esc(sch.runsUntil)}</span>` : "";
     return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${until}${nameLine(n, L.event, "event")}</div>`;
   };
   if (typeof A.legs === "number") {
@@ -676,7 +676,7 @@ function answerLines(a: Answer): string {
       const walk = i === 0 ? `<span class="walk start">start</span>` : `<span class="walk">${Number.isFinite(m) ? `${m} min walk` : "walk"}</span>`;
       const last = i === hops.length - 1;
       const tag = n.label === "Event"
-        ? `<span class="kpill" style="--c:${colorOf("Event")}">${esc(String(n.props?.kind ?? "event"))}</span>${n.props?.free === true ? `<span class="kpill free">free</span>` : ""}${last && typeof sch.text === "string" ? `<span class="kpill status" title="Schedule in the listing: ${esc(sch.text)}">${esc(typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `until ${sch.runsUntil}` : "schedule")}</span>` : ""}`
+        ? `<span class="kpill" style="--c:${colorOf("Event")}">${esc(String(n.props?.kind ?? "event"))}</span>${n.props?.free === true ? `<span class="kpill free">free</span>` : ""}${last && typeof sch.text === "string" ? `<span class="kpill status" title="Schedule in the listing (in Korean): ${esc(sch.text)}">${esc(typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `until ${sch.runsUntil}` : "schedule")}</span>` : ""}`
         : `<span class="kpill" style="--c:${colorOf("Place")}">${esc(String(n.props?.type ?? "place"))}</span>`;
       out.push(`<div class="al sub chainhop">${walk}${tag}${nameLine(n, n.label === "Event" && last ? L.event : undefined)}${n.label === "Place" ? placeAge(n) : ""}</div>`);
     });
@@ -691,7 +691,7 @@ function answerLines(a: Answer): string {
     const route = typeof A.route === "string" ? A.route : null;
     if (sim && past) {
       const sc = typeof sim.props?.score === "number" ? ` ${(sim.props.score as number).toFixed(2)}` : "";
-      out.push(`<div class="al via"><span class="via-k">via</span> similar${esc(sc)} to a past event held next to the stop: <span class="ko">${esc(names(past).ko ?? names(past).en)}</span></div>`);
+      out.push(`<div class="al via"><span class="via-k">via</span> similar${esc(sc)} to a past event held next to the stop: ${nameHtml(past)}</div>`);
     } else if (route) out.push(`<div class="al via"><span class="via-k">via</span> ${esc(route)}</div>`);
     const w = walkOf(a);
     if (w) out.push(`<div class="al sub"><span class="walk computed" title="Straight-line distance from the stop to the event's venue, computed by the query (not a stored relationship)">${w.walkMin != null ? `${w.walkMin} min walk` : "walk"}</span><span class="muted">${w.meters != null ? `${fmt.format(w.meters)} m from the stop to ` : "to "}</span>${(() => { const v = D.nodeById.get(w.toNodeId); return v ? nameLine(v, L.venue, "venue") : ""; })()}</div>`);

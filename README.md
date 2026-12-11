@@ -34,8 +34,8 @@ No model calls or new official-page checks are needed; guard writes use a dispos
 The first answer to "tonight" joins four relationships around one event, all real records:
 
 ```
-(Event "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들", exhibition, free, on 2026-12-11)
-  -[:HELD_AT]->     (Venue 서울시립미술관 서소문본관)
+(Event "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s" / 린 허쉬만 리슨: 나의 [나]들, exhibition, free, on 2026-12-11)
+  -[:HELD_AT]->     (Venue Seoul Museum of Art Seosomun Main Building / 서울시립미술관 서소문본관)
 (Event)-[:NEAR {meters: 89, walkMin: 2}]->  (Restaurant Cheongsongok 청송옥, licensed 1973-03-03)
   -[:SOURCED_FROM {retrievedOn: 2026-09-12, fields: "license_date, …"}]-> (Source LOCALDATA, Ministry of the Interior and Safety)
 (Event)-[:SOURCED_FROM {retrievedOn: 2026-11-04}]-> (Source Seoul Open Data Plaza, OA-23041)
@@ -75,7 +75,7 @@ place, with a depth counter, an array of visited events to stop cycles, the week
 then a second pass that unnests the path and joins `sourced_from` per hop. That is doable, not impossible; with
 flat files and no code, an agent would have to do it by hand. In the graph the leg is written once, as the shape
 you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
-two legs from the Seoul Museum of Art exhibition (via 유림면 → Lantern Festival → 대원집, 28 estimated minutes on foot); no
+two legs from the Seoul Museum of Art exhibition (via Yurim Myeon (유림면) → Lantern Festival → Daewonjip (대원집), 28 estimated minutes on foot); no
 single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
 `--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the native OPFS clone (2 receipt-aware rows
 each, same paths in the same order; timings vary by runtime and cache). Honest limits: the graph is small (503 nodes), most questions here are
@@ -195,7 +195,7 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 
 ## Why we built this
 
-We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant around the corner are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the Seoul night-economy hackathon "Dopamine Seoul 24" with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is 882 m in a straight line (about 13 minutes on foot, estimated) from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968), and three other restaurants in Ojang-dong and Jugyo-dong licensed 1967–1990 are 897–935 m away. No restaurant in our public licence subset (51 restaurants in five areas) is closer to DDP than 882 m.
+We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant around the corner are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the Seoul night-economy hackathon "Dopamine Seoul 24" with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is 882 m in a straight line (about 13 minutes on foot, estimated) from Ojangdong Heungnamjip (오장동흥남집, licensed 1968), and three other restaurants in Ojang-dong and Jugyo-dong licensed 1967–1990 are 897–935 m away. No restaurant in our public licence subset (51 restaurants in five areas) is closer to DDP than 882 m.
 
 | | |
 |---|---|
@@ -238,7 +238,7 @@ On 2026-12-11, receipt-aware "Tonight" returns 3 different events (SeMA exhibiti
 Seoul Lantern Festival and Gwanghwamun Market until 23:00), with 2 restaurants each. The disputed concert is excluded. "Extend a course"
 returns 3 rows (2 distinct events), all in Mapo-gu, 980–1,150 m from a Sinchon or Hongdae course stop; that is all the listing has
 within a walk of those stops that week. Two more queries: `04_more_like_this.cypher` (vector `SEARCH` from a stored
-embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"`).
+embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"` (festival)).
 
 ## Does it help? Two small benches
 
@@ -500,7 +500,7 @@ A real recorded session on the current graph is in `web/public/data/mcp_session.
 `.mcp.json`, Claude Sonnet 5.5, 47.3 s, $0.224 usage equivalent on the subscription, trimmed only by the converter): asked for every event still on that evening
 within walking legs of SeMA Seosomun, the agent writes one quantified path pattern over `read_cypher`, hits an
 `apoc` function Relate does not have, drops it, and answers with two destinations, excluding the disputed concert
-(including the two-leg, 28 estimated minute route to Gwanghwamun Market via the Lantern Festival and 대원집), the source and retrieval date for every stop, and
+(including the two-leg, 28 estimated minute route to Gwanghwamun Market via the Lantern Festival and Daewonjip (대원집)), the source and retrieval date for every stop, and
 "opening hours aren't in the graph".
 
 The recorded reader answered correctly on the current eight-receipt snapshot. Its ad-hoc receipt lookup was

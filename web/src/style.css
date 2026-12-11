@@ -80,7 +80,7 @@ section.panel > h2, .phead h2 { font-size: 24px; }
 .stat .v small { font-size: 14px; color: var(--muted); font-weight: 600; }
 .stat .v.small { font-size: 15px; font-weight: 600; color: var(--text); padding-top: 6px; }
 .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.answers-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.answers-head { display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: space-between; align-items: baseline; margin-bottom: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .answers-head h3 { font-size: 17px; }
 ol.answers { position: relative; list-style: none; margin: 0; padding: 0 4px 0 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .answer { display: flex; gap: 12px; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
@@ -708,3 +708,7 @@ ol.answers { overflow-y: visible; }
 .link-note { display: inline; font-size: 12px; color: #fbbf24; font-weight: 400; overflow-wrap: anywhere; }
 .link-note a { color: #fcd34d; font-weight: 600; }
 .asrc-top .link-note { flex-basis: 100%; }
+.lang-hint { font-size: 12px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+.demo-day { text-transform: none; letter-spacing: 0; font-size: 11.5px; font-weight: 700; color: #fde68a; border: 1px solid #a16207; border-radius: 999px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
+.mt-key { display: block; flex-basis: 100%; font-size: 12px; color: var(--muted); }
+.mt-key abbr.mt { cursor: default; }

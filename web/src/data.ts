@@ -229,13 +229,16 @@ export const LICENCE_DATASET = "https://www.data.go.kr/data/15045016/fileData.do
 /** Source pages known to fail for visitors (checked 2026-12-12). The stored Source nodes keep the original URL. */
 const DEAD_VISITSEOUL = ["/48932", "/48933"];
 
+/** Official pages that exist only in Korean (Seoul culture portal, Seoul Open Data Plaza). */
+const koreanPage = (url: string) => /^https?:\/\/(culture\.seoul\.go\.kr|data\.seoul\.go\.kr)\//.test(url);
+
 /** A short note to show next to a source link that does not open for visitors, or "" when the link works. */
 export function linkNote(url: string): string {
   if (/^https?:\/\/file\.localdata\.go\.kr\//.test(url))
     return ` <span class="link-note">LOCALDATA blocks direct links; the same licence dataset: <a href="${LICENCE_DATASET}" target="_blank" rel="noopener noreferrer">data.go.kr/data/15045016</a></span>`;
   if (/^https?:\/\/english\.visitseoul\.net\//.test(url) && DEAD_VISITSEOUL.some((id) => url.endsWith(id)))
     return ` <span class="link-note">This Visit Seoul page now returns 404 (checked 2026-12-12); the place name was taken from it on the retrieval date.</span>`;
-  return "";
+  return koreanPage(url) ? ` <span class="lang-hint">(page in Korean)</span>` : "";
 }
 
 /** "license_date, name_ko" | ["license_date"] → ["license date", "name ko"]; [] when absent. */

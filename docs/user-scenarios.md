@@ -39,7 +39,7 @@ can check."
 
    | Link | Result |
    |---|---|
-   | Official source ↗ (culture.seoul.go.kr, cultcode 159958) | HTTP 200, loaded in 3.7 s. **Korean only.** Place 청계천, dates 2026-12-11 ~ 2027-01-31, time 18:00 ~ 23:00, fee 무료 (free). This matches the Golmok answer, but the details sit below a large banner. |
+   | Official source ↗ (culture.seoul.go.kr, cultcode 159958) | HTTP 200, loaded in 3.7 s. **Korean only.** Place Cheonggyecheon (청계천), dates 2026-12-11 ~ 2027-01-31, time 18:00 ~ 23:00, fee 무료 (free). This matches the Golmok answer, but the details sit below a large banner. |
    | data.seoul.go.kr OA-23041 (event dataset) | HTTP 200, Korean dataset page |
    | file.localdata.go.kr … orgCode=3010000 (licence file) | **HTTP 403 Forbidden.** The licence date cannot be checked from this click. |
 
@@ -156,3 +156,9 @@ The walkthroughs found these issues but did not change the code, the data or the
 4. When a question names an area with no matches (Hongdae, DDP), `ask` should say so before it shows answers from
    elsewhere.
 5. Replace the two visitseoul links that return 404, or mark them as such.
+
+**Status after the final repo fixes (2026-12-12).** Applied in the web UI: 1 (a note next to every LOCALDATA licence
+link points to the data.go.kr dataset page), 2 (a visible "MT" key above the ranked answers, so touch screens see it),
+3 (the answer card labels the date "fixed demo date, not today") and 5 (the two Visit Seoul links are marked as
+returning 404). Korean-only official pages are marked "(page in Korean)". Not applied: 4, because it changes how `ask`
+selects and reports answers, which is query logic. The stored `Source` nodes and the graph are unchanged.
