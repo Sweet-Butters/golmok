@@ -7,6 +7,7 @@ so no local paths or account data end up in the file).
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 
@@ -47,9 +48,11 @@ def main() -> int:
                     keep.add(c["id"])
                     steps.append({"role": "tool_call", "tool": short(c["name"]), "input": _input(c["input"])})
                 elif (c.get("type") == "tool_use" and c["name"] == "Bash" and a.keep_bash_prefix
-                      and str(c["input"].get("command", "")).lstrip().startswith(a.keep_bash_prefix)):
+                      and a.keep_bash_prefix in str(c["input"].get("command", ""))):
                     keep.add(c["id"])
-                    steps.append({"role": "tool_call", "tool": "Bash", "input": {"command": c["input"]["command"]}})
+                    # drop a leading "cd <local path> &&" so no local path ends up in the file
+                    cmd = re.sub(r"^\s*cd\s+(\"[^\"]*\"|\S+)\s*&&\s*", "", c["input"]["command"])
+                    steps.append({"role": "tool_call", "tool": "Bash", "input": {"command": cmd}})
         elif rec.get("type") == "user":
             for c in rec["message"].get("content", []):
                 if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in keep:
