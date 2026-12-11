@@ -13,10 +13,10 @@ All numbers below were measured on 2026-12-12 (KST) on one Windows laptop. They 
 |---|---|---|
 | Events | 209 (listing snapshot 2026-11-04) | 294 (every event in the listing ending on/after 2026-12-11; downloaded 2026-12-12) |
 | Restaurants | 51 in 5 areas | **109,260**: every open (`영업/정상`) Seoul general restaurant with coordinates |
-| Nodes / relationships | 503 / — | **110,213 / 572,971** |
+| Nodes / relationships | 503 / 2,797 (facts; plus 8 receipts) | **110,213 / 572,971** |
 | `NEAR` edges (straight line ≤ 1 km) | — | **352,087** |
 | Build time | — | **63.8 s** (from the two CSV files to a checked `.rl` file) |
-| File size | 2.1 MB | **100.3 MB** (not in git) |
+| File size | 2.0 MB | **100.3 MB** (not in git) |
 | Tonight (`queries/01_tonight.cypher`), median of 5 | 5.7–7.5 ms | **237–325 ms** (4 dates, 10 rows each) |
 
 Nodes by label: Place/Restaurant 109,260 · Area 459 · Event 294 · Venue 161 · District 25 · Kind 12 · Source 2.
@@ -111,6 +111,8 @@ A task counts as answered when one of the top 5 answers matches its area, intere
 | Graph has a qualifying pair at all | 3% | 14% |
 | Median seconds per question (fresh process, model load included) | 4.37 | 5.32 |
 
+The task generator and per-task results for this comparison are not in this repository; treat these counts as a measured note, not a replayable benchmark.
+
 Most misses on the scale store (83 of 93) are tasks where no event in the listing matches the area and interest on
 that evening. Restaurants are not what limits the answers. The listing has 294 current events for all of Seoul. Two
 things differ from the demo run:
@@ -134,6 +136,8 @@ things differ from the demo run:
 - The store (100 MB) and the raw files (238 MB) are not in git. The script rebuilds them.
 
 ## Reproduce
+
+`verify` and `build` need the raw files from `download` first; `build` also needs `pyproj`.
 
 ```
 pip install -r requirements.txt -r requirements-embed.txt pyproj

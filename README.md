@@ -6,7 +6,7 @@
 
 **The problem:** Seoul's event and restaurant listings are scattered, mostly in Korean, and often out of date. Visitors tell us this at TripPups meetups and in our WhatsApp group.
 
-**What Golmok does:** Ask "what can I do tonight?" and Golmok suggests an evening event and a long-running local restaurant nearby, with official sources. When a listing changes, Golmok checks it again and suggests another route. In our demo, one walk goes from 23 to 28 estimated minutes. Restaurant hours remain unknown.
+**What Golmok does:** Ask "what can I do tonight?" and Golmok suggests an evening event and a long-running local restaurant nearby, with official sources. When an official page no longer matches the listing, Golmok records a receipt and suggests another route. In the demo, an outdated concert drops out and the walk to Gwanghwamun Market grows from 23 to 28 estimated minutes. Restaurant hours remain unknown.
 
 **[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
@@ -14,13 +14,13 @@
 
 - **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
 - **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results.
-- **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; the same pipeline loads all 109,260 open Seoul restaurants with coordinates into one Relate file in about a minute.
-- **Check it yourself:** One Relate file runs the same queries through the command line, AI tools and browser. You can check every answer yourself.
+- **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; a separate script loads all 109,260 open Seoul restaurants with coordinates into one Relate file with the same schema in about a minute.
+- **Check it yourself:** The command line, AI agents (over MCP) and the browser all run the same queries on one Relate file, so you can check any answer.
 - **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots. No agreement or endorsement yet.
 
 ### All of Seoul, one file
 
-The demo is curated so every step can be checked by hand. The same pipeline also builds a separate Seoul-wide file from public data downloaded on 2026-12-12:
+The demo is curated so every step can be checked by hand. A separate script uses the same schema and queries to build a Seoul-wide file from public data downloaded on 2026-12-12:
 
 | | Seoul-wide store |
 |---|---|
@@ -28,7 +28,7 @@ The demo is curated so every step can be checked by hand. The same pipeline also
 | One Relate file | 110,213 nodes, 572,971 relationships; 100.3 MB, built in 63.8 s |
 | Tonight query | 237-325 ms, median of five runs on each of four dates, on one Windows laptop |
 
-Read-only, `--safe` MCP also returns Tonight answers and refuses unbounded reads. Hongdae now has an answer: Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away.
+Over read-only `--safe` MCP, the Seoul-wide file still answers Tonight and refuses unbounded reads. On the Seoul-wide store (not the demo or the website), a Tonight search within 2 km of Hongdae now finds an answer: Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away.
 
 The bottleneck is events, not restaurants: Seoul's official listing has 294 current events. [Measurements and details](docs/scale.md).
 
@@ -50,9 +50,9 @@ Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the br
 
 Our TripPups WhatsApp community of foreign residents and visitors in Seoul (Nov 2026, redacted): 'the cinema website is all in Korean so I couldn't [book]'; 'language barrier'; 'too many services require a Korean phone number'.
 
-Golmok addresses Korean-only, out-of-date listings by helping visitors find what's on and where to eat, in English, with sources; booking and Korean phone-number barriers are out of scope for now.
+Golmok tackles the first part of this: finding what's on and where to eat, in English, with sources. Booking and Korean phone-number barriers are out of scope for now.
 
-Golmok started during the contest period; this Relate implementation began on 2026-12-11. We claim no measured outcomes from the early visitor tests. The Hongdae booth (2026-11-01) was TripPups field work. Photos are our own and are used with the consent of the people shown; the Sinchon Station police campaign (2026-11-28) photo is used with consent, without blur.
+Golmok started during the contest period; this Relate implementation began on 2026-12-11. We claim no measured outcomes from the early visitor tests. The Hongdae booth (2026-11-01) was TripPups field work. All photos are ours and used with the consent of the people shown. Faces in the Sinchon Station police campaign photo (2026-11-28) are left unblurred, with consent.
 
 | | |
 |---|---|
@@ -63,17 +63,17 @@ Golmok started during the contest period; this Relate implementation began on 20
 | ![Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
 | Campaign with local police for foreign visitors, Sinchon Station (2026-11-28) | |
 
-The five anonymized composite personas draw on the foreign visitors at our MMCA meetup. In the agent-run scenarios, three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed. The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
+The five anonymized composite personas draw on the foreign visitors at our MMCA meetup. In the agent-run scenarios, three returned event-and-restaurant candidates, DDP returned an event only, and Hongdae failed on the curated demo store (demo date 2026-12-11). The separate Seoul-wide store now has a Hongdae answer; see [All of Seoul, one file](#all-of-seoul-one-file). The source pages remain Korean-only, and restaurant hours and booking requirements remain unknown.
 
 [Five-persona summary and run limitations](docs/user-scenarios.md) · [Full CSV](docs/personas.csv).
 
-In December 2026 we also mocked up GolmokCall at the Seoul night-economy hackathon "Dopamine Seoul 24", connecting night events to fictional alley shops. It needs exactly the data layer Golmok provides. For DDP, the nearest long-running restaurant in this subset, Ojangdong Heungnamjip (오장동흥남집, licensed 1968), is 882 m away: about 13 estimated walking minutes, outside Tonight's 10-minute rule.
+In December 2026 we also mocked up GolmokCall at the Seoul night-economy hackathon "Dopamine Seoul 24", connecting night events to fictional alley shops. Golmok is the data layer it was missing. For DDP, the nearest long-running restaurant in this subset, Ojangdong Heungnamjip (오장동흥남집, licensed 1968), is 882 m away: about 13 estimated walking minutes, outside Tonight's 10-minute rule.
 
 **What's next**
 
-- Bring the Seoul-wide store to the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with Hongdae at night, where the curated demo has no answer but the Seoul-wide store does. No agreement or endorsement yet.
+- Bring the Seoul-wide store to the visitor pilots we're in talks about with the Seoul Metropolitan Government and Mapo Police Station, starting with Hongdae at night, where the curated demo store has no answer on the demo date (2026-12-11), but the separate Seoul-wide store does. No agreement or endorsement yet.
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
-- Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
+- Offer Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
 ## Evidence index
 
@@ -236,7 +236,7 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 
 ### Why this data scope
 
-For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answers under these rules on the demo date (2026-12-11); the next step is to extend coverage district by district.
+For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. TripPups collection provides a focused starting point in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae rather than Seoul-wide restaurant coverage. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. In the curated demo store, Hongdae has no Tonight answer on the demo date (2026-12-11). The separate Seoul-wide store does have one (see [All of Seoul, one file](#all-of-seoul-one-file)); the next step is to bring that coverage to the demo and the website.
 
 - **Data.** Event snapshot **2026-11-04**; demo date **2026-12-11**, passed as `$date`. 503 fact nodes + 8 verification
   nodes; 51 restaurants in five Seoul areas. Restaurant hours are unknown. Walks use straight-line estimates.
@@ -252,7 +252,7 @@ For 'tonight, on foot', Tonight looks for an evening event and a restaurant lice
   prose failures.
 - **Agent sessions.** Both were re-recorded with current notes and guard, separately from the historical bench.
   The verifier's 3 new receipts exist only on its disposable store copy; the published graph is unchanged.
-- **Users.** Earlier-version in-person test records were lost. The current build has [5 agent-run composite personas](docs/user-scenarios.md), not measured visitor data: three event-and-restaurant candidates, one event-only result outside the dinner walk rule, and one Hongdae failure. The [participant protocol](docs/user-validation.md) is the next step.
+- **Users.** Earlier-version in-person test records were lost. The current build has [5 agent-run composite personas](docs/user-scenarios.md), not measured visitor data: three event-and-restaurant candidates, one event-only result outside the dinner walk rule, and one Hongdae failure on the curated demo store (demo date 2026-12-11). The separate Seoul-wide store does have a Hongdae answer. The [participant protocol](docs/user-validation.md) is the next step.
 
 ## Use case
 
@@ -634,7 +634,7 @@ UI shows the same note next to these links.
 
 ## Project timeline and prior work
 
-Golmok started during the contest period. An early Golmok prototype was tested with foreign visitors on 2026-11-22 (MMCA meetup) and 2026-11-25 (Sindang); those records were lost. This Relate implementation (this repository) began on 2026-12-11.
+Golmok started during the contest period. An early Golmok prototype was tested with foreign visitors on 2026-11-22 (MMCA meetup) and 2026-11-25 (Sindang); those records were lost. This Relate implementation (this repository) began on 2026-12-11. No prototype code is in this repository.
 
 The first commit in this repository is 2026-12-11 11:39 KST. The history is short and dense because Claude Code agents worked in parallel
 worktrees (core and web UI) and committed after each working step, and the branches were then merged; many

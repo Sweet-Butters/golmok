@@ -1,12 +1,13 @@
 # Data sources and licenses
 
-Golmok contains a filtered subset of public data. Terms below were read on the dataset pages on 2026-12-11.
+Golmok contains a filtered subset of public data. Terms for the demo subset were read on the dataset pages on 2026-12-11. The Seoul-wide source added on 2026-12-12 is listed separately below.
 The MIT license in `LICENSE` covers the code only. The data keeps the terms of its source.
 
 | Data in the graph | Source | Provider | Terms (quoted from the page) | Retrieved |
 |---|---|---|---|---|
 | 209 cultural events: Korean title, kind, dates, schedule, venue, district, free/paid, coordinates, official page link | [서울시 문화행사 정보 (OA-23041)](https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), Seoul Open Data Plaza | Seoul Metropolitan Government | 공공누리 1유형: 출처표시 (상업적 이용 및 변경 가능) — KOGL Type 1, attribution | 2026-11-04 |
 | Restaurant name, address, coordinates, licence date, category | [행정안전부_식품_일반음식점 (15045016)](https://www.data.go.kr/data/15045016/fileData.do), files served from file.localdata.go.kr | Ministry of the Interior and Safety | 이용허락범위 제한 없음 (no restriction) | 2026-09-12/13 |
+| Seoul-wide scale store only (not committed; samples in `data/scale/results.json`): restaurant name, address, coordinates, licence date, status | [서울시 일반음식점 인허가 정보 (OA-16094)](https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do), Seoul Open Data Plaza | Seoul Metropolitan Government (LOCALDATA) | as shown on the dataset page | 2026-12-12 |
 | Attraction names (Korean/English), English address | [한국관광공사_영문 관광정보서비스_GW (15101753)](https://www.data.go.kr/data/15101753/openapi.do) and [국문 관광정보 서비스_GW (15101578)](https://www.data.go.kr/data/15101578/openapi.do) (TourAPI) | Korea Tourism Organization | 이용허락범위 제한 없음. Images carry KOGL 1/3; **no images are used** | 2026-09-16 |
 | "Baeknyeon Gage" (century store) designation | [소상공인시장진흥공단_전국 백년가게 지정리스트 (15132695)](https://www.data.go.kr/data/15132695/fileData.do) | Small Enterprise and Market Service | 이용허락범위 제한 없음 | 2026-09-12/13 |
 | A few attraction names | english.visitseoul.net, english.visitkorea.or.kr, www.heritage.go.kr, mediahub.seoul.go.kr, www.chuncheon.go.kr official pages | Seoul Tourism Organization, Korea Tourism Organization, Korea Heritage Service, Seoul, Chuncheon | Names of places only (facts); each page is linked as a `Source` node | 2026-09-13 |
