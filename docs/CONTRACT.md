@@ -128,7 +128,8 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
   Round 3: every event reached on the way (not the start) must be on in the evening of `$date`, by the same rule
   as `tonight` (the weekday's latest listed time is after 18:00, or `"?"`). `schedule {text, runsUntil}` is set on
   each answer. Ties are broken by the node ids on the path, so CLI, MCP and WASM return the same rows in the same
-  order (3 rows on 2026-12-11; the 18:00-closing museum is gone).
+  order (2 rows on 2026-12-11 with receipts applied; the 18:00-closing museum and the receipt-excluded
+  Seoul Plaza concert are gone).
 - Staleness is per source: `Source.props.recheckDays` in `graph.json` (event listings 14, licence records 365,
   tourism data and official pages 180). A fact is stale when `retrievedOn` is older than that before the date.
 
