@@ -1,0 +1,52 @@
+# Data sources and licenses
+
+Golmok contains a filtered subset of public data. Terms below were read on the dataset pages on 2026-12-11.
+The MIT license in `LICENSE` covers the code only. The data keeps the terms of its source.
+
+| Data in the graph | Source | Provider | Terms (quoted from the page) | Retrieved |
+|---|---|---|---|---|
+| 209 cultural events: Korean title, kind, dates, schedule, venue, district, free/paid, coordinates, official page link | [서울시 문화행사 정보 (OA-23041)](https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), Seoul Open Data Plaza | Seoul Metropolitan Government | 공공누리 1유형: 출처표시 (상업적 이용 및 변경 가능) — KOGL Type 1, attribution | 2026-11-04 |
+| Restaurant name, address, coordinates, licence date, category | [행정안전부_식품_일반음식점 (15045016)](https://www.data.go.kr/data/15045016/fileData.do), files served from file.localdata.go.kr | Ministry of the Interior and Safety | 이용허락범위 제한 없음 (no restriction) | 2026-09-12/13 |
+| Attraction names (Korean/English), English address | [한국관광공사_영문 관광정보서비스_GW (15101753)](https://www.data.go.kr/data/15101753/openapi.do) and [국문 관광정보 서비스_GW (15101578)](https://www.data.go.kr/data/15101578/openapi.do) (TourAPI) | Korea Tourism Organization | 이용허락범위 제한 없음. Images carry KOGL 1/3; **no images are used** | 2026-09-16 |
+| "Baeknyeon Gage" (century store) designation | [소상공인시장진흥공단_전국 백년가게 지정리스트 (15132695)](https://www.data.go.kr/data/15132695/fileData.do) | Small Enterprise and Market Service | 이용허락범위 제한 없음 | 2026-09-12/13 |
+| A few attraction names | english.visitseoul.net, english.visitkorea.or.kr, www.heritage.go.kr, mediahub.seoul.go.kr, www.chuncheon.go.kr official pages | Seoul Tourism Organization, Korea Tourism Organization, Korea Heritage Service, Seoul, Chuncheon | Names of places only (facts); each page is linked as a `Source` node | 2026-09-13 |
+
+Attribution: 이 프로젝트는 서울특별시 "서울시 문화행사 정보"(공공누리 제1유형)를 이용했습니다. This project uses
+"Seoul cultural events" by the Seoul Metropolitan Government, KOGL Type 1.
+
+The licence data is published at data.go.kr. The per-district download links on file.localdata.go.kr that
+the `Source` nodes point to are the ones used at collection time; localdata.go.kr did not answer when checked
+on 2026-12-11, so they may no longer resolve.
+
+## How the subset was made (`scripts/export_source.py`)
+
+The data was collected in September–November 2026 for the author's earlier travel project (TripPups).
+Each place record there lists its sources and which fields each source supplied. The export keeps a field
+only if a source on a public-sector domain supplied it:
+`data.go.kr`, `localdata.go.kr`, `*.seoul.go.kr`, `visitseoul.net`, `visitkorea.or.kr`, `heritage.go.kr`, `chuncheon.go.kr`.
+
+Dropped entirely:
+- every field that came from Naver Place or Kakao Map (opening hours, menus, prices, tips, foreigner-friendliness,
+  and coordinates for 12 attractions), and their URLs; they are not `Source` nodes either;
+- the 7 place records marked `sample`, and 2 places with no public-sourced name;
+- the "Seoul Oraegage" designation (from oraegage.co.kr, not on the allow-list);
+- licence management numbers, free-text tips, photos, and course notes;
+- anything from news or university pages.
+
+Result: 209 events, 99 places (54 restaurants, 45 attractions; 87 with public coordinates), 2 courses.
+The two walking courses (stop order) are the author's own curation from the earlier project; only stops that
+survived the filter are kept.
+
+## Derived values (computed by Golmok, not from a source)
+- `Event.name` (English label "<kind> at <venue>"), `nameRomanized`, and romanized names for places without an
+  official English name: letter-by-letter Revised Romanization, no sound-change rules.
+- `yearsInBusiness`: whole years from the licence date to 2026-12-11.
+- `NEAR {meters, walkMin}`: straight-line distance (`point.distance`) up to 700 m; `walkMin = ceil(meters / 70)`.
+- `SIMILAR_TO {score}`: top-3 cosine neighbours from local embeddings
+  (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, Apache-2.0).
+
+## Known gaps
+- This is a snapshot. Event data was retrieved on 2026-11-04 and is not refreshed; queries use the fixed date 2026-12-11.
+- No English event titles exist in the source; `englishInfo` was empty for all 209 events.
+- Restaurants were picked as long-running ones in a few central areas (Euljiro, Myeongdong, Namdaemun, Sinchon, Hongdae),
+  so `NEAR` results cluster there.
