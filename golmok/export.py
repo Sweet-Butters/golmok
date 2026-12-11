@@ -209,9 +209,9 @@ QUESTIONS = [
      "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
      q_audit),
     ("walk_chain", "Evening walk (multi-hop)", "05_walk_chain.cypher",
-     "Starting from the DDP night light show, which other events on this evening can I reach on foot through decades-old "
-     "restaurants, one leg at a time (1-3 legs, each walk 15 minutes or less), with the source of every stop?",
-     "DDP 야간 행사에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 15분 이하, 1~3구간) 갈 수 있는 오늘 저녁 행사, 경로 전체 출처 포함",
+     "Starting from the SeMA Seosomun exhibition, which other events on that day can I reach on foot through decades-old "
+     "restaurants, one leg at a time (1-3 legs, each walk 10 minutes or less), with the source of every stop?",
+     "서울시립미술관 서소문본관 전시에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 10분 이하, 1~3구간) 갈 수 있는 그날의 행사, 경로 전체 출처 포함",
      q_walk),
 ]
 
