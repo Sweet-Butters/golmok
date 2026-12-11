@@ -1,7 +1,7 @@
 # Golmok web UI
 
 Golmok is a Seoul local-context graph: events → venue → walkable long-running (30+ years) restaurants → sources. It lives in one Relate file (`data/golmok.rl`), and AI agents use it through MCP.
-This folder is the static site for the graph. It only renders JSON files exported from that store. It never talks to Relate and never computes answers itself.
+This folder is the static site for the graph. The answers it shows are JSON exported from that store by `python -m golmok export`. The "Run live" button (and the Cypher console) also runs Cypher in the browser on Relate WASM: it rebuilds `graph.json` (and, when present, the embeddings in `vectors.json`) in an in-memory Relate store and runs the same query text with the same `$date` parameters. It does not open `data/golmok.rl` itself. Event data is a snapshot retrieved 2026-11-04; the demo date is 2026-12-11.
 
 Stack: Vite + vanilla TypeScript, Cytoscape.js (graph), Leaflet + OpenStreetMap tiles (map). There is no server.
 
@@ -20,7 +20,7 @@ npm run preview    # serves dist/ on http://localhost:4173
 
 ## Screens
 
-- **Header**: "Golmok: Seoul tonight, with receipts." plus the elevator pitch, and badges for the Relate version, mode, store path and node/relationship counts. A red MOCK badge appears while the data is mock.
+- **Header**: "Golmok: Seoul tonight, with receipts." plus the elevator pitch, and badges for the Relate version, mode, store path and node/relationship counts. (A MOCK badge appears only if a file carries `"mock": true`, which the committed real data does not.)
 - **With vs without** (opening view, from `bench.json`): the same questions asked of Claude Code with and without the Golmok MCP server. It shows the average score, pass counts for each check (`ongoing`, `oldRestaurant`, `publicSource`, `verified`) and one example answer pair. A footnote states that the checks favour the Golmok arm by design: they measure checkability, not general knowledge.
 - **Question cards** (`tonight`, `extend_course`, `trust_audit`): the question in English and Korean, query time and ranked answers. Each answer card shows:
   - the kind in English and the English or romanized name, with the Korean original next to it;
@@ -31,23 +31,20 @@ npm run preview    # serves dist/ on http://localhost:4173
 - **Receipts**: for the selected answer, every source with its publisher, retrieval date and age against that source's re-check period, plus the node it backs. When `sources[].fields` is present, the panel also lists which facts came from that source. Without `fields`, that list is hidden.
 - **Map**: the path nodes that have lat/lon, numbered in hop order. Each `NEAR` walk is drawn as an animated line labelled with its walk time.
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
-  - **▶ Run live in your browser** loads `graph.json` into an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher. It shows the live row count and timing next to the exported ones. On the real data, all 3 queries return the same number of rows as the export. Loading takes about 0.4 s and each query about 15 ms.
+  - **▶ Run live in your browser** loads `graph.json` into an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher. It shows the live row count and timing next to the exported ones. It reports the measured load and query times next to the exported ones rather than promising a number; load time depends on the machine and grows with the graph (now 503 nodes, 2,797 relationships), and the WASM bundle (about 9.5 MB) downloads only on the first click.
 - **Sources & trust audit**: one row per (answer, source) pair, with the facts that source supplied, its URL, publisher, `retrievedOn`, age and status.
 - **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. **▶ Replay** reveals the steps one by one, for filming.
 - **How it uses Relate**: the pipeline in six steps, plus facts from `meta.json`.
 
 Keys: `1` `2` `3` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
 
-## Data: from mock to real
+## Data
 
 The UI reads these files in `web/public/data/` (shapes in `docs/CONTRACT.md`):
-`graph.json`, `questions.json`, `meta.json`, plus the optional `mcp_session.json` and `bench.json`.
-
-The files committed on this branch are **mock** data, made by `node scripts/make-mock.mjs`. All names in them are fictional, and each file has `"mock": true` at the top level, which turns on the MOCK badge, the banner and a "MOCK NUMBERS" ribbon on the benchmark. The mock Cypher also runs in the live WASM button.
-
-To switch to real data:
-1. The core runs `python -m golmok export`. It overwrites the files and leaves out `"mock"`. When the core branch is merged, these files are replaced.
-2. Run `npm run build`. The validator checks the files against the contract, and the site rebuilds.
+`graph.json`, `questions.json`, `meta.json`, plus the optional `mcp_session.json`, `bench.json` and `vectors.json`.
+They are real data exported from `data/golmok.rl`. To refresh them: run `python -m golmok export` in the repo root,
+then `npm run build` (the validator checks the files against the contract). `scripts/make-mock.mjs` can still write
+fictional mock files (`"mock": true`) for UI work without the core; do not commit them.
 
 ### bench.json (optional; shape owned by the core contract)
 
@@ -59,6 +56,7 @@ To switch to real data:
    "with":    {"answerText": "...", "score": 1.0, "checks": {"ongoing": true,  "oldRestaurant": true,  "publicSource": true,  "verified": true}}}],
  "summary": {"withoutAvg": 0.225, "withAvg": 0.9, "n": 10}}
 ```
+- Round 2 adds an optional third arm `flat` per question (same shape as `with`), `summary.flatAvg`, `arms`, and `notes` (abstention credit, over-answered questions); see `docs/CONTRACT.md`.
 - `score` is the share of checks passed (0 to 1).
 - A `checks` value of `null` means the check does not apply. Pass counts are computed per check over the non-null values.
 - The example pair shown is the first question where `with` scores 1 and `without` scores 0.

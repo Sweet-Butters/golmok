@@ -37,20 +37,33 @@ Dropped entirely:
 - licence management numbers, free-text tips, photos, and course notes;
 - anything from news or university pages.
 
-Result: 209 events, 99 places (54 restaurants, 45 attractions; 87 with public coordinates), 2 courses.
-The two walking courses (stop order) are the author's own curation from the earlier project; only stops that
-survived the filter are kept.
+Result in `data/source`: 209 events, 99 places (54 restaurants, 45 attractions; 87 with public coordinates), 2 courses.
+The graph leaves out the 9 places in Chuncheon and on Nami Island (Gangwon-do, outside Seoul), so it holds
+90 places (51 restaurants, 39 attractions). The two walking courses (title, theme, stop order) are the author's
+own curation from the earlier project; only stops that survived the filter are kept. Their `Source` is the
+committed course file itself (kind "author curation"), not a public record.
 
 ## Derived values (computed by Golmok, not from a source)
-- `Event.name` (English label "<kind> at <venue>"), `nameRomanized`, and romanized names for places without an
-  official English name: letter-by-letter Revised Romanization, no sound-change rules.
+- English names: `nameEn` on events, venues and places that have no public-sourced English name were
+  machine-translated once with `claude -p` (`scripts/translate_names.py` → `data/source/names_en.json`) and carry
+  `nameEnSource: "machine-translated"`. TourAPI / Visit Seoul names carry `"public source"`. `nameRomanized`:
+  letter-by-letter Revised Romanization, no sound-change rules.
+- Venues: rooms that share one coordinate in the listing are one `Venue` (182 room strings → 143 buildings); the
+  Korean building name was picked from those room strings by `claude -p` and the room strings are kept in `rooms`.
+- `Event.latestTimeByDay`: Monday..Sunday, the latest time the listing's free-text `schedule` gives for each
+  weekday, `"-"` for days not listed or closed and `"?"` for days listed without a time; parsed by
+  `golmok.common.parse_schedule` (heuristic; the raw `schedule` text is kept next to it).
 - `yearsInBusiness`: whole years from the licence date to 2026-12-11.
-- `NEAR {meters, walkMin}`: straight-line distance (`point.distance`) up to 700 m; `walkMin = ceil(meters / 70)`.
+- `NEAR {meters, walkMin}`: straight-line distance (`point.distance`) up to 1,000 m; `walkMin = ceil(meters / 70)`.
 - `SIMILAR_TO {score}`: top-3 cosine neighbours from local embeddings
   (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, Apache-2.0).
 
 ## Known gaps
-- This is a snapshot. Event data was retrieved on 2026-11-04 and is not refreshed; queries use the fixed date 2026-12-11.
+- This is a snapshot. Event listings were retrieved on 2026-11-04 and are not refreshed. The demo date is
+  2026-12-11; every query takes the date as the `$date` parameter (defaults in `queries/params.json`).
+- No opening hours, menus, prices or reservations for places (those came only from platforms and were removed).
+- DDP: the nearest restaurant licensed 30+ years ago in this public subset is 881 m away (Ojang-dong); there are no
+  public-sourced restaurants right next to DDP in the data we collected, and we did not add any.
 - No English event titles exist in the source; `englishInfo` was empty for all 209 events.
 - Restaurants were picked as long-running ones in a few central areas (Euljiro, Myeongdong, Namdaemun, Sinchon, Hongdae),
   so `NEAR` results cluster there.

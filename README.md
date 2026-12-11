@@ -2,15 +2,19 @@
 
 **Golmok: Seoul tonight, with receipts.**
 
-**Live demo:** https://golmok-seoul.vercel.app (no install; the "Run live in your browser" button runs the same Cypher on Relate WASM)
+**Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" rebuilds the exported graph in
+Relate WASM and runs the same Cypher). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
 
-Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and you get a confident answer you can't check.
-Golmok joins 209 Seoul Open Data events, 99 places from government licence and tourism records, walking distances,
-and the source of every field into one committed Relate file, so Claude Code answers over Relate's built-in MCP with
-a path: event, venue, a restaurant licensed in 1973 two minutes' walk away, and the public record each fact came from.
-If a fact has no open source, it is not in the graph and the agent says it doesn't know.
-In our 10-question test (Claude Code, one run each), Claude with Golmok cited a public record in 10/10 answers
-and every claim checked out against the graph in 8/10; without it (no web access), Claude declined all 10 and cited none.
+> **Data date.** The event listings are a snapshot of Seoul Open Data (OA-23041) **retrieved 2026-11-04**. The demo
+> date is **2026-12-11** (a Friday). Every query takes the date as a `$date` parameter (defaults in
+> `queries/params.json`), so you can ask about another day, but the listings will not be newer than the snapshot.
+
+Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and it either guesses or declines.
+Golmok joins 209 Seoul Open Data event listings, 90 Seoul places from government licence and tourism records,
+walking distances, and the source of every field into one committed Relate file, so Claude Code answers over
+Relate's built-in MCP with a path: event, venue, a restaurant licensed in 1973 two minutes' walk away, and the
+public record each fact came from. If a fact has no open source, it is not in the graph and the agent says it
+doesn't know. Results of our 10-question test, including where the graph did not help, are [below](#does-it-help-a-10-question-bench).
 
 "Golmok" (골목) means alley, where these places are.
 
@@ -29,11 +33,40 @@ The first answer to "tonight" joins four relationships around one event, all rea
 ```
 
 A flat search can find the exhibition or the restaurant. Only the joins tell you they are 89 m apart, that the
-restaurant has a 53-year-old licence, and which government file says so.
+restaurant has a 53-year-old licence, and which government file says so. Our flat-file bench arm (same records,
+no graph) tests how much that matters; see the bench.
+
+### Why a graph, not SQL
+
+One query is genuinely awkward in SQL: an **evening walk** (`queries/05_walk_chain.cypher`). From one event, hop on
+foot through decades-old restaurants to other events that are on that evening, 1 to 3 legs, each walk at most
+10 minutes, and return every hop's source:
+
+```cypher
+MATCH p = (start)
+      ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)
+         WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin
+           AND duration.between(r.licensedSince, day).years >= 30
+           AND b.startDate <= day AND day <= b.endDate
+           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'){1,3}
+      (end:Event)
+...
+RETURN [x IN nodes(p) | {id: x.id, receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source) RETURN … }}] AS hops
+```
+
+The quantified path pattern `( … ){1,3}` repeats a two-relationship leg with its own per-leg filters. In SQL the
+same thing is a `WITH RECURSIVE` CTE over a `near(event_id, place_id, walk_min)` table joined to itself through the
+place, with a depth counter, an array of visited events to stop cycles, the weekday check repeated on every step,
+then a second pass that unnests the path array and joins `sourced_from` per hop. That is doable (about 40 lines in
+Postgres), not impossible. What the graph buys is that the leg is written once, as the shape you mean, and the
+receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is two legs from the
+Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot) and no single leg
+reaches it. Honest limits: the graph is small (503 nodes), most questions here are 1–2 hops, and `NEAR` is a
+precomputed straight-line join (up to 1,000 m), which a SQL table could hold just as well.
 
 ## Why we built this
 
-We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant next door are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts.
+We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant next door are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is a 13-minute walk from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968) and three other Ojang-dong naengmyeon and galbi restaurants licensed 1967–1990. Nothing older than 30 years in our public licence subset is closer than 881 m to DDP.
 
 | | |
 |---|---|
@@ -53,38 +86,59 @@ Photos are our own and are used with the consent of the people shown. Next, we w
 - **Relationships that matter:** `HELD_AT`, `NEAR {meters, walkMin}`, `IN_DISTRICT`, `HAS_STOP`,
   `SOURCED_FROM {retrievedOn, fields}`, `SIMILAR_TO {score}`.
 
-Three fixed questions show it (all in `queries/`, all run without an embedding model):
+Four fixed questions show it in the web view (all in `queries/`, all run without an embedding model, all take `$date`):
 
 | Question | Graph path |
 |---|---|
-| **Tonight:** a free exhibition or traditional-music event on 2026-12-11, plus a restaurant licensed 30+ years ago within a 7-minute walk, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
-| **Extend a course:** what is on this week that fits one of the two walking courses? | `Course -HAS_STOP-> Place -IN_AREA-> Area -PART_OF-> District <-IN_DISTRICT- Venue <-HELD_AT- Event`, or `Course -HAS_STOP-> Place <-NEAR- past Event -SIMILAR_TO-> Event (this week)` |
-| **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
+| **Tonight:** free events on that evening (by each event's own weekly schedule), plus restaurants licensed 30+ years earlier within a 10-minute walk, at most two per event, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
+| **Extend a course:** what is on this week within a 1,200 m walk of a stop on one of the two walking courses? | `Course -HAS_STOP-> Place`, `point.distance(stop, venue) <= 1200`, `Venue <-HELD_AT- Event`, optionally `stop <-NEAR- past Event -SIMILAR_TO-> Event` |
+| **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180, course curation 365)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
+| **Evening walk (multi-hop):** from one event, which other events on that evening can I reach on foot through decades-old restaurants (1–3 legs)? | quantified path `((Event)-[:NEAR]->(Restaurant)<-[:NEAR]-(Event)){1,3}`, with `SOURCED_FROM` receipts for every hop |
+
+On 2026-12-11, "Tonight" returns 4 different events (SeMA exhibition until 21:00, Seoul Plaza concert until
+19:30, Seoul Lantern Festival and Gwanghwamun Market until 23:00) with 2 restaurants each. "Extend a course"
+returns 3 events, all in Mapo-gu, 980–1,150 m from a Sinchon or Hongdae course stop; that is all the listing has
+within a walk of those stops that week. Two more queries: `04_more_like_this.cypher` (vector `SEARCH` from a stored
+embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"`).
 
 ## Does it help? A 10-question bench
 
-`bench/` runs the same 10 questions through Claude Code (`claude -p`, Claude Opus 5.5) twice: without any MCP
-server, and with the `golmok` MCP server. Web search, web fetch, files and shell are off in both. `bench/score.py`
-checks each answer against `data/golmok.rl`. Measured on 2026-12-11; full table and caveats in
-[bench/results.md](bench/results.md), raw answers in `bench/runs/`.
+`bench/` runs the same 10 questions through Claude Code (`claude -p`, Claude Opus 5.5) in three arms, one run each:
+**without** any tools, **with** the `golmok` MCP server, and **flat**: the same records the graph is built from,
+as JSON and CSV files the agent can Read and Grep (no graph, no shell, no precomputed distances), with the same
+"cite sources, say unknown" rules. Web search and fetch are off in all three. `bench/score.py` checks each answer
+against `data/golmok.rl`. Full table and caveats in [bench/results.md](bench/results.md), raw answers in `bench/runs/`.
 
-| Check (10 questions) | Without Golmok | With Golmok |
-|---|---:|---:|
-| Event is on that day (in the Seoul Open Data listing) | 3/10 | 9/10 |
-| Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 |
-| Cites a public-sector URL | 0/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 8/10 |
-| Average score (0–1) | 0.225 | 0.9 |
+| Check (10 questions) | Without (no tools) | With Golmok (graph, MCP) | Flat files (same data) |
+|---|---:|---:|---:|
+| Event is on that day (date range and weekday in its schedule) | 3/10 | 9/10 | 10/10 |
+| Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
+| Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
+| Every claim checks out against the graph | 3/10 | 8/10 | 6/10 |
+| Average score (0–1) | 0.225 | 0.9 | 0.875 |
+| Mean tool calls / seconds / cost per answer | 0 / 16 s / $0.20 | 5.2 / 25 s / $0.30 | 4.9 / 28 s / $0.37 |
 
-Without Golmok, Claude declined all 10; its 3 passes are the questions the graph cannot answer either, where
-declining counts as correct. The checks measure whether a claim traces to a public record in this graph, so
-they favour Golmok by design. Re-score the committed answers: `python bench/score.py`. Re-run the questions
-(needs a signed-in `claude` CLI and the `relate` CLI; uses paid Claude usage): `python bench/run_bench.py`.
+What this does and does not show:
+- **Data, not the graph, is most of the gain.** Given the same records as flat files, Claude scored 0.875 against
+  0.9 with the graph. On 10 questions with one run each, that difference is noise. The graph's measurable edge
+  here is small: 2 more answers fully verified and somewhat cheaper answers. The flat arm's two misses: in b05 it
+  paired a Myeongdong restaurant with an exhibition more than 10 minutes' walk away (it estimated distance from
+  coordinates by hand), and in b08 it declined correctly but also pointed to the bare culture.seoul.go.kr home
+  page, which the strict URL check counts as an uncheckable citation. We report it as measured.
+- **The without arm's 0.225 is all abstention credit.** It declined all 10; its passes are the 3 questions
+  (b06–b08) that the graph cannot answer either, where declining is scored as correct.
+- **Both data arms over-answered.** With Golmok, Claude declined only 1 of those 3 unanswerable questions (b08);
+  on b06 and b07 it recommended a restaurant outside the walk limit or without a fitting event. The flat arm did
+  the same on b06 and b07. `AGENT_NOTES.md` now tells the agent to stop when nothing fits (not re-run).
+- The checks measure whether a claim traces to a public record in this graph, so they favour the data arms by
+  design. The with and without runs were recorded on the first build (same records) and re-scored with the
+  weekday-aware check. Re-score: `python bench/score.py`. Re-run (paid Claude usage, about $3.70 for the flat arm):
+  `python bench/run_bench.py --arms without,with,flat`.
 
 ## How it uses Relate
 
 - **Mode:** single file
-- **Path to the store:** `data/golmok.rl` (1.9 MB, committed)
+- **Path to the store:** `data/golmok.rl` (2.0 MB, committed)
 - **Why this mode:** the deliverable is one context file an agent can be handed. A single file
   commits cleanly to git, so you can query the graph right after cloning, with no build step and
   no database server to run.
@@ -92,8 +146,11 @@ they favour Golmok by design. Re-score the committed answers: `python bench/scor
   - vector `SEARCH` and graph traversal in one Cypher statement, with filters inside `SEARCH`
     (`VECTOR INDEX … WITH [e.free, e.startDate, e.endDate]`);
   - `SEARCH … FOR a.embedding`: a stored vector as the query, so search works with no model at query time;
-  - `point()` and `point.distance` to build `NEAR` edges;
-  - full-text indexes (`event_text`, `place_text`), unique constraints, `date`/`duration` arithmetic;
+  - a Cypher 25 quantified path pattern (`((…)-[:NEAR]->(…)<-[:NEAR]-(…)){1,3}`) with per-leg filters, and
+    `COLLECT {}` subqueries for per-hop receipts (`05_walk_chain.cypher`);
+  - `point()` and `point.distance` to build `NEAR` edges and, at query time, the walk from a course stop to a venue;
+  - full-text `SEARCH … FULLTEXT INDEX event_text` as a keyword entry point (`06_keyword.cypher`);
+  - query parameters (`$date`, …), unique constraints, `date`/`duration` arithmetic, `date.dayOfWeek`;
   - the built-in MCP server (`relate serve --mcp stdio --read-only --safe`);
   - the Python client `relate-db` 1.6.0 (build writes, everything else opens read-only).
 - **Design choice:** kNN results are materialised as `SIMILAR_TO` relationships at build time.
@@ -106,7 +163,7 @@ they favour Golmok by design. Re-score the committed answers: `python bench/scor
 graph LR
   Event -- HELD_AT --> Venue -- IN_DISTRICT --> District
   Event -- OF_KIND --> Kind
-  Event -- "NEAR {meters, walkMin}" --> Place
+  Event -- "NEAR {meters, walkMin} (<= 1,000 m)" --> Place
   Place -- IN_AREA --> Area -- PART_OF --> District
   Place -- HAS_HERITAGE --> Heritage
   Course -- "HAS_STOP {order}" --> Place
@@ -120,16 +177,20 @@ graph LR
 | Node label | Count | | Relationship | Count |
 |---|---:|---|---|---:|
 | Event | 209 | | HELD_AT | 209 |
-| Venue | 182 | | IN_DISTRICT | 182 |
-| District | 26 | | OF_KIND | 209 |
-| Kind | 9 | | NEAR (≤ 700 m) | 412 |
-| Place (54 `:Restaurant`, 45 `:Attraction`) | 99 | | IN_AREA | 99 |
-| Area | 6 | | PART_OF | 6 |
-| Heritage | 1 | | HAS_HERITAGE | 6 |
+| Venue (one per building) | 143 | | IN_DISTRICT | 143 |
+| District | 25 | | OF_KIND | 209 |
+| Kind | 9 | | NEAR (≤ 1,000 m) | 910 |
+| Place (51 `:Restaurant`, 39 `:Attraction`) | 90 | | IN_AREA | 90 |
+| Area | 5 | | PART_OF | 5 |
+| Heritage | 1 | | HAS_HERITAGE | 5 |
 | Course | 2 | | HAS_STOP | 10 |
-| Source | 23 | | SOURCED_FROM | 336 |
-| **Total** | **557** | | SIMILAR_TO (top 3) | 924 |
-| | | | **Total** | **2,393** |
+| Source | 19 | | SOURCED_FROM | 319 |
+| **Total** | **503** | | SIMILAR_TO (top 3) | 897 |
+| | | | **Total** | **2,797** |
+
+Of the 209 listings, 44 run on 2026-12-11 by date range; the rest have ended or not started (it is a snapshot).
+Events carry `latestTimeByDay`, parsed by Golmok from the listing's free-text schedule (weekday and latest time);
+queries use it so a Wednesday-only show is not offered on a Friday. The raw `schedule` text stays on the node.
 
 Indexes: `event_embedding` and `place_embedding` (vector, 384 dims, cosine), `event_text` and
 `place_text` (full-text), and a unique `id` constraint on every label.
@@ -145,27 +206,32 @@ python3 -m venv .venv             # Windows: python -m venv .venv
 . .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1 (if blocked: Set-ExecutionPolicy -Scope Process Bypass)
 pip install -r requirements.txt   # relate-db only; no model download
 python -m golmok stats            # opens data/golmok.rl read-only
-python -m golmok query queries/01_tonight.cypher
+python -m golmok query queries/01_tonight.cypher                       # $date defaults to 2026-12-11
+python -m golmok query queries/01_tonight.cypher --param date=2026-12-12
 python -m unittest -v             # smoke tests
 ```
 
 With the `relate` CLI:
 
 ```bash
-relate query --database data/golmok.rl --read-only < queries/01_tonight.cypher
+relate query --database data/golmok.rl --read-only --param 'date="2026-12-11"' < queries/01_tonight.cypher
+# PowerShell 5.1 drops the inner quotes; write: --param 'date=\"2026-12-11\"'
 ```
 
-(`relate query` matters: plain `relate --database … < file` prints help and exits 0.)
-`python -m golmok query` returns the same 7 rows, one field per line. Expected `relate` output (first rows, trimmed):
+(`relate query` matters: plain `relate --database … < file` prints help and exits 0. `--param` values are JSON, so
+a date string needs its quotes; a missing parameter is an error. Each file's parameters are in `queries/params.json`.)
+`python -m golmok query` returns the same 8 rows, one field per line. Expected `relate` output (first rows, trimmed):
 
 ```
-rows[7]{eventId,eventName,event,kind,venueId,venueName,venue,placeId,restaurant,restaurantKo,years,licensedSince,meters,walkMin,eventSourceId,eventSource,eventPublisher,eventRetrievedOn,eventFields,placeSourceId,placeSource,placeP,...
-  seoul-159756,Exhibition at Seoulsiripmisulgwan Seosomunbongwan,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,v_8672487c,Seoulsiripmisulgwan Seosomunbongwan,서울시립미술관 서소문본관,cheongsongok-namdaemun,Cheongsongok,청송옥,53,1973-03-03,89,2,,...
-  seoul-159756,Exhibition at Seoulsiripmisulgwan Seosomunbongwan,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,v_8672487c,Seoulsiripmisulgwan Seosomunbongwan,서울시립미술관 서소문본관,jinjuhoegwan-namdaemun,Jinjuhoegwan,진주회관,50,1976-10-20,204,,...
+rows[8]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,placeId,restaurant,restaurantKo,restaurantNameSource,years,licensedSince,meters,walkMin,...
+  seoul-159756,[SeMA Seosomun] Lynn Hershman Leeson: My [I]s,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,화-목 10:00~20:00 / 금 10:00~21:00 …,21:00,v_ccb3d259,Seoul Museum of Art Seosomun Main Building,서울시립미술관 서소문본관,cheongsongok-namdaemun,Cheongsongok,청송옥,machine-translated,53,1973-03-03,89,2,...
+  seoul-157652,2026 Culture Flows at Seoul Plaza,2026 문화가 흐르는 서울광장,concert,18:00 ~ 19:30,19:30,v_67eebd92,Seoul Plaza,서울광장,yurim-myeon-namdaemun,Yurim Myeon,주식회사 유림면,machine-translated,53,1973-12-10,186,3,...
 ```
 
-The other queries: `02_extend_course.cypher`, `03_trust_audit.cypher`, and `04_more_like_this.cypher`
-(vector `SEARCH` from a stored embedding, filtered by date inside the search).
+The other queries: `02_extend_course.cypher`, `03_trust_audit.cypher`, `04_more_like_this.cypher` (vector `SEARCH`
+from a stored embedding, filtered by date inside the search), `05_walk_chain.cypher` (quantified path pattern) and
+`06_keyword.cypher` (full-text `SEARCH`). `python scripts/check_mcp.py` runs all six through the MCP server in
+`--safe` mode.
 
 ### Natural-language questions (downloads a 0.22 GB model once)
 
@@ -198,9 +264,15 @@ The repo ships `.mcp.json`, so Claude Code started in the repo folder offers the
 ```
 
 Or register it yourself: `claude mcp add golmok -- relate serve --mcp stdio --database "$(pwd)/data/golmok.rl" --read-only --safe`.
-Tools: `get_schema`, `read_cypher` (no write tool in read-only mode).
-`--safe` refuses any `MATCH … RETURN` without `LIMIT` or an aggregate, even from a known node.
-`CLAUDE.md` tells agents this, and to use `date('2026-12-11')` as today.
+Tools: `get_schema`, `read_cypher` (no write tool in read-only mode; `read_cypher` takes `parameters`).
+What `--safe` refuses, as measured on relate 1.6.0:
+- any read that returns rows without `LIMIT`, including grouped aggregates such as `RETURN s.kind, count(*)`;
+  only a single whole-result aggregate (`RETURN count(*)`) passes without one;
+- `get_schema` with `sample_size: -1` (it reads the whole graph); call it with no arguments or a small sample.
+
+`CLAUDE.md` loads `AGENT_NOTES.md`, which tells agents these rules, the coverage (Seoul only; restaurants in five
+areas; event listings snapshot 2026-11-04; no opening hours, menus, prices or reservations in the graph), to pass
+`{"date": "2026-12-11"}` as a parameter, to use the full-text index for keywords, and to stop when nothing fits.
 
 A real recorded session (Claude Code → `get_schema` → `read_cypher` ×2 → answer with citations, and "Opening time: unknown" because the graph holds no hours) is in
 `web/public/data/mcp_session.json`. To record your own: `scripts/record_mcp_session.sh`.
@@ -210,7 +282,7 @@ A real recorded session (Claude Code → `get_schema` → `read_cypher` ×2 → 
 ```bash
 pip install -r requirements-embed.txt
 python -m golmok build     # data/source/*.json -> data/golmok.rl (about 5 s after the model is cached)
-python -m golmok export    # web/public/data/{graph,questions,meta}.json for the web view
+python -m golmok export    # web/public/data/{graph,questions,meta,vectors}.json for the web view
 ```
 
 The build writes to a temporary store, checks that `SEARCH` finds every vector, closes the writer,
@@ -220,8 +292,10 @@ then moves the file into place. Readers never share the store with a writer.
 
 - `data/golmok.rl` — the single-file Relate store (persistent, committed).
 - `data/source/` — the filtered source JSON the store is built from.
-- `queries/` — the Cypher for each question.
-- `web/public/data/` — JSON exported from the store for the web view.
+- `queries/` — the Cypher for each question; `queries/params.json` — their default parameters.
+- `web/public/data/` — JSON exported from the store for the web view (`vectors.json` holds the embeddings so the
+  browser can rebuild the vector indexes).
+- `data/source/names_en.json` — machine-translated English names (see below).
 
 ## What we removed and why
 
@@ -232,13 +306,16 @@ source supplied it. Every remaining fact is linked to its source in the graph:
 | Publisher (public) | Source pages/files | `SOURCED_FROM` links | Records backed |
 |---|---:|---:|---:|
 | Seoul Open Data Plaza (events, OA-23041) | 1 | 209 | 209 |
-| LOCALDATA licence files (Ministry of the Interior and Safety) | 4 | 56 | 56 |
-| Public Data Portal data.go.kr (TourAPI, century stores) | 3 | 51 | 41 |
-| Visit Seoul (Seoul Tourism Organization) | 5 | 10 | 8 |
+| LOCALDATA licence files (Ministry of the Interior and Safety) | 3 | 51 | 51 |
+| Public Data Portal data.go.kr (TourAPI, century stores) | 3 | 45 | 35 |
+| Visit Seoul (Seoul Tourism Organization) | 5 | 6 | 6 |
 | Seoul Media Hub | 4 | 4 | 4 |
-| VisitKorea (Korea Tourism Organization) | 3 | 3 | 3 |
-| Chuncheon City | 2 | 2 | 2 |
+| VisitKorea (Korea Tourism Organization) | 1 | 1 | 1 |
 | Korea Heritage Service | 1 | 1 | 1 |
+| Golmok author (the two walking courses: title, theme, stop order; `data/source/courses.json`) | 1 | 2 | 2 |
+
+The 9 Chuncheon and Nami Island places (Gangwon-do, outside Seoul) stay in `data/source/places.json` for the
+record but are left out of the graph, so every place in it is in Seoul.
 
 | Removed | How much (of the 108 original place records) | Why |
 |---|---|---|
@@ -264,13 +341,23 @@ Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOU
 - relate-db 1.6.0 and the relate CLI 1.6.0 (Apache-2.0), fastembed 0.9.1 with
   `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` (Apache-2.0), Python 3.13.
 - This project was built with significant AI assistance. I used Claude Code (Anthropic) agents to research
-  Relate, review the plan, write most of the Python and Cypher, and draft this README. I chose the use case,
+  Relate, review the plan, write most of the Python and Cypher, and draft this README.
+- English names for events, venues and restaurants without an official English name in the public data were
+  machine-translated once with `claude -p` (`scripts/translate_names.py`, result committed in
+  `data/source/names_en.json`). They are marked `nameEnSource: "machine-translated"` on every node and in the
+  web export; attraction names from TourAPI / Visit Seoul are marked `"public source"`. The Korean name (`nameKo`)
+  is always kept. I chose the use case,
   designed the graph schema, decided what data to include and exclude, and checked the queries against the
   source data.
 
-## Prior work disclosure
+## Project timeline and prior work
 
-| | Before the contest | During the contest (2026-12-11–12 KST) |
+Golmok is a new project, started on 2026-12-11 KST for this hackathon, inside the submission period. The first
+commit is 2026-12-11 11:39 KST. The history is short and dense because Claude Code agents worked in parallel
+worktrees (core and web UI) and committed after each working step, and the branches were then merged; many
+commits land minutes apart. What existed before is the TripPups data collection, disclosed below.
+
+| | Before (Sept–Nov 2026) | Built for this hackathon (from 2026-12-11 KST) |
 |---|---|---|
 | Code | TripPups (my earlier travel project; separate private repo, TypeScript MCP on Cloudflare) | All code in this repository, written new. No TripPups code copied |
 | Data | Collected Sept–Nov 2026 for TripPups from public and platform sources | A filtered, public-source-only subset reused (see "What we removed and why", DATA_SOURCES.md) |
