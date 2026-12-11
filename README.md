@@ -12,6 +12,8 @@
 
 *The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source, plus the Verification receipt attached to the event.*
 
+Colours: **amber diamond** = Event · **violet square** = Venue · **rose circle** = restaurant (Place) · **sky-blue tag** = Source · **green receipt** = Verification. Dimmed nodes are other answers.
+
 We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ## Try an evening in Seoul
