@@ -25,9 +25,9 @@
 <td width="33%" valign="top"><img src="docs/img/strip-police-campaign.jpg" width="100%" alt="A TripPups member and a local police officer holding a TripPups campaign sign asking foreign visitors to share their inconveniences in Korea"></td>
 </tr>
 <tr>
-<td valign="top"><b>Golmok user test (earlier version)</b>: MMCA Seoul meetup, 2026-11-22</td>
-<td valign="top">Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12</td>
-<td valign="top">Police campaign with our community at Sinchon Station, 2026-11-28 · Contacts at Mapo Police Station encouraged active promotion</td>
+<td valign="top"><sub><b>Golmok user test (earlier version)</b>: MMCA Seoul meetup, 2026-11-22</sub></td>
+<td valign="top"><sub>Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12</sub></td>
+<td valign="top"><sub>Police campaign with our community at Sinchon Station, 2026-11-28 · Contacts at Mapo Police Station encouraged active promotion</sub></td>
 </tr>
 </table>
 
