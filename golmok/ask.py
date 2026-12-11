@@ -143,9 +143,11 @@ def ask(question: str, date: str = AS_OF, k: int = 5, free: bool | None = None, 
 
 
 def with_closest(question: str, res: dict, db=None) -> dict:
-    """Add `closest_options` (presentation only; answers and fallback untouched). [] when a strict answer fits."""
+    """Expose labelled options as `fallback`; preserve the old semantic results separately."""
     from .closest import closest_options
-    res["closest_options"] = closest_options(question, res, db=db)
+    options = closest_options(question, res, db=db)
+    res.setdefault("semantic_fallback", res["fallback"])
+    res["fallback"] = options
     return res
 
 
@@ -172,13 +174,14 @@ def _lines(i: int, a: dict, walk: int, years: int, elsewhere: str | None = None)
 def format_answers(question: str, date: str, res: dict) -> str:
     """Strict answers (and the labelled semantic fallback), then the closest options when `ask` computed them."""
     text = _format_strict(question, date, res)
-    if "closest_options" not in res:
+    if "semantic_fallback" not in res:
         return text
     from .closest import format_closest
-    return "\n".join([text.rstrip("\n")] + format_closest(res["closest_options"], res))
+    return "\n".join([text.rstrip("\n")] + format_closest(res["fallback"], res))
 
 
 def _format_strict(question: str, date: str, res: dict) -> str:
+    fallback = res.get("semantic_fallback", res["fallback"])
     r = res["rules"]
     rules = (f"{'free, ' if r['free'] else ''}open on {date}, runs past {r['eveningAfter']} that weekday, "
              f"restaurant licensed {r['licensedYears']}+ years within {r['walkMin']} min walk, receipt exclusion")
@@ -199,11 +202,11 @@ def _format_strict(question: str, date: str, res: dict) -> str:
     if res["answers"]:
         return "\n".join(out)
     out.append("No event matched tonight's rules on that date.")
-    if not res["fallback"]:
+    if not fallback:
         out.append("No event open on that date matched the search either. Try another date or fewer filters.")
         return "\n".join(out)
     out += ["", "FALLBACK (not tonight's answer): semantic matches open on that date, receipt exclusion applied,",
             "evening and walking distance NOT checked.", ""]
-    for i, a in enumerate(res["fallback"], 1):
+    for i, a in enumerate(fallback, 1):
         out += _lines(i, a, r["walkMin"], r["licensedYears"], elsewhere)
     return "\n".join(out)

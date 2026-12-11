@@ -8,9 +8,10 @@ import unittest
 
 import copy
 import json
+from unittest.mock import patch
 
 from golmok.ask import ask_vector, check_area, find_area, format_answers, with_closest
-from golmok.closest import LABEL
+from golmok.closest import LABEL, closest_options
 from golmok.db import open_read_only, read_query, rows, statement
 
 DATE = "2026-12-11"
@@ -124,7 +125,7 @@ class ClosestOptionsTests(unittest.TestCase):
         base = check_area(question, ask_vector(stored_vector(event_id), **kw))
         res = with_closest(question, copy.deepcopy(base))
         self.assertEqual(res["answers"], base["answers"])  # presentation only
-        self.assertEqual(res["fallback"], base["fallback"])
+        self.assertEqual(res["semantic_fallback"], base["fallback"])
         self.assertEqual(format_answers(question, res["date"], res).split("\n\n" + LABEL)[0].rstrip("\n"),
                          format_answers(question, res["date"], base).rstrip("\n"))
         return res, format_answers(question, res["date"], res)
@@ -133,7 +134,7 @@ class ClosestOptionsTests(unittest.TestCase):
         res, text = self.run_ask("free night light show near DDP", "seoul-156491", date="2026-12-12", k=3, free=True)
         self.assertFalse(res["area_matched"])
         self.assertTrue(text.startswith("DDP is outside this demo store's coverage"), text)  # warning first, as before
-        opts = res["closest_options"]
+        opts = res["fallback"]
         self.assertEqual([o["option"] for o in opts], ["nearest_evening_event", "nearest_old_restaurant"])
         self.assertEqual((opts[0]["nameKo"], opts[0]["metersFromArea"]), ("[DDP] Dream in Light", 0))
         self.assertEqual((opts[1]["restaurantKo"], opts[1]["walkMin"]), ("오장동흥남집", 13))
@@ -146,7 +147,7 @@ class ClosestOptionsTests(unittest.TestCase):
     def test_next_date_option_when_date_has_no_answer(self):
         res, text = self.run_ask("free music in Euljiro", date="2027-02-01", free=True)
         self.assertEqual(res["answers"], [])
-        opts = res["closest_options"]
+        opts = res["fallback"]
         self.assertLessEqual(len(opts), 2)
         nxt = [o for o in opts if o["option"] == "next_date"]
         self.assertEqual(len(nxt), 1)
@@ -160,18 +161,39 @@ class ClosestOptionsTests(unittest.TestCase):
         for q in ("Euljiro tonight", "quiet free traditional music tonight"):
             res, text = self.run_ask(q, k=50)
             self.assertTrue(res["answers"])
-            self.assertEqual(res["closest_options"], [], q)
+            self.assertEqual(res["fallback"], [], q)
             self.assertNotIn(LABEL, text)
 
     def test_json_fields(self):
         res, _ = self.run_ask("free night light show near DDP", "seoul-156491", date="2026-12-12", k=3, free=True)
         data = json.loads(json.dumps(res, ensure_ascii=False))
-        self.assertIn("closest_options", data)
-        for o in data["closest_options"]:
+        self.assertIn("fallback", data)
+        for o in data["fallback"]:
             self.assertIn(o["option"], {"nearest_evening_event", "nearest_old_restaurant", "next_date"})
             self.assertTrue(o["rule_broken"])
         ok, _ = self.run_ask("Euljiro tonight", k=50)
-        self.assertEqual(json.loads(json.dumps(ok))["closest_options"], [])
+        self.assertEqual(json.loads(json.dumps(ok))["fallback"], [])
+
+    def test_no_next_date_claim_when_another_event_has_a_strict_pair_today(self):
+        res = {"date": DATE, "answers": [],
+               "rules": {"free": True, "eveningAfter": "18:00", "walkMin": 10, "licensedYears": 30}}
+        area = {"id": "hongdae", "name": "Hongdae"}
+        nearest = {"metersFromArea": 900, "restaurant": "r", "eventId": "nearest"}
+        # A nearer event is outside the area limit, but a different event has a valid pair today.
+        with patch("golmok.closest.open_read_only"), patch("golmok.closest.rows",
+                side_effect=[[area], [nearest], [{"eventId": "another"}]]) as query:
+            options = closest_options("Hongdae tonight", res)
+        self.assertEqual([o["option"] for o in options], ["nearest_evening_event"])
+        self.assertEqual(query.call_count, 3)
+
+    def test_valid_unshown_event_is_not_labelled_as_breaking_a_rule(self):
+        res = {"date": DATE, "answers": [],
+               "rules": {"free": True, "eveningAfter": "18:00", "walkMin": 10, "licensedYears": 30}}
+        area = {"id": "euljiro", "name": "Euljiro"}
+        nearest = {"metersFromArea": 100, "restaurant": "r", "eventId": "nearest"}
+        with patch("golmok.closest.open_read_only"), patch("golmok.closest.rows",
+                side_effect=[[area], [nearest], [{"eventId": "nearest"}]]):
+            self.assertEqual(closest_options("Euljiro tonight", res), [])
 
 
 def event_areas(event_id: str) -> list[str]:

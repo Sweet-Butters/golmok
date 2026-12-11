@@ -91,10 +91,11 @@ def _km(m: int) -> str:
 
 
 def closest_options(question: str, res: dict, db=None, limit: int = 2) -> list[dict]:
-    """At most `limit` labelled options for a result with no strict answer for the request; [] otherwise."""
+    """At most two labelled options for a result with no strict answer for the request; [] otherwise."""
+    limit = max(0, min(limit, 2))
     if not needed(res):
         return []
-    from .ask import AREA_ALIASES, AREAS_CYPHER, OTHER_AREAS, _alias_hit, find_area
+    from .ask import AREAS_CYPHER, OTHER_AREAS, _alias_hit, find_area
     r = res["rules"]
     date = res["date"]
     params = {"d": date, "after": r["eveningAfter"], "walk": r["walkMin"], "years": r["licensedYears"]}
@@ -125,10 +126,9 @@ def closest_options(question: str, res: dict, db=None, limit: int = 2) -> list[d
                               f"walk ({anchor_note})")
             if not event["restaurant"]:
                 broken.append(f"no restaurant licensed {r['licensedYears']}+ years within a {r['walkMin']}-minute walk")
-            if not broken:
-                broken.append("passes tonight's rules but ranked below the answers shown (lower similarity)")
-            out.append({"option": "nearest_evening_event", "rule_broken": "; ".join(broken),
-                        "area": area["name"], "anchor": anchor_note, "date": date, **event})
+            if broken:
+                out.append({"option": "nearest_evening_event", "rule_broken": "; ".join(broken),
+                            "area": area["name"], "anchor": anchor_note, "date": date, **event})
             if not event["restaurant"]:
                 place = rows(conn, NEAREST_OLD_PLACE, {"d": date, "id": event["eventId"], "years": r["licensedYears"]})
                 if place:
@@ -136,13 +136,15 @@ def closest_options(question: str, res: dict, db=None, limit: int = 2) -> list[d
                     out.append({"option": "nearest_old_restaurant",
                                 "rule_broken": f"{p['walkMin']} min walk; Tonight's limit is {r['walkMin']}",
                                 "eventId": event["eventId"], "eventNameKo": event["nameKo"], **p})
-        strict_here = bool(event and event["restaurant"]
-                           and event["metersFromArea"] <= r["walkMin"] * WALK_METERS_PER_MIN)
-        if len(out) < limit and not strict_here and (area is None or area["inGraph"]):
+        if len(out) < limit and (area is None or area["inGraph"]):
+            pair_query = NEXT_DATE % (free, _IN_AREA if area else "")
+            pair_params = {**params, "area": area["id"] if area else None}
+            # The nearest event alone cannot prove that no other event has a strict pair today.
+            if rows(conn, pair_query, {**pair_params, "days": [date]}):
+                return out[:limit]
             d0 = dt.date.fromisoformat(date)
             days = [str(d0 + dt.timedelta(i)) for i in range(1, LOOKAHEAD_DAYS + 1)]
-            nxt = rows(conn, NEXT_DATE % (free, _IN_AREA if area else ""),
-                       {**params, "days": days, "area": area["id"] if area else None})
+            nxt = rows(conn, pair_query, {**pair_params, "days": days})
             if nxt:
                 n = nxt[0]
                 where_txt = f" in {area['name']}" if area else ""
@@ -159,7 +161,8 @@ def format_closest(options: list[dict], res: dict) -> list[str]:
     out = ["", LABEL + ":"]
     if not options:
         place = f" for {res['area_requested']}" if "area_requested" in res else ""
-        out.append(f"   none found in the graph{place} within {LOOKAHEAD_DAYS} days.")
+        out.append(f"   no labelled option found in the graph{place}; later-date search is limited to "
+                   f"covered areas and {LOOKAHEAD_DAYS} days.")
         return out
     for i, o in enumerate(options, 1):
         if o["option"] == "nearest_evening_event":
@@ -174,7 +177,7 @@ def format_closest(options: list[dict], res: dict) -> list[str]:
             if o["restaurant"]:
                 out.append(f"   source: {o['placeSource']} (retrieved {o['placeRetrievedOn']})")
         elif o["option"] == "nearest_old_restaurant":
-            out += [f"{i}. Nearest restaurant licensed 30+ years to {o['eventNameKo']}: {o['restaurant']} "
+            out += [f"{i}. Nearest restaurant licensed {res['rules']['licensedYears']}+ years to {o['eventNameKo']}: {o['restaurant']} "
                     f"{o['restaurantKo']}, licensed {o['licensedSince']}, {o['years']} yrs",
                     f"   breaks: {o['rule_broken']} ({o['meters']} m straight line, about {o['walkMin']} min walk)",
                     f"   source: {o['placeSource']} (retrieved {o['placeRetrievedOn']})"]
