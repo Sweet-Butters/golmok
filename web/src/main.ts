@@ -46,7 +46,8 @@ const sourceKind = (s: SourceRef) => {
 /** The date the questions are asked for: a query parameter, not "today". */
 function demoDate(): string {
   const p = D.questions.questions[0]?.params?.date;
-  return D.meta.asOfDate ?? (typeof p === "string" ? p : null) ?? D.meta.builtAt.slice(0, 10);
+  const md = D.meta.demoDate ?? D.meta.asOfDate;
+  return (typeof md === "string" ? md : null) ?? (typeof p === "string" ? p : null) ?? D.meta.builtAt.slice(0, 10);
 }
 /** When the source records were retrieved, from SOURCED_FROM.retrievedOn (meta.snapshotDate wins for events). */
 function snapshotDates(): { events: string | null; places: string | null } {
@@ -69,12 +70,15 @@ function fmtDay(d: string) {
   return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 /** English-first name, an "MT" badge for machine translation, and the Korean original beside it. */
-function nameHtml(n: GNode, enFallback?: string): string {
+function nameHtml(n: GNode, enFallback?: string, howHint?: unknown): string {
   const nm = names(n);
   const en = !n.props?.nameEn && enFallback ? enFallback : nm.en;
-  const rom = nm.how === "rom" || (!n.props?.nameEn && n.label === "Event");
+  // an answer may say how its English label was made (answers[].nameEnSource.{event,venue,place})
+  const hint = typeof howHint === "string" ? howHint.toLowerCase() : "";
+  const how = nm.how ?? (/machine|translat/.test(hint) ? "mt" : /romani[sz]/.test(hint) ? "rom" : null);
+  const rom = how === "rom" || (!how && !n.props?.nameEn && n.label === "Event");
   return `<span class="nm${rom ? " rom" : ""}"${rom ? ` title="Romanized from the Korean; no official English name in the source"` : ""}>${esc(en)}</span>` +
-    (nm.how === "mt" ? `<abbr class="mt" title="Machine-translated from the Korean name. The Korean original is the name in the public record.">MT</abbr>` : "") +
+    (how === "mt" ? `<abbr class="mt" title="Machine-translated from the Korean name. The Korean original is the name in the public record.">MT</abbr>` : "") +
     (nm.ko ? `<span class="ko" lang="ko">${esc(nm.ko)}</span>` : "");
 }
 /** "open since 1973 (city business licence)" */
@@ -109,17 +113,20 @@ function renderCoverage() {
   const outside = areas.filter((a) => !a.seoul).map((a) => a.name);
   const nearMax = Math.max(0, ...D.graph.edges.filter((e) => e.type === "NEAR" && typeof e.props?.meters === "number").map((e) => e.props!.meters as number));
   const snap = snapshotDates();
+  const cov = (D.meta.coverage ?? {}) as Record<string, unknown>;
+  const covStr = (k: string) => (typeof cov[k] === "string" && cov[k] ? (cov[k] as string) : null);
+  const nearM = typeof cov.nearMaxMeters === "number" ? cov.nearMaxMeters : nearMax;
   box.innerHTML = `
     <h3>What's in the graph</h3>
     <ul class="cov in">
       <li><b>Seoul only.</b> ${fmt.format(count("Event"))} event listings from Seoul Open Data${snap.events ? `, snapshot of ${esc(fmtDay(snap.events))}` : ""}</li>
-      <li><b>${fmt.format(count("Place"))}</b> restaurants and sights from public licence and tourism records${inSeoul.length ? ` in ${esc(inSeoul.join(", "))}` : ""}${outside.length ? ` (plus ${esc(outside.join(", "))}, outside Seoul)` : ""}</li>
-      <li>Walking distances${nearMax ? ` up to ${fmt.format(nearMax)} m` : ""}, and the source and retrieval date of every fact</li>
+      <li><b>${fmt.format(count("Place"))}</b> restaurants and sights from public licence and tourism records in ${covStr("restaurantAreas") ? esc(covStr("restaurantAreas")) : `${esc(inSeoul.join(", "))}${outside.length ? ` (plus ${esc(outside.join(", "))}, outside Seoul)` : ""}`}</li>
+      <li>Walking distances${nearM ? ` up to ${fmt.format(nearM)} m` : ""}, and the source and retrieval date of every fact</li>
     </ul>
     <h3>What isn't</h3>
     <ul class="cov out">
-      <li>Opening hours, menus, prices or reservations: the agent answers “unknown”</li>
-      <li>Restaurants and sights outside ${inSeoul.length ? `those ${inSeoul.length} neighbourhoods` : "the covered neighbourhoods"}, and events outside Seoul</li>
+      <li>${covStr("notInGraph") ? esc(covStr("notInGraph")!.replace(/^./, (c) => c.toUpperCase())) : "Opening hours, menus, prices or reservations"}: the agent answers “unknown”</li>
+      <li>Restaurants and sights outside those neighbourhoods, and anything outside Seoul${covStr("region") && /\(/.test(covStr("region")!) ? ` <span class="muted">(${esc(covStr("region")!.replace(/^[^(]*\(|\)$/g, ""))})</span>` : ""}</li>
       <li>Anything newer than the snapshot: check the listing's link before you go</li>
     </ul>`;
 }
@@ -152,7 +159,7 @@ function shell() {
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
-        ${snap.events ? `<span class="badge snap" title="When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${esc(snap.places ?? "earlier")}."><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
+        ${snap.events ? `<span class="badge snap" title="${esc(typeof m.dataNote === "string" ? m.dataNote : `When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${snap.places ?? "earlier"}.`)}"><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
         <span class="badge snap" title="Every question takes the date as a parameter ($date), so the answers are reproducible during judging. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
         <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes · <b>${fmt.format(m.counts.relationships)}</b> relationships</span>
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
@@ -392,18 +399,21 @@ function answerLines(a: Answer): string {
   const near = edges.find((e) => e.type === "NEAR");
   const stop = edges.find((e) => e.type === "HAS_STOP");
   const out: string[] = [];
-  const nameLine = (n: GNode, en?: string) => nameHtml(n, en);
+  const NS = (A.nameEnSource ?? {}) as Record<string, unknown>;
+  const nameLine = (n: GNode, en?: string, role?: string) => nameHtml(n, en, role ? NS[role] : undefined);
   const placeAge = sinceHtml;
   const eventLine = (n: GNode) => {
     const free = n.props?.free === true ? `<span class="kpill free">free</span>` : "";
     const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
-    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${nameLine(n, L.event)}</div>`;
+    const sch = (A.schedule ?? {}) as Record<string, unknown>;
+    const until = typeof sch.runsUntil === "string" && sch.runsUntil !== "?" ? `<span class="kpill status" title="${esc(String(sch.text ?? "From the listing's schedule"))}">until ${esc(sch.runsUntil)}</span>` : "";
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Event")}">${esc(kind ?? "event")}</span>${free}${st}${until}${nameLine(n, L.event, "event")}</div>`;
   };
   if (course) {
-    out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course)}</div>`);
+    out.push(`<div class="al"><span class="kpill course">course</span>${nameLine(course, L.course, "course")}</div>`);
     if (place) {
       const ord = stop?.props?.order;
-      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place)}${placeAge(place)}</div>`);
+      out.push(`<div class="al sub"><span class="walk">${typeof ord === "number" ? `stop ${ord}` : "stop"}</span>${nameLine(place, L.place, "place")}${placeAge(place)}</div>`);
     }
     const route = typeof A.route === "string" ? A.route : null;
     if (sim && past) {
@@ -415,7 +425,11 @@ function answerLines(a: Answer): string {
     out.push(eventLine(ev));
     if (place) {
       const walk = near ? `<span class="walk">${esc(hopText(near))}</span>` : `<span class="walk">→</span>`;
-      out.push(`<div class="al sub">${walk}${nameLine(place, L.place)}${placeAge(place)}</div>`);
+      out.push(`<div class="al sub">${walk}${nameLine(place, L.place, "place")}${placeAge(place)}</div>`);
+    }
+    if (typeof A.legs === "number") {
+      const lm = Array.isArray(A.legMinutes) ? (A.legMinutes as unknown[]).join(" + ") + " min" : "";
+      out.push(`<div class="al via"><span class="via-k">walk</span> ${A.legs} leg${A.legs === 1 ? "" : "s"}${lm ? ` · ${esc(lm)}` : ""}</div>`);
     }
   }
   if (!out.length) return `<div class="asum">${esc(a.summaryEn)}</div>`;
@@ -437,6 +451,7 @@ function renderQuestion() {
     <div class="qlabel">Question · <span class="mono">${esc(q.id)}</span></div>
     <p class="qbig">${esc(q.questionEn)}</p>
     ${q.questionKo ? `<p class="qko">${esc(q.questionKo)}</p>` : ""}
+    ${typeof (q as unknown as Record<string, unknown>).dataNote === "string" ? `<p class="qnote">${esc((q as unknown as Record<string, unknown>).dataNote)}</p>` : ""}
     <div class="stats">
       <div class="stat"><div class="v">${q.elapsedMs}<small> ms</small></div><div class="k">query time</div></div>
       <div class="stat"><div class="v">${q.answers.length}</div><div class="k">answers</div></div>
