@@ -2,6 +2,8 @@
 
 **Golmok: Seoul tonight, with receipts.**
 
+**Live demo:** https://golmok-seoul.vercel.app (no install; the "Run live in your browser" button runs the same Cypher on Relate WASM)
+
 Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and you get a confident answer you can't check.
 Golmok joins 209 Seoul Open Data events, 99 places from government licence and tourism records, walking distances,
 and the source of every field into one committed Relate file, so Claude Code answers over Relate's built-in MCP with
