@@ -51,6 +51,10 @@ These are **AI-run simulations, not 100 users or visitor reviews**. They ran acr
 
 The event, its venue, nearby restaurants, source records and verification receipts live in **one portable `.rl` file**. An evening walk follows those relationships across several stops and brings each stop's sources with it. A receipt can change the eligible route without replacing the underlying facts.
 
+![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun, NEAR Cheongsongok restaurant at a 2-minute estimated walk, and both are SOURCED_FROM Seoul Open Data Plaza and LOCALDATA; below, the Verification receipt that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
+
+*The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source, plus the Verification receipt attached to the event.*
+
 The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and browser WASM**. The browser executes queries against a native store; it is not just displaying precomputed answers. This makes the graph both a traveller-facing tool and a data layer another agent can use.
 
 A flat-file agent can answer these small questions too. Our benchmarks do not establish an overall accuracy advantage: one-hop scores were 0.925 for flat files and 0.9 for graph; multi-hop scores were 1.0 for both, with lower measured cost and latency for graph in that run. Relate's value here is the connected query, evidence and portable execution. [Graph patterns](docs/submission-evidence.md#why-a-graph-not-sql-or-flat-files) · [Bench methods and results](docs/submission-evidence.md#does-it-help-two-small-benches) · [Relate implementation](docs/submission-evidence.md#how-it-uses-relate).
