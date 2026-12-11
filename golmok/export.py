@@ -124,7 +124,7 @@ def q_tonight(res: list[dict]) -> list[dict]:
             "rank": i,
             "summaryEn": (f"{r['kind'].capitalize()} (free) \u201c{r['eventName']}\u201d ({r['event']}) at {r['venueName']} "
                           f"({r['venue']}), {until} that evening -> {r['walkMin']} min walk ({r['meters']} m) -> "
-                          f"{r['restaurant']} ({r['restaurantKo']}), open since {r['licensedSince'][:4]} "
+                          f"{r['restaurant']} ({r['restaurantKo']}), licensed in {r['licensedSince'][:4]} "
                           f"(licence record), {r['years']} years"),
             "labelsEn": {"kind": r["kind"], "event": r["eventName"], "venue": r["venueName"],
                          "place": r["restaurant"]},

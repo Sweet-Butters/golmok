@@ -83,13 +83,13 @@ function nameHtml(n: GNode, enFallback?: string, howHint?: unknown): string {
     (how === "mt" ? `<abbr class="mt" title="Machine-translated from the Korean name. The Korean original is the name in the public record.">MT</abbr>` : "") +
     (nm.ko ? `<span class="ko" lang="ko">${esc(nm.ko)}</span>` : "");
 }
-/** "open since 1973 (city business licence)" */
+/** "licensed in 1973 (city business licence)" */
 function sinceHtml(n: GNode): string {
   const yrs = yearsOf(n), since = sinceOf(n);
   const yr = since ? since.slice(0, 4) : null;
   if (!yr && yrs == null) return "";
-  const t = yr ? `open since ${yr}${yrs != null ? ` · ${yrs} yrs` : ""}` : `${yrs} yrs in business`;
-  return ` <span class="since" title="From the business licence date in the city's public licence record (LOCALDATA)${since ? `: ${esc(since)}` : ""}. We read it as the year the restaurant opened.">${esc(t)} <span class="since-src">(city business licence)</span></span>`;
+  const t = yr ? `licensed in ${yr}${yrs != null ? ` · ${yrs} yrs` : ""}` : `${yrs} yrs since licensing`;
+  return ` <span class="since" title="From the business licence date in the city's public licence record (LOCALDATA)${since ? `: ${esc(since)}` : ""}. The licence date does not establish continuous operation.">${esc(t)} <span class="since-src">(city business licence)</span></span>`;
 }
 /** Plain-English age of a source against its re-check period, with the details in a tooltip. */
 function ageHtml(s: SourceRef, ref: string): { due: boolean; html: string } {
@@ -163,12 +163,12 @@ function renderAgentSays() {
   box.innerHTML = `
     <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span></div>
     <p class="as-text">${free ? `A free ${esc(kind)}` : `${esc(Kind)}`} is on tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, open until ${esc(until)}` : ""}.
-      <b>${esc(placeEn)}</b>${since ? `, a restaurant open since ${esc(since)},` : ""} is ${walkMin != null ? `a ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
+      <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
     <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, sourced from ${evSrc?.publisher ?? "public records"}`)}">
       <span class="ap-node ev"><i class="shape diamond"></i><span>${free ? "Free " : ""}${esc(kind)}<small>tonight${until ? ` · until ${esc(until)}` : ""}</small></span></span>
       <span class="ap-link"><span class="ap-walk">${walkMin != null ? `${walkMin} min walk` : "walk"}</span></span>
-      <span class="ap-node pl"><i class="shape circle"></i><span>${esc(placeEn)}<small>${since ? `since ${esc(since)}` : "old restaurant"}</small></span></span>
+      <span class="ap-node pl"><i class="shape circle"></i><span>${esc(placeEn)}<small>${since ? `licensed ${esc(since)}` : "old restaurant"}</small></span></span>
       <span class="ap-link"><span class="ap-lab">sourced from</span></span>
       ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>open the source ↗</small></span>`, "ap-node src") : ""}
     </div>
@@ -202,7 +202,7 @@ function shell() {
   <header class="hero" id="top">
     <div class="hero-main">
       <h1>${esc(TAGLINE)}</h1>
-      <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant open for decades a few minutes' walk away, and the government source behind every fact.</p>
+      <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant licensed decades ago a few minutes' walk away, and the government source behind every fact.</p>
       <ul class="hero-why">
         <li><b>For</b> visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</li>
         <li><b>Answers</b> what's on, which long-running restaurant is a short walk away, and how they connect, as a path you can follow.</li>
@@ -307,7 +307,7 @@ function shell() {
         <div>
           <ol class="flow">
             <li><b>Build one file.</b> The Python core loads Seoul public records (events, venues, licensed restaurants, heritage, walking courses) and writes them as a graph into a single Relate store: <code>${esc(m.storePath)}</code>.</li>
-            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (70 m a minute, allowing for detours), so “within a 7-minute walk” is a graph hop, not a guess.</li>
+            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (straight-line meters divided by 70 m a minute; no routed pedestrian path), so “within a 7-minute walk” is a graph hop, not a guess.</li>
             <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
             <li><b>Show, don’t fake.</b> This page renders exported answers. ${esc(storeWording)} Run live, Verify and the console execute Cypher on that store. If OPFS is unavailable, the UI labels the graph.json rebuild as a fallback.</li>
@@ -327,7 +327,7 @@ const CHECK_LABELS: Record<string, string> = {
   ongoing: "Event is on that day (in the Seoul Open Data listing)",
   oldRestaurant: "Restaurant licence date meets the cut-off (licence records)",
   publicSource: "Cites a public-sector URL",
-  verified: "Every claim checks out against the graph",
+  verified: "Structured answer passes graph checks",
 };
 /** Answer text for display: drop the trailing machine-readable ```json block. */
 const benchText = (t: string) => t.replace(/```json[\s\S]*?```/g, "").trim();
@@ -466,7 +466,7 @@ function renderBench() {
   const mRuns = () => { const r = mhQs.map((q) => num(mArm(q, "graph")?.nRuns)).filter((x): x is number => x != null); return r.length ? Math.max(...r) : 1; };
   const mhLabel = (k: MKey) => (k === "graph" ? "Graph" : "Flat files");
   const mhChecks = (mhSec?.checks as string[] | undefined) ?? [];
-  const MH_CHECK: Record<string, string> = { hopsReal: "every stop exists in the records", legsOk: "every walk within the limit", everyHopSourced: "a source for every stop", answerCorrect: "the right route / set" };
+  const MH_CHECK: Record<string, string> = { hopsReal: "every stop exists in the records", legsOk: "every walk within the limit", everyHopSourced: "a source for every stop", answerCorrect: "JSON route / set passes" };
   function multihopHtml(): string {
     const ks: MKey[] = (["graph", "flat"] as MKey[]).filter((k) => mhQs.some((q) => mArm(q, k)));
     const bar = (k: MKey, v: number | null | undefined) => v == null ? `<span class="muted">—</span>` :
@@ -510,7 +510,7 @@ function renderBench() {
     const same = (x: number | null, y: number | null) => x != null && y != null && Math.abs(x - y) < 0.005;
     const oneHop = fa == null || wa == null ? "" : same(fa, wa) ? `the same (${fmtScore(wa)} each)` : fa > wa ? `as good or slightly better with flat files (${fmtScore(fa)} vs ${fmtScore(wa)} for the graph)` : `slightly higher with the graph (${fmtScore(wa)} vs ${fmtScore(fa)}), within one run's noise`;
     const mhLine = !mhQs.length || g == null || f == null ? "" :
-      `On ${mhQs.length} multi-hop walking questions, accuracy was ${same(g, f) ? `equal (${fmtScore(g)} each)` : `${fmtScore(g)} for the graph vs ${fmtScore(f)} for flat files`}${mc[0] != null && mc[1] != null && mt[0] != null && mt[1] != null ? `; the graph agent was ${mc[0] < mc[1] ? "cheaper" : "more expensive"} (${usd2(mc[0])} vs ${usd2(mc[1])} per answer) and ${mt[0] < mt[1] ? "faster" : "slower"} (${mt[0].toFixed(0)} s vs ${mt[1].toFixed(0)} s)${mu[0] != null && mu[1] != null ? `, but ${mu[0] > mu[1] ? "took more" : "took fewer"} turns (${mu[0].toFixed(1)} vs ${mu[1].toFixed(1)})` : ""}` : ""}. `;
+      `On ${mhQs.length} multi-hop walking questions, structured-answer score was ${same(g, f) ? `equal (${fmtScore(g)} each)` : `${fmtScore(g)} for the graph vs ${fmtScore(f)} for flat files`}${mc[0] != null && mc[1] != null && mt[0] != null && mt[1] != null ? `; the graph agent was ${mc[0] < mc[1] ? "cheaper" : "more expensive"} (${usd2(mc[0])} vs ${usd2(mc[1])} per answer) and ${mt[0] < mt[1] ? "faster" : "slower"} (${mt[0].toFixed(0)} s vs ${mt[1].toFixed(0)} s)${mu[0] != null && mu[1] != null ? `, but ${mu[0] > mu[1] ? "took more" : "took fewer"} turns (${mu[0].toFixed(1)} vs ${mu[1].toFixed(1)})` : ""}` : ""}. `;
     verdict = `<div class="bench-lead">
       <p class="bl-title">What only the graph gives</p>
       <ul class="bl-list">
@@ -521,7 +521,7 @@ function renderBench() {
       </ul>
     </div>
     <div class="bench-verdict">
-      <p><b>What we measured.</b> ${mhLine}On the ${qs.length} one-hop questions, accuracy is ${oneHop}${costOf("with") != null && costOf("flat") != null ? `, and there the graph cost ${(costOf("with")! > costOf("flat")!) ? "more" : "less"} (${usd2(costOf("with")!)} vs ${usd2(costOf("flat")!)} per answer)` : ""}. Both data arms are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining. So the graph is not more accurate, and it is not cheaper in general: its measured edge is cost and time on multi-hop questions only, from ${mhQs.length ? `${mRuns()}` : "one"} run${mhQs.length && mRuns() > 1 ? "s" : ""} per question. Read these as indications, not a ranking.</p>
+      <p><b>What we measured.</b> The scorer checks the final JSON, not every prose claim. In b11, both graph runs and a flat run say “4 legs” for a two-leg event–restaurant–event chain; those JSON routes still score 1.0.  ${mhLine}On the ${qs.length} one-hop questions, structured-answer score is ${oneHop}${costOf("with") != null && costOf("flat") != null ? `, and there the graph cost ${(costOf("with")! > costOf("flat")!) ? "more" : "less"} (${usd2(costOf("with")!)} vs ${usd2(costOf("flat")!)} per answer)` : ""}. Both data arms are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining. The structured scores show no graph accuracy advantage, and it is not cheaper in general: its measured edge is cost and time on multi-hop questions only, from ${mhQs.length ? `${mRuns()}` : "one"} run${mhQs.length && mRuns() > 1 ? "s" : ""} per question. Read these as indications, not a ranking.</p>
       ${honestTable()}
     </div>
     ${mhQs.length ? multihopHtml() : `<p class="bl-note">Multi-hop questions have not been benchmarked in this build; the ${qs.length} questions below are all one hop (event → restaurant).</p>`}

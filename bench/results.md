@@ -4,14 +4,14 @@
 - **Without:** no MCP servers, web search and fetch disabled, no file or shell tools, empty working folder.
 - **With:** the same, plus the `golmok` MCP server from `.mcp.json` (read-only, `--safe`) and `AGENT_NOTES.md`.
 - **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` (the same citation and "say unknown" rules as `AGENT_NOTES.md`).
-- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`.
+- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`. The scorer checks the final JSON, not all natural-language claims. In b11, both graph runs and flat r1 call a two-leg chain “4 legs”; the structured routes still pass. These scores are not a full prose-accuracy audit.
 
 | Check | Without Golmok (no tools) | With Golmok (graph over MCP) | Flat files (same data, Read/Grep) |
 |---|---:|---:|---:|
 | Event is on that day (in the Seoul Open Data listing, weekday listed in its schedule) | 3/10 | 9/10 | 10/10 |
 | Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
 | Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 8/10 | 8/10 |
+| Structured answer passes graph checks | 3/10 | 8/10 | 8/10 |
 | **Average score (0–1)** | **0.225** | **0.9** | **0.925** |
 
 ## Per question
@@ -58,7 +58,7 @@ Caveats: one run per question per arm; the arms ran at different times, so laten
 - "Fits in graph" is how many event–restaurant pairs in the graph satisfy the question.
 - One run per question per arm; answers vary between runs. n = 10 is small.
 - The with and flat arms both ran in round 3 (2026-12-11 afternoon) against the current graph, under notes with the same rules (`AGENT_NOTES.md` and `bench/flat_notes.md`, which differ only in tools and wording). The with arm ran alongside the multi-hop runs, so its time includes that load. The without arm has no notes; it was recorded in the morning against the first build (same records) and is re-scored with the weekday-aware check. Earlier runs of both data arms are in git history.
-- "Event is on that day": flat 10/10 vs graph 9/10 is one question, b07, which the graph cannot answer (no event near a Sinchon restaurant within 10 minutes). The graph arm said no Sinchon event fits but still named a restaurant; a half-answer fails the event check. The flat arm named an event that is on that day but more than 10 minutes from its restaurant, so it passes the event check and fails "every claim checks out". Neither arm is better at dates; on an unanswerable question this check rewards naming any event that is on.
+- "Event is on that day": flat 10/10 vs graph 9/10 is one question, b07, which the graph cannot answer (no event near a Sinchon restaurant within 10 minutes). The graph arm said no Sinchon event fits but still named a restaurant; a half-answer fails the event check. The flat arm named an event that is on that day but more than 10 minutes from its restaurant, so it passes the event check and fails "structured answer passes graph checks". Neither arm is better at dates; on an unanswerable question this check rewards naming any event that is on.
 - All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level skills and instructions). Some without-arm answers mention a browser skill they could not start; with no shell or web tools allowed, it could not run in any arm.
 
 ## Multi-hop mini-bench (round 3)
@@ -70,7 +70,7 @@ Four questions (`bench/questions_multihop.json`) that need chains of event → r
 | Every stop is a real record (event or restaurant in the data) | 8/8 | 8/8 |
 | Every walk is within the limit, every restaurant old enough, every event on (graph's own walkMin; stated minutes within 1 of it) | 8/8 | 8/8 |
 | Every stop cites a source of that record | 8/8 | 8/8 |
-| Right answer (fewest legs / all destinations / the pair / declines when none) | 8/8 | 8/8 |
+| JSON answer passes (fewest legs / destinations / pair / declines) | 8/8 | 8/8 |
 | **Average score (0–1)** | **1.0** | **1.0** |
 | Total cost / time / turns | $2.96 / 280 s / 56 | $4.88 / 416 s / 38 |
 | Per answer: cost / time / turns | $0.37 / 35.1 s / 7.0 | $0.61 / 52.1 s / 4.8 |

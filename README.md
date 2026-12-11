@@ -18,7 +18,7 @@ walking distances, and the source of every field into one committed Relate file.
   away → the government file each fact came from (`SOURCED_FROM {retrievedOn, fields}`).
 - **Multi-hop walks in one Cypher pattern.** "From this exhibition, which other events tonight can I reach on
   foot through decades-old restaurants?" is one quantified path pattern. With flat files an agent has to read every
-  record and work out the distances itself. In our multi-hop bench it did that correctly, at about 1.6 times the cost
+  record and work out the distances itself. In our multi-hop bench its structured routes passed, at about 1.6 times the cost
   and 1.5 times the time.
 - **One `.rl` file, same answers everywhere:** the relate CLI, Relate's MCP server in `--read-only --safe` mode,
   and the browser (Relate WASM) return the same rows for the same query.
@@ -29,7 +29,7 @@ walking distances, and the source of every field into one committed Relate file.
   and [why Relate](#why-relate-not-flat-files-not-a-neo4j-server).
 - **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
   over MCP can still follow "more like this".
-- **The same accuracy as the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
+- **Similar structured-answer scores with the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
   and 1.0 vs 1.0 on 4 multi-hop questions (2 runs each). We do not claim the graph is more accurate. On the multi-hop questions
   the graph arm was cheaper and faster ($0.37 vs $0.61 and 35 s vs 52 s per answer, both arms run side by side);
   on the 10 one-hop questions it was not ($3.86 vs $3.69 in total).
@@ -55,7 +55,7 @@ The first answer to "tonight" joins four relationships around one event, all rea
 A flat search can find the exhibition or the restaurant. The joins tell you they are 89 m apart, that the
 restaurant has a 53-year-old licence, and which government file says so. In the graph they are stored edges; with
 flat files the agent has to make each join itself. Our flat-file bench arm (same records, no graph) shows that a
-strong model can do that on data this small, with the same accuracy, so the graph's gain here is the shape and
+strong model can do that on data this small, with similar structured-answer scores, so the graph's gain here is the shape and
 cost of the work, not correctness; see the bench.
 
 ### Why a graph, not SQL (or flat files)
@@ -89,7 +89,7 @@ flat files and no code, an agent would have to do it by hand. In the graph the l
 you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
 two legs from the Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot); no
 single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
-`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (3 rows
+`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the native OPFS clone (3 rows
 each, same paths in the same order; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
 1–2 hops, and `NEAR` is a precomputed straight-line join (up to 1,000 m) that a SQL table could hold just as well.
 
@@ -138,8 +138,8 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
   to 10 s for a commit to finish.
 - **A verifier agent.** `.mcp.verifier.json` opens the store **without** `--read-only` but with `--safe`.
   `VERIFIER_NOTES.md` allows only `CREATE` of receipts. Relate's `--safe` does not refuse `SET` or `DELETE`
-  (measured on 1.6.0), so a Claude Code PreToolUse hook (`scripts/verifier_guard.py`) refuses any `write_cypher`
-  with `SET`, `DELETE`, `REMOVE`, `MERGE` or a `CREATE` of another label, and `facts-check` proves afterwards that no
+  (measured on 1.6.0), so a Claude Code PreToolUse hook (`scripts/verifier_guard.py`) accepts only the exact parameterized
+  receipt statement documented in `VERIFIER_NOTES.md` (all values supplied as parameters), and `facts-check` proves afterwards that no
   fact changed. One real session (`scripts/record_verifier_session.sh`, `claude -p`, Claude Sonnet 5.5, **$0.23**,
   31 s, 8 turns) found 3 stale events, fetched each page with `python -m golmok probe`, and wrote 3 `confirmed`
   receipts in 3 `write_cypher` calls. The transcript is `web/public/data/verify_session.json`. Right after it exited,
@@ -184,7 +184,7 @@ Photos are our own and are used with the consent of the people shown. Next, we w
 - **Problem:** "What's on tonight, and where do locals eat nearby?" needs events, places,
   walking distance and provenance joined together. Search finds each record; the joins and the source of each
   hop are what the graph returns in one query. (With all the records as files, our bench agent made the joins by
-  hand with the same accuracy, at higher cost on multi-hop questions.) An agent that cannot say where a fact came
+  hand with similar structured-answer scores, at higher cost on multi-hop questions.) An agent that cannot say where a fact came
   from cannot be trusted with it.
 - **Relationships that matter:** `HELD_AT`, `NEAR {meters, walkMin}`, `IN_DISTRICT`, `HAS_STOP`,
   `SOURCED_FROM {retrievedOn, fields}`, `SIMILAR_TO {score}`.
@@ -222,7 +222,7 @@ against `data/golmok.rl`. Full table and caveats in [bench/results.md](bench/res
 | Event is on that day (date range and weekday in its schedule) | 3/10 | 10/10 | 9/10 |
 | Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
 | Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 8/10 | 8/10 |
+| Structured answer passes graph checks | 3/10 | 8/10 | 8/10 |
 | Average score (0–1) | 0.225 | 0.925 | 0.9 |
 | Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.69 / 267 s / 54 | $3.86 / 339 s / 83 |
 
@@ -234,7 +234,7 @@ What this shows:
 - **Why flat scores 10/10 and the graph 9/10 on "event is on that day".** It is one question, b07, which neither arm
   can answer (no event within 10 minutes of a Sinchon restaurant). The graph arm said no Sinchon event fits but still
   named a restaurant, and a half-answer fails the event check. The flat arm named an event that is on that day but
-  too far from its restaurant, so it passes the event check and fails "every claim checks out". Neither arm is
+  too far from its restaurant, so it passes the event check and fails "structured answer passes graph checks". Neither arm is
   better at dates; on an unanswerable question this check rewards naming any event that is on.
 - **No cost advantage here.** The graph arm cost $3.86 against $3.69 for flat files and used more turns (83
   against 54). It ran alongside the multi-hop runs, so its time includes that load; [bench/results.md](bench/results.md)
@@ -261,13 +261,14 @@ is right (including declining on the DDP question).
 
 | Multi-hop (4 questions × 2 runs) | Flat files (same data) | Graph (Golmok, MCP) |
 |---|---:|---:|
-| Every stop real / every walk within limit / every stop sourced / right answer | 8/8 each | 8/8 each |
+| JSON stops real / walks within limit / sources / route passes | 8/8 each | 8/8 each |
 | Average score (0–1) | 1.0 | 1.0 |
 | Per answer: cost / time / turns | $0.61 / 52 s / 4.8 | $0.37 / 35 s / 7.0 |
 
-- **Same accuracy: both arms got every question right in both runs.** We expected flat files to slip on the
-  recursion; Claude Opus 5.5 read all 209 events and 90 places and did the distance arithmetic by hand without an
-  error. "Flat files lose the joins" is not what we measured.
+- **Same structured score: both arms passed every JSON check in both runs.** This does not certify every prose claim.
+  In b11, both graph runs and flat r1 say “4 legs” for what the prompt defines as a two-leg event–restaurant–event
+  chain; graph r1 and flat r1 also say no two-leg route works. Their JSON routes are valid, so the scorer still
+  awards 1.0. A full prose-accuracy audit remains undone. “Flat files lose the joins” is not what we measured.
 - **The graph arm cost about 40% less and took about a third less time per answer**, with more but smaller turns
   (a few `LIMIT`ed Cypher queries instead of reading whole files). Same time, same model, 2 runs: a firmer
   comparison than the one-hop cost numbers, but still n = 4.
@@ -372,6 +373,12 @@ With the `relate` CLI:
 ```bash
 relate query --database data/golmok.rl --read-only --param 'date="2026-12-11"' < queries/01_tonight.cypher
 # PowerShell 5.1 drops the inner quotes; write: --param 'date=\"2026-12-11\"'
+```
+
+Windows PowerShell (no `<` input redirection):
+
+```powershell
+Get-Content -Raw -Encoding UTF8 queries/01_tonight.cypher | relate query --database data/golmok.rl --read-only --param 'date=\"2026-12-11\"'
 ```
 
 (`relate query` matters: plain `relate --database … < file` prints help and exits 0. `--param` values are JSON, so
@@ -501,7 +508,7 @@ agent to say "unknown" for such facts and give the official URL instead.
 
 Seoul Open Data Plaza (cultural events, OA-23041, KOGL Type 1), the Ministry of the Interior and Safety
 restaurant licence data, Korea Tourism Organization TourAPI, and the SEMAS century-store list, all via
-data.go.kr / data.seoul.go.kr. No Naver or Kakao data, no photos, no personal data.
+data.go.kr / data.seoul.go.kr. No Naver or Kakao fields, photos or personal-contact fields are in the graph dataset. The README separately includes consented project photos described above.
 Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ## Third-party tools and AI use
@@ -511,6 +518,7 @@ Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOU
   `@relate/relate-wasm` 1.6.0, Cytoscape.js, Leaflet with OpenStreetMap tiles, Vite, TypeScript.
 - This project was built with significant AI assistance. I used Claude Code (Anthropic) agents to research
   Relate, review the plan, write most of the Python, Cypher and web (TypeScript) code, and draft this README.
+- OpenAI Codex assisted with the round-3 red-team audit, verifier-hook hardening, and claim/documentation corrections.
 - English names for events, venues and restaurants without an official English name in the public data were
   machine-translated once with `claude -p` (`scripts/translate_names.py`, result committed in
   `data/source/names_en.json`). They are marked `nameEnSource: "machine-translated"` on every node and in the
@@ -533,10 +541,14 @@ commits land minutes apart. What existed before is the TripPups data collection,
 | Graph, queries, MCP setup, bench | — | New |
 | Idea | GolmokCall, a concept my team made at the Seoul night-economy hackathon "Dopamine Seoul 24" (December 2026; mock-up with fictional shops, no award claimed) | Golmok is a new implementation built for this contest |
 
-## No paid APIs
+## No paid APIs for core use
 
 Embeddings are computed locally (`paraphrase-multilingual-MiniLM-L12-v2` via fastembed). No API key is
-needed to run anything. Querying the committed store needs no model at all.
+needed to query the committed store, run the web demo, or use the deterministic re-check CLI. Querying the store needs no model at all.
+Optional `bench/run_bench.py`, session-recording scripts and name translation call Anthropic through Claude Code
+and require the judge’s own authenticated Claude Code account (subscription or API billing). Recorded runs used
+Claude Opus 5.5 for the benches and Claude Sonnet 5.5 for the displayed MCP/verifier sessions; no key is committed.
+`python bench/score.py` only rescores committed answers and incurs no model cost.
 
 ## License
 

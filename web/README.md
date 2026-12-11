@@ -1,7 +1,7 @@
 # Golmok web UI
 
 Golmok is a Seoul local-context graph: events → venue → walkable long-running (30+ years) restaurants → sources. It lives in one Relate file (`data/golmok.rl`), and AI agents use it through MCP.
-This folder is the static site for the graph. The answers it shows are JSON exported from that store by `python -m golmok export`; the site never computes answers itself.
+This folder is the static site for the graph. The answers it shows are JSON exported from that store by `python -m golmok export`; the initial answers are precomputed; Run live, Verify and the console execute Cypher in the browser.
 The browser opens a Relate-native clone of `data/golmok.rl` (made by `relate clone`, same checkpoint LSN, sha256-locked to the committed file) from OPFS with `RelateDb.open`. **Run live**, **Verify** and **Try your own Cypher** use that read-only store in a dedicated worker (`@relate/relate-wasm` pinned to 1.6.0), including its indexes, constraints, embeddings and Verification receipts. WASM cannot open a `.rl` bundle directly. Event data is a snapshot retrieved 2026-11-04; the demo date is 2026-12-11.
 
 `scripts/export_browser_store.sh` (or `.ps1` on Windows, from the repository root) uses `relate clone --to-snapshot-format json` and writes the resulting native files under `public/store/golmok/` for committing. JSON codec is required: WASM has no Parquet codec. The small store badge reports the source hash, LSN and mode that actually ran; **Verify** compares all four exported questions with exact CLI columns and rows, including order, and displays browser/export row counts. `queries.json` also includes all seven CLI queries for the browser regression check.
@@ -29,7 +29,7 @@ npm run preview    # serves dist/ on http://localhost:4173
 - **What's in the graph / what isn't** (under Explore): Seoul only, counts, covered neighbourhoods (`meta.coverage`, else `Area` nodes), the longest `NEAR` walk; no hours, menus, prices or reservations.
 - **Question cards** (`tonight`, `extend_course`, `trust_audit`, `walk_chain`): the question in English and Korean, query time and ranked answers. Each answer card shows:
   - the kind in English and the English name (MT badge when machine-translated, dotted underline when romanized), with the Korean original next to it;
-  - walk time and "open since YYYY (city business licence)";
+  - walk time and "licensed in YYYY (city business licence)";
   - for `extend_course`, the course stop and the route, either "same district as a stop" or "similar to an event once held next to a stop";
   - for `trust_audit`, the audit line: facts, age and re-check period.
 - **Graph**: the answer subgraph, laid out by hop. Clicking an answer lights up its path with animated edges and numbered hop labels such as "② 2 min walk". `SIMILAR_TO` edges are hidden by default, except when they are on the selected path; a checkbox shows them. "Whole graph" shows every node, with the selected path lit.
@@ -91,7 +91,7 @@ Stored embeddings used only in the OPFS-unavailable fallback. The OPFS path neve
 | `answers[]` | `labelsEn {kind, event, venue, place, course}`, `route`, `status`, `audit` | Answer card labels, `extend_course` route line, `trust_audit` line |
 | `questions[]` | `queryFile` | Cypher panel title |
 | Source node `props` | `recheckDays`, `kind`, `url` | Re-check period fallback (otherwise 30 days) |
-| Place node `props` | `yearsInBusiness`, `licensedSince`, `extraLabels` | "open since 1973 (city business licence)"; extra labels (e.g. `Restaurant`) when rebuilding the graph in WASM |
+| Place node `props` | `yearsInBusiness`, `licensedSince`, `extraLabels` | "licensed in 1973 (city business licence)"; extra labels (e.g. `Restaurant`) when rebuilding the graph in WASM |
 | Any node `props` | `nameEn`, `nameEnSource` (or the older `nameSource`) | English name first; `machine-translated` adds an **MT** badge, `romanized …` a dotted underline; the Korean `nameKo` stays beside it |
 | Event node `props` | `kind`, `free` | Card labels |
 | `meta.json` | `asOfDate`, `snapshotDate` | Demo date chip and `$date` default; data snapshot chip |

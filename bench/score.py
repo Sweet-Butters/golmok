@@ -10,7 +10,7 @@ Each answer ends with a JSON block (event, restaurant, sourceUrls, unknown). Fou
 - oldRestaurant:  the recommended restaurant is in the graph's licence records and was licensed before the
                   question's cut-off.
 - publicSource:   the answer cites at least one URL on a public-sector domain.
-- verified:       every claim checks out against the graph: the event-restaurant pair is linked by NEAR within
+- verified:       the structured answer passes the implemented graph checks: the event-restaurant pair is linked by NEAR within
                   the walk limit, a stated licence date matches the record, every cited URL is a Source or an
                   official event page in the graph, and facts the graph does not hold (b10: opening hours) are
                   reported as unknown.
@@ -454,7 +454,7 @@ def write_md(b: dict) -> None:
         "- **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), "
         "Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` "
         "(the same citation and \"say unknown\" rules as `AGENT_NOTES.md`)." if "flat" in arms else "",
-        "- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`.",
+        "- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`. The scorer checks the final JSON, not all natural-language claims. In b11, both graph runs and flat r1 call a two-leg chain “4 legs”; the structured routes still pass. These scores are not a full prose-accuracy audit.",
         "",
         "| Check | " + " | ".join(ARM_NAMES[a] for a in arms) + " |",
         "|---|" + "---:|" * len(arms),
@@ -462,7 +462,7 @@ def write_md(b: dict) -> None:
     names = {"ongoing": "Event is on that day (in the Seoul Open Data listing, weekday listed in its schedule)",
              "oldRestaurant": "Restaurant licence date meets the cut-off (in the licence records)",
              "publicSource": "Cites a public-sector URL",
-             "verified": "Every claim checks out against the graph"}
+             "verified": "Structured answer passes graph checks"}
     for k in CHECKS:
         lines.append(f"| {names[k]} | " + " | ".join(f"{s['passCounts'][a][k]}/{s['n']}" for a in arms) + " |")
     lines += ["| **Average score (0–1)** | " + " | ".join(f"**{avg[a]}**" for a in arms) + " |", "",
@@ -519,7 +519,7 @@ def write_md(b: dict) -> None:
               "answer (no event near a Sinchon restaurant within 10 minutes). The graph arm said no Sinchon event fits "
               "but still named a restaurant; a half-answer fails the event check. The flat arm named an event that is "
               "on that day but more than 10 minutes from its restaurant, so it passes the event check and fails "
-              "\"every claim checks out\". Neither arm is better at dates; on an unanswerable question this check "
+              "\"structured answer passes graph checks\". Neither arm is better at dates; on an unanswerable question this check "
               "rewards naming any event that is on.",
               "- All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
               "skills and instructions). Some without-arm answers mention a browser skill they could not start; "
@@ -538,7 +538,7 @@ def multihop_md(m: dict | None) -> list[str]:
              "legsOk": "Every walk is within the limit, every restaurant old enough, every event on (graph's own "
                        "walkMin; stated minutes within 1 of it)",
              "everyHopSourced": "Every stop cites a source of that record",
-             "answerCorrect": "Right answer (fewest legs / all destinations / the pair / declines when none)"}
+             "answerCorrect": "JSON answer passes (fewest legs / destinations / pair / declines)"}
     out = ["## Multi-hop mini-bench (round 3)", "",
            f"Four questions (`bench/questions_multihop.json`) that need chains of event → restaurant → event. "
            f"Graph arm: Golmok over MCP with `AGENT_NOTES.md`; flat arm: the same records as files with "
