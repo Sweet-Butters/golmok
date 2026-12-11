@@ -1,19 +1,19 @@
 import "./style.css";
 import {
-  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode,
+  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm,
   loadData, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
 } from "./data";
 import { highlightCypher } from "./cypher";
 import { GraphView } from "./graph";
 import { MapView } from "./map";
-import type { WorkerOut } from "./relate-worker";
+import { runRelate, setVectors } from "./engine";
+import { mountConsole } from "./console";
 
 const app = document.getElementById("app")!;
 const fmt = new Intl.NumberFormat("en-US");
 
-const TAGLINE = "Golmok: Seoul tonight, with receipts.";
-const PITCH =
-  "One Relate file of Seoul's live events, walkable decades-old restaurants and the public record behind every fact. Claude answers “what's on tonight?” over MCP, with a path you can check.";
+const TAGLINE = "Seoul tonight, with receipts.";
+const REPO = "https://github.com/Sweet-Butters/golmok";
 
 let D: Data;
 let graph: GraphView;
@@ -21,6 +21,7 @@ let map: MapView;
 let curQ: Question;
 let curA: Answer | null = null;
 let auditAll = false;
+let cx: { resize: () => void; load: (id: string) => void } | null = null;
 
 function fmtTime(iso: string) {
   const d = new Date(iso);
@@ -42,33 +43,125 @@ const sourceKind = (s: SourceRef) => {
   return typeof k === "string" ? k : null;
 };
 
+/** The date the questions are asked for: a query parameter, not "today". */
+function demoDate(): string {
+  const p = D.questions.questions[0]?.params?.date;
+  return D.meta.asOfDate ?? (typeof p === "string" ? p : null) ?? D.meta.builtAt.slice(0, 10);
+}
+/** When the source records were retrieved, from SOURCED_FROM.retrievedOn (meta.snapshotDate wins for events). */
+function snapshotDates(): { events: string | null; places: string | null } {
+  const ev: string[] = [], pl: string[] = [];
+  for (const e of D.graph.edges) {
+    if (e.type !== "SOURCED_FROM" || typeof e.props?.retrievedOn !== "string") continue;
+    const L = e.source.slice(0, e.source.indexOf(":"));
+    (L === "Event" ? ev : L === "Place" ? pl : []).push(e.props.retrievedOn as string);
+  }
+  ev.sort(); pl.sort();
+  const month = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  const snapMeta = typeof D.meta.snapshotDate === "string" ? D.meta.snapshotDate : null;
+  return {
+    events: snapMeta ?? ev[ev.length - 1] ?? null,
+    places: pl.length ? (month(pl[0]) === month(pl[pl.length - 1]) ? month(pl[0]) : `${month(pl[0])} – ${month(pl[pl.length - 1])}`) : null,
+  };
+}
+function fmtDay(d: string) {
+  const t = new Date(d.slice(0, 10) + "T00:00:00Z");
+  return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+/** English-first name, an "MT" badge for machine translation, and the Korean original beside it. */
+function nameHtml(n: GNode, enFallback?: string): string {
+  const nm = names(n);
+  const en = !n.props?.nameEn && enFallback ? enFallback : nm.en;
+  const rom = nm.how === "rom" || (!n.props?.nameEn && n.label === "Event");
+  return `<span class="nm${rom ? " rom" : ""}"${rom ? ` title="Romanized from the Korean; no official English name in the source"` : ""}>${esc(en)}</span>` +
+    (nm.how === "mt" ? `<abbr class="mt" title="Machine-translated from the Korean name. The Korean original is the name in the public record.">MT</abbr>` : "") +
+    (nm.ko ? `<span class="ko" lang="ko">${esc(nm.ko)}</span>` : "");
+}
+/** "open since 1973 (city business licence)" */
+function sinceHtml(n: GNode): string {
+  const yrs = yearsOf(n), since = sinceOf(n);
+  const yr = since ? since.slice(0, 4) : null;
+  if (!yr && yrs == null) return "";
+  const t = yr ? `open since ${yr}${yrs != null ? ` · ${yrs} yrs` : ""}` : `${yrs} yrs in business`;
+  return ` <span class="since" title="From the business licence date in the city's public licence record (LOCALDATA)${since ? `: ${esc(since)}` : ""}. We read it as the year the restaurant opened.">${esc(t)} <span class="since-src">(city business licence)</span></span>`;
+}
+/** Plain-English age of a source against its re-check period, with the details in a tooltip. */
+function ageHtml(s: SourceRef, ref: string): { due: boolean; html: string } {
+  const age = ageDays(s.retrievedOn, ref), lim = recheckOf(s);
+  const kind = sourceKind(s) ?? "this source";
+  const due = age > lim;
+  const tip = `Retrieved ${s.retrievedOn}, ${age} days before the question date. Golmok re-checks ${kind}s every ${lim} days${due ? ", so confirm this one on the linked page before relying on it" : ""}.`;
+  return { due, html: `<span class="flag ${due ? "warn" : "ok"}" title="${esc(tip)}">${age} days old · ${due ? "check before going" : "current"}</span>` };
+}
+
+/* ---------- coverage ---------- */
+function renderCoverage() {
+  const box = app.querySelector(".coverage");
+  if (!box) return;
+  const by = D.meta.counts.byLabel ?? {};
+  const count = (L: string) => by[L] ?? D.graph.nodes.filter((n) => n.label === L).length;
+  const districtOf = new Map(D.graph.edges.filter((e) => e.type === "PART_OF").map((e) => [e.source, e.target]));
+  const areas = D.graph.nodes.filter((n) => n.label === "Area").map((a) => {
+    const d = districtOf.get(a.id) ?? "";
+    return { name: names(a).en, seoul: !d || /-gu$/.test(d) };
+  });
+  const inSeoul = areas.filter((a) => a.seoul).map((a) => a.name);
+  const outside = areas.filter((a) => !a.seoul).map((a) => a.name);
+  const nearMax = Math.max(0, ...D.graph.edges.filter((e) => e.type === "NEAR" && typeof e.props?.meters === "number").map((e) => e.props!.meters as number));
+  const snap = snapshotDates();
+  box.innerHTML = `
+    <h3>What's in the graph</h3>
+    <ul class="cov in">
+      <li><b>${fmt.format(count("Event"))}</b> event listings from Seoul Open Data${snap.events ? `, as of ${esc(fmtDay(snap.events))}` : ""}</li>
+      <li><b>${fmt.format(count("Place"))}</b> restaurants and sights from public licence and tourism records${inSeoul.length ? ` in ${esc(inSeoul.join(", "))}` : ""}${outside.length ? ` (plus ${esc(outside.join(", "))}, outside Seoul)` : ""}</li>
+      <li>Walking distances${nearMax ? ` up to ${fmt.format(nearMax)} m` : ""}, and the source and retrieval date of every fact</li>
+    </ul>
+    <h3>What isn't</h3>
+    <ul class="cov out">
+      <li>Opening hours, menus, prices or reservations: the agent answers “unknown”</li>
+      <li>Other neighbourhoods and cities${inSeoul.length ? `: Seoul only, ${inSeoul.length} neighbourhoods` : ""}</li>
+      <li>Anything newer than the snapshot: check the listing's link before you go</li>
+    </ul>`;
+}
+
 /* ---------- shell ---------- */
 function shell() {
   const m = D.meta;
+  const demo = demoDate();
+  const snap = snapshotDates();
   app.innerHTML = `
-  <header class="top">
-    <div class="brand">
-      <div class="logo" aria-hidden="true"><span></span><span></span><span></span></div>
-      <div class="brand-text">
-        <h1>${esc(TAGLINE)}</h1>
-        <div class="tagline">${esc(PITCH)}</div>
+  <nav class="topbar" aria-label="Sections">
+    <a class="tb-brand" href="#top"><span class="logo" aria-hidden="true"><span></span><span></span><span></span></span>Golmok</a>
+    <div class="tabs">
+      <a href="#explore">Explore</a><a href="#console">Try your own Cypher</a>${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#sources">Sources</a><a href="#session">Agent session</a><a href="#relate">How it uses Relate</a>
+    </div>
+  </nav>
+  <header class="hero" id="top">
+    <div class="hero-main">
+      <h1>${esc(TAGLINE)}</h1>
+      <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant open for decades a few minutes' walk away, and the government source behind every fact.</p>
+      <div class="hero-why">
+        <div><b>Who it's for</b>Visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</div>
+        <div><b>What it answers</b>What's on, which long-running restaurant is a short walk away, and how the two connect, as a path you can follow.</div>
+        <div><b>Why receipts</b>Without a source an agent guesses or says <q>I can't check that</q>. Here every fact links to the public record it came from, with the date it was retrieved.</div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary" href="#explore">▶ See tonight's answer</a>
+        <a class="btn" href="#console">Try your own Cypher <span class="muted">· runs in your browser</span></a>
+        <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <div class="badges">
+        ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
+        ${snap.events ? `<span class="badge snap" title="When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${esc(snap.places ?? "earlier")}."><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
+        <span class="badge snap" title="Every question takes the date as a parameter ($date), so the answers are reproducible during judging. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
+        <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes · <b>${fmt.format(m.counts.relationships)}</b> relationships</span>
+        <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
       </div>
     </div>
-    <div class="badges">
-      ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
-      <span class="badge"><b>Relate</b> ${esc(m.relateVersion)}</span>
-      <span class="badge"><b>mode</b> ${esc(m.mode)}</span>
-      <span class="badge mono"><b>store</b> ${esc(m.storePath)}</span>
-      <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes</span>
-      <span class="badge"><b>${fmt.format(m.counts.relationships)}</b> relationships</span>
-    </div>
-    <nav class="tabs">
-      ${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#explore">Explore</a><a href="#sources">Sources</a><a href="#session">Agent session</a><a href="#relate">How it uses Relate</a>
-    </nav>
+    <aside class="coverage" aria-label="What's in the graph and what isn't"></aside>
   </header>
   ${D.isMock ? `<div class="mockbar">Showing <b>mock</b> placeholder data with fictional names. The real build replaces these files with results exported from <code>${esc(m.storePath)}</code>.</div>` : ""}
   <main>
-    ${D.bench ? `<section id="bench" class="panel bench"></section>` : ""}
     <section id="explore">
       <div class="qcards" role="tablist"></div>
       <div class="explore-grid">
@@ -81,7 +174,7 @@ function shell() {
           <div class="phead">
             <h3>Graph <span class="muted gscope">· answer subgraph</span></h3>
             <div class="row-gap">
-              <label class="toggle" title="SIMILAR_TO edges are vector-similarity links built at load time"><input type="checkbox" class="simtoggle" /> SIMILAR_TO</label>
+              <label class="toggle" title="SIMILAR_TO links each event to its most similar events by vector search over stored embeddings. They were computed once, when data/golmok.rl was built, so agents can follow them without an embedding model."><input type="checkbox" class="simtoggle" /> SIMILAR_TO</label>
               <div class="seg" role="group" aria-label="Graph scope">
                 <button data-mode="answers" class="on">Answer paths</button><button data-mode="full">Whole graph</button>
               </div>
@@ -102,13 +195,17 @@ function shell() {
         <div class="phead">
           <h3>Cypher <span class="muted cyfile"></span></h3>
           <div class="cymeta"></div>
-          <button class="btn live" title="Load graph.json into an in-memory Relate database compiled to WebAssembly and run this exact query">▶ Run live in your browser</button>
+          <button class="btn live" title="Rebuilds the graph from graph.json (exported from data/golmok.rl) in an in-memory Relate database compiled to WebAssembly, then runs this exact query. The .rl file itself is not opened in the browser.">▶ Run live in your browser</button>
           <button class="btn copy">Copy</button>
         </div>
         <pre class="cypher"><code></code></pre>
         <div class="liveout" hidden></div>
       </div>
     </section>
+
+    <section id="console" class="panel"></section>
+
+    ${D.bench ? `<section id="bench" class="panel bench"></section>` : ""}
 
     <section id="sources" class="panel">
       <div class="phead">
@@ -141,7 +238,7 @@ function shell() {
             <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry real walking distance (meters, minutes), so “within a 7-minute walk” is a graph hop, not a guess.</li>
             <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
-            <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> re-runs the same Cypher in Relate compiled to WebAssembly, on the exported graph, so you can check it yourself.</li>
+            <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> and <b>Try your own Cypher</b> rebuild the exported graph (<code>graph.json</code>) in an in-memory Relate database compiled to WebAssembly and run Cypher on it, so you can check the answers yourself. The browser does not open the <code>.rl</code> file itself${D.hasVectors ? "; stored embeddings come from <code>vectors.json</code>" : ", and vector SEARCH needs the stored embeddings, so it runs in the CLI and MCP only"}.</li>
             <li><b>Serve agents.</b> The same file is opened by Relate’s MCP server (read-only), so Claude Code or any MCP client gets the same connected, sourced context.</li>
           </ol>
           ${D.isMock ? `<p class="warn-note">Current files are <b>mock</b> placeholders (marked <code>"mock": true</code>). Running <code>python -m golmok export</code> overwrites them with real results.</p>` : ""}
@@ -150,7 +247,7 @@ function shell() {
       </div>
     </section>
   </main>
-  <footer>Golmok · Relate hackathon entry · Map data &copy; OpenStreetMap contributors · Data snapshot built ${esc(fmtTime(m.builtAt))}</footer>`;
+  <footer>Golmok · Relate by Neo4j hackathon entry · <a href="${REPO}" target="_blank" rel="noopener noreferrer">source on GitHub</a> · Event data: Seoul Open Data Plaza (KOGL Type 1) · Map data &copy; OpenStreetMap contributors · Graph file built ${esc(fmtTime(m.builtAt))}</footer>`;
 }
 
 /* ---------- with vs without (bench.json, core contract shape) ---------- */
@@ -163,59 +260,90 @@ const CHECK_LABELS: Record<string, string> = {
 /** Answer text for display: drop the trailing machine-readable ```json block. */
 const benchText = (t: string) => t.replace(/```json[\s\S]*?```/g, "").trim();
 
+type ArmKey = "without" | "flat" | "with";
 function renderBench() {
   const b = D.bench;
   const box = app.querySelector("#bench");
   if (!b || !box) return;
   const qs = b.questions;
+  const hasFlat = qs.some((q) => q.flat && typeof q.flat === "object") || typeof b.summary?.flatAvg === "number";
+  const armMeta = (k: string) => (b.arms?.[k] ?? {}) as { label?: string; description?: string };
+  const arms: { key: ArmKey; title: string; sub: string }[] = [
+    { key: "without", title: armMeta("without").label ?? "Claude alone", sub: armMeta("without").description ?? "without Golmok: no MCP, no web access" },
+    ...(hasFlat ? [{ key: "flat" as const, title: armMeta("flat").label ?? "Flat files", sub: armMeta("flat").description ?? "the same records as plain files, no graph" }] : []),
+    { key: "with", title: armMeta("with").label ?? "With Golmok", sub: armMeta("with").description ?? `Relate MCP (read-only) on ${D.meta.storePath}` },
+  ];
+  const arm = (q: (typeof qs)[number], k: ArmKey) => (k === "flat" ? q.flat : q[k]) as BenchArm | undefined;
   const checks = b.checks?.length ? b.checks : Object.keys(qs[0]?.with.checks ?? {});
-  const count = (arm: "without" | "with", c: string) => {
+  const count = (k: ArmKey, c: string) => {
     let pass = 0, of = 0;
     for (const q of qs) {
-      const v = q[arm].checks?.[c];
+      const v = arm(q, k)?.checks?.[c];
       if (v == null) continue;
       of++;
       if (v) pass++;
     }
     return { pass, of };
   };
-  const avg = (arm: "without" | "with") =>
-    (arm === "without" ? b.summary?.withoutAvg : b.summary?.withAvg) ?? qs.reduce((k, q) => k + q[arm].score, 0) / Math.max(1, qs.length);
-  const bar = (side: "without" | "with", pass: number, of: number) => {
-    const pct = of ? (pass / of) * 100 : 0;
-    const num = `<span class="bm-num">${pass}<small>/${of}</small></span>`;
-    const track = `<span class="bm-track"><i style="width:${pct}%"></i></span>`;
-    return `<div class="bm-bar ${side}">${side === "without" ? num + track : track + num}</div>`;
+  const avg = (k: ArmKey) => {
+    const s = b.summary?.[`${k}Avg`];
+    if (typeof s === "number") return s;
+    const xs = qs.map((q) => arm(q, k)?.score).filter((x): x is number => typeof x === "number");
+    return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
   };
+  const cell = (k: ArmKey, pass: number, of: number) => {
+    const pct = of ? (pass / of) * 100 : 0;
+    return `<div class="bm-cell ${k}"><span class="bm-track"><i style="width:${pct}%"></i></span><span class="bm-num">${pass}<small>/${of}</small></span></div>`;
+  };
+  const cols = `style="--arms:${arms.length}"`;
   const rows = checks
-    .map((c) => {
-      const wo = count("without", c), wi = count("with", c);
-      return `<div class="bm">${bar("without", wo.pass, wo.of)}<div class="bm-label">${esc(CHECK_LABELS[c] ?? c)}</div>${bar("with", wi.pass, wi.of)}</div>`;
-    })
+    .map((c) => `<div class="bm" ${cols}><div class="bm-label">${esc(CHECK_LABELS[c] ?? c)}</div>${arms.map((a) => { const x = count(a.key, c); return cell(a.key, x.pass, x.of); }).join("")}</div>`)
     .join("");
-  const ex = qs.find((q) => q.with.score === 1 && q.without.score === 0) ?? qs[0];
-  const woA = avg("without"), wiA = avg("with");
+  const ex = qs.find((q) => q.with.score === 1 && q.without.score === 0 && (!hasFlat || q.flat)) ?? qs.find((q) => q.with.score === 1 && q.without.score === 0) ?? qs[0];
+
+  // honest footnotes computed from the data (feasibleInGraph = how many valid answers the graph holds)
+  const notes: string[] = [];
+  const coreNotes = b.notes ?? (b.summary?.notes as string | string[] | undefined);
+  if (coreNotes) notes.push(...(Array.isArray(coreNotes) ? coreNotes : [coreNotes]).map((x) => esc(String(x))));
+  const feas = (q: (typeof qs)[number]) => {
+    const f = (q.with as BenchArm).feasibleInGraph ?? (q.without as BenchArm).feasibleInGraph ?? q.feasibleInGraph;
+    return typeof f === "number" ? f : null;
+  };
+  const none = qs.filter((q) => feas(q) === 0);
+  if (none.length && !coreNotes) {
+    const ids = none.map((q) => q.id).join(", ");
+    const woAll = qs.reduce((t, q) => t + q.without.score, 0);
+    const woNone = none.reduce((t, q) => t + q.without.score, 0);
+    if (woAll > 0)
+      notes.push(`${woNone === woAll ? "All" : `${Math.round((woNone / woAll) * 100)}%`} of the <b>${esc(arms[0].title)}</b> score comes from the ${none.length} questions the graph cannot answer either (${esc(ids)}), where declining is the right answer: it is abstention credit, not knowledge of Seoul.`);
+    for (const a of arms.slice(1)) {
+      const over = none.filter((q) => (arm(q, a.key)?.score ?? 1) < 1).map((q) => q.id);
+      if (none.some((q) => arm(q, a.key)))
+        notes.push(`On those ${none.length} unanswerable questions, <b>${esc(a.title)}</b> declined correctly ${none.length - over.length} time${none.length - over.length === 1 ? "" : "s"}${over.length ? ` and over-answered ${over.length} (${esc(over.join(", "))})` : ""}.`);
+    }
+  }
+  const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : v.toFixed(2)}</span></div>`; };
   box.innerHTML = `
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
-    <div class="bench-head">
-      <div class="side without"><div class="side-title">Without Golmok</div><div class="side-sub">same agent, no MCP, no web access</div></div>
-      <div class="bench-mid"><div class="bench-title">Same ${qs.length} questions about Seoul tonight</div>
-        <div class="side-sub">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</div></div>
-      <div class="side with"><div class="side-title">With Golmok</div><div class="side-sub">+ Relate MCP (read-only) on ${esc(D.meta.storePath)}</div></div>
-    </div>
-    <div class="bench-metrics">
-      <div class="bm avg"><div class="bm-bar without"><span class="bm-num big">${woA.toFixed(2)}</span></div><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div><div class="bm-bar with"><span class="bm-num big">${wiA.toFixed(2)}</span></div></div>
+    <div class="phead"><h2>Does it help an agent? <span class="muted">· same ${qs.length} questions about Seoul tonight</span></h2>
+      <span class="hint">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</span></div>
+    <div class="bench-grid">
+      <div class="bm bench-head" ${cols}><div class="bm-label"></div>${arms.map((a) => `<div class="side ${a.key}"><div class="side-title">${esc(a.title)}</div><div class="side-sub">${esc(a.sub)}</div></div>`).join("")}</div>
+      <div class="bm avg" ${cols}><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div>${arms.map((a) => avgHtml(a.key)).join("")}</div>
       ${rows}
     </div>
     ${
       ex
-        ? `<div class="bench-ex">
-        <div class="ex-ans without"><div class="ex-q">${esc(ex.id)} · “${esc(ex.questionEn)}”</div><div class="ex-text">${mdLite(benchText(ex.without.answerText))}</div></div>
-        <div class="ex-ans with"><div class="ex-q">${esc(ex.id)} · same question, with Golmok</div><div class="ex-text">${mdLite(benchText(ex.with.answerText))}</div></div>
+        ? `<div class="ex-q-all">Example · ${esc(ex.id)} · “${esc(ex.questionEn)}”</div>
+      <div class="bench-ex" ${cols}>
+        ${arms.map((a) => { const x = arm(ex, a.key); return x ? `<div class="ex-ans ${a.key}"><div class="ex-q">${esc(a.title)} · score ${x.score.toFixed(2)}</div><div class="ex-text">${mdLite(benchText(x.answerText ?? ""))}</div></div>` : ""; }).join("")}
       </div>`
         : ""
     }
-    <p class="bench-note">Checks ask whether each claim can be traced to a public record held in Golmok, so they favour the Golmok arm by design: they measure checkability, not general knowledge. Without web access the agent honestly declined to recommend; one run per question per arm. Scored by the core's <code>bench/score.py</code>.</p>`;
+    <div class="bench-note">
+      <p>Checks ask whether each claim can be traced to a public record held in Golmok, so they favour arms that hold that data, by design: they measure checkability, not general knowledge.${hasFlat ? " The flat arm has the same records as files without the graph, so the gap between it and Golmok is what the connections add." : " A baseline with web search was not measured."} One run per question per arm; scored by the core's <code>bench/score.py</code>.</p>
+      ${notes.map((n) => `<p>${n}</p>`).join("")}
+    </div>`;
 }
 
 /* ---------- questions & answers ---------- */
@@ -248,8 +376,8 @@ function answerLines(a: Answer): string {
     const due = audit.needsRecheck === true || (typeof audit.staleFacts === "number" && audit.staleFacts > 0);
     const n = (k: string) => (typeof audit[k] === "number" ? (audit[k] as number) : null);
     return `<div class="al"><span class="kpill" style="--c:${colorOf("Source")}">${esc(String(audit.sourceKind ?? "source"))}</span><span class="nm">${esc(src?.publisher ?? "Source")}</span></div>
-      <div class="al sub"><span class="walk ${due ? "due" : "okk"}">${due ? "re-check due" : "fresh"}</span>
-        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-check every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="bad-text">${n("staleFacts")} stale</b>` : ""}</span></div>`;
+      <div class="al sub"><span class="walk ${due ? "due" : "okk"}" title="Golmok re-checks this kind of source every ${n("recheckDays") ?? "?"} days">${due ? "check before relying on it" : "current"}</span>
+        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-checked every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="warn-text">${n("staleFacts")} older than that</b>` : ""}</span></div>`;
   }
   const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
   const edges = a.path.edgeIds.map((id) => D.edgeById.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof D.edgeById.get>>[];
@@ -264,15 +392,8 @@ function answerLines(a: Answer): string {
   const near = edges.find((e) => e.type === "NEAR");
   const stop = edges.find((e) => e.type === "HAS_STOP");
   const out: string[] = [];
-  const nameLine = (n: GNode, en?: string) => {
-    const nm = names(n);
-    return `<span class="nm">${esc(en ?? nm.en)}</span>${nm.ko ? `<span class="ko">${esc(nm.ko)}</span>` : ""}`;
-  };
-  const placeAge = (n: GNode) => {
-    const yrs = yearsOf(n), since = sinceOf(n);
-    const t = since ? `licensed ${since}${yrs != null ? ` · ${yrs} yrs` : ""}` : yrs != null ? `${yrs} yrs` : "";
-    return t ? ` <span class="since">${esc(t)}</span>` : "";
-  };
+  const nameLine = (n: GNode, en?: string) => nameHtml(n, en);
+  const placeAge = sinceHtml;
   const eventLine = (n: GNode) => {
     const free = n.props?.free === true ? `<span class="kpill free">free</span>` : "";
     const st = typeof A.status === "string" ? `<span class="kpill status">${esc(A.status)}</span>` : "";
@@ -319,7 +440,7 @@ function renderQuestion() {
     <div class="stats">
       <div class="stat"><div class="v">${q.elapsedMs}<small> ms</small></div><div class="k">query time</div></div>
       <div class="stat"><div class="v">${q.answers.length}</div><div class="k">answers</div></div>
-      <div class="stat"><div class="v small">${esc(fmtTime(q.ranAt))}</div><div class="k">ran at</div></div>
+      <div class="stat" title="The question's date is a query parameter, so the answer is the same whenever you look."><div class="v small">${esc(typeof q.params?.date === "string" ? fmtDay(q.params.date as string) : fmtTime(q.ranAt))}</div><div class="k">${typeof q.params?.date === "string" ? "for date ($date)" : "ran at"}</div></div>
     </div>`;
   const ol = app.querySelector<HTMLElement>(".answers")!;
   ol.scrollTop = 0;
@@ -333,7 +454,7 @@ function renderQuestion() {
           ${answerLines(a)}
           <div class="ameta">${pathChips(a)}
             <span class="srcn">${a.sources.length} receipt${a.sources.length === 1 ? "" : "s"}</span>
-            ${stale ? `<span class="stale-pill">${stale} due for re-check</span>` : ""}
+            ${stale ? `<span class="stale-pill" title="${stale} of this answer's sources are older than their re-check period (event listings: 14 days). The facts are still the public record; confirm them on the linked page before going.">${stale === 1 ? "1 source to re-check" : `${stale} sources to re-check`}</span>` : ""}
           </div>
         </div></li>`;
         })
@@ -380,16 +501,16 @@ function renderReceipts() {
   const facts = a.sources.reduce((k, s) => k + fieldList(s.fields).length, 0);
   const items = a.sources
     .map((s) => {
-      const age = ageDays(s.retrievedOn, curQ.ranAt);
-      const due = age > recheckOf(s);
+      const ag = ageHtml(s, curQ.ranAt);
+      const due = ag.due;
       const fl = fieldList(s.fields);
       const backs = backedBy(a, s);
       return `<div class="rcpt${due ? " due" : ""}">
         <div class="rcpt-top">
           <span class="rcpt-pub">${esc(s.publisher)}</span>
-          <span class="flag ${due ? "bad" : "ok"}" title="re-check every ${recheckOf(s)} days">${age} d old${due ? ` · re-check (${recheckOf(s)} d)` : ` · ok ≤ ${recheckOf(s)} d`}</span>
+          ${ag.html}
         </div>
-        ${sourceKind(s) ? `<div class="rcpt-backs">${esc(sourceKind(s)!)} · re-check every ${recheckOf(s)} days</div>` : ""}
+        ${sourceKind(s) ? `<div class="rcpt-backs">${esc(sourceKind(s)!)} · Golmok re-checks it every ${recheckOf(s)} days</div>` : ""}
         ${backs.length ? `<div class="rcpt-backs">for ${backs.map((n) => `<span style="color:${colorOf(n.label)}">${esc(names(n).en)}</span>`).join(", ")}</div>` : ""}
         ${fl.length ? `<div class="rcpt-fields">${fl.map((f) => `<span class="fchip">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
         <div class="rcpt-meta">retrieved <b>${esc(s.retrievedOn)}</b> · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//, ""))}</a></div>
@@ -459,14 +580,14 @@ function renderSources() {
           <td class="url"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url)}</a></td>
           <td class="mono">${esc(s.retrievedOn)}</td>
           <td class="num">${age} d</td>
-          <td>${isStale ? `<span class="flag bad">older than ${lim} days</span>` : `<span class="flag ok">within ${lim} days</span>`}</td>
+          <td>${isStale ? `<span class="flag warn" title="Older than this source's ${lim}-day re-check period: confirm on the linked page">check: older than ${lim} days</span>` : `<span class="flag ok" title="Within this source's ${lim}-day re-check period">current (within ${lim} days)</span>`}</td>
         </tr>`);
       }
   app.querySelector(".srctable tbody")!.innerHTML = rows.join("") || `<tr><td colspan="8" class="empty">No sources.</td></tr>`;
   app.querySelector(".src-summary")!.innerHTML =
     `<b>${total}</b> fact–source links across <b>${urls.size}</b> distinct public sources. ` +
     (stale
-      ? `<span class="bad-text"><b>${stale}</b> rely on a source older than its re-check period</span>; an agent should re-check these before answering.`
+      ? `<span class="warn-text"><b>${stale}</b> rely on a source older than its re-check period</span>; an agent should say so and point to the source page before answering.`
       : `All sources are within their re-check period.`) +
     ` Age runs from <code>retrievedOn</code> to the query's <code>ranAt</code>; the period is the source's <code>recheckDays</code> when exported, else ${STALE_DAYS} days.`;
 }
@@ -492,67 +613,52 @@ function renderFacts() {
       <dt>Nodes / rels</dt><dd>${fmt.format(m.counts.nodes)} / ${fmt.format(m.counts.relationships)}</dd>
       ${m.embeddingModel ? `<dt>Embeddings</dt><dd class="mono">${esc(m.embeddingModel)}</dd>` : ""}
       ${(m.indexes ?? []).length ? `<dt>Indexes</dt><dd>${(m.indexes ?? []).map((i) => `<span class="mono">${esc(i.name)}</span> <span class="muted">(${esc(i.kind)}${i.dims ? `, ${i.dims}d` : ""})</span>`).join("<br>")}</dd>` : ""}
-      <dt>In-browser</dt><dd><span class="mono">@relate/relate-wasm</span> <span class="muted">(Run live button)</span></dd>
+      <dt>In-browser</dt><dd><span class="mono">@relate/relate-wasm</span> <span class="muted">(graph.json → :memory: store; Run live and the Cypher console)</span></dd>
     </dl>
     ${byLabel.length ? `<h4>Nodes by label</h4>${bars(byLabel, maxL, true)}` : ""}
     ${byType.length ? `<h4>Relationships by type</h4>${bars(byType, maxT, false)}` : ""}`;
 }
 
 /* ---------- live Relate (WASM) ---------- */
-let worker: Worker | null = null;
-let runSeq = 0;
-function runLive() {
+async function runLive() {
   const q = curQ;
   const lo = app.querySelector<HTMLElement>(".liveout")!;
   const btn = app.querySelector<HTMLButtonElement>(".btn.live")!;
   lo.hidden = false;
   lo.innerHTML = `<div class="live-status"><span class="spinner"></span><span class="lt">Starting…</span></div>`;
   btn.disabled = true;
-  worker ??= new Worker(new URL("./relate-worker.ts", import.meta.url), { type: "module" });
-  const id = ++runSeq;
   const t0 = performance.now();
-  worker.onmessage = (ev: MessageEvent<WorkerOut>) => {
-    const m = ev.data;
-    if (m.id !== id) return;
-    if (m.type === "progress") {
-      const lt = lo.querySelector(".lt");
-      if (lt) lt.textContent = m.text;
-      return;
-    }
-    btn.disabled = false;
-    if (q !== curQ) return;
-    if (m.type === "error" || m.error) {
-      const msg = m.type === "error" ? m.message : m.error;
-      lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> The exported results above are unchanged.<pre class="json">${esc(msg)}</pre></div>`;
-      return;
-    }
-    // show the columns that tell rows apart (skip ids, prefer values that vary), in query order
-    const key = (v: unknown) => JSON.stringify(v ?? null);
-    const named = m.columns.filter((c) => !/Id$/.test(c));
-    const varies = (c: string) => new Set(m.rows.map((r) => key(r[c]))).size > 1;
-    const pickSet = new Set([...named.filter(varies), ...named.filter((c) => !varies(c))].slice(0, 7));
-    const cols = m.columns.filter((c) => pickSet.has(c));
-    const cell = (v: unknown) => {
-      const t = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
-      return esc(t.length > 70 ? t.slice(0, 69) + "…" : t);
-    };
-    const same = m.rows.length === q.answers.length;
-    lo.innerHTML = `
-      <div class="live-compare">
-        <div class="lc exported"><div class="lc-k">Exported from ${esc(D.meta.storePath)}</div><div class="lc-v">${q.answers.length} <small>answers</small> · ${q.elapsedMs} <small>ms</small></div><div class="lc-s">Relate ${esc(D.meta.relateVersion)} (CLI) · ran ${esc(fmtTime(q.ranAt))}</div></div>
-        <div class="lc live"><div class="lc-k">Live in your browser</div><div class="lc-v">${m.rows.length} <small>rows</small> · ${(m.engineMs ?? m.wallMs).toFixed(1)} <small>ms</small></div><div class="lc-s">@relate/relate-wasm, :memory: store · ${fmt.format(m.counts.nodes)} nodes / ${fmt.format(m.counts.relationships)} rels loaded in ${(m.loadMs / 1000).toFixed(2)} s · total ${((performance.now() - t0) / 1000).toFixed(1)} s</div></div>
-        <div class="lc verdict ${same ? "ok" : "warn"}">${same ? "✓ same number of results" : `row count differs from exported answers (${m.rows.length} vs ${q.answers.length})`}</div>
-      </div>
-      <div class="table-wrap live-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}${m.columns.length > cols.length ? `<th>+${m.columns.length - cols.length} cols</th>` : ""}</tr></thead>
-      <tbody>${m.rows.slice(0, 10).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join("")}${m.columns.length > cols.length ? "<td></td>" : ""}</tr>`).join("")}</tbody></table></div>`;
+  const m = await runRelate({ query: q.cypher, params: (q.params ?? {}) as Record<string, unknown> }, (t) => {
+    const lt = lo.querySelector(".lt");
+    if (lt) lt.textContent = t;
+  });
+  btn.disabled = false;
+  if (q !== curQ) return;
+  if (m.type === "error" || m.error) {
+    const msg = m.type === "error" ? m.message : m.error;
+    lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> The exported results above are unchanged.<pre class="json">${esc(msg)}</pre></div>`;
+    return;
+  }
+  // show the columns that tell rows apart (skip ids, prefer values that vary), in query order
+  const key = (v: unknown) => JSON.stringify(v ?? null);
+  const named = m.columns.filter((c) => !/Id$/.test(c));
+  const varies = (c: string) => new Set(m.rows.map((r) => key(r[c]))).size > 1;
+  const pickSet = new Set([...named.filter(varies), ...named.filter((c) => !varies(c))].slice(0, 7));
+  const cols = m.columns.filter((c) => pickSet.has(c));
+  const cell = (v: unknown) => {
+    const t = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
+    return esc(t.length > 70 ? t.slice(0, 69) + "…" : t);
   };
-  worker.onerror = (e) => {
-    btn.disabled = false;
-    lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> ${esc(e.message || "worker error")}</div>`;
-    worker?.terminate();
-    worker = null;
-  };
-  worker.postMessage({ type: "run", id, graphUrl: new URL("./data/graph.json", location.href).href, query: q.cypher, params: q.params ?? {} });
+  const same = m.totalRows === q.answers.length;
+  lo.innerHTML = `
+    <div class="live-compare">
+      <div class="lc exported"><div class="lc-k">Exported from ${esc(D.meta.storePath)}</div><div class="lc-v">${q.answers.length} <small>answers</small> · ${q.elapsedMs} <small>ms</small></div><div class="lc-s">Relate ${esc(D.meta.relateVersion)} (CLI) · ran ${esc(fmtTime(q.ranAt))}</div></div>
+      <div class="lc live"><div class="lc-k">Live in your browser</div><div class="lc-v">${m.totalRows} <small>rows</small> · ${(m.engineMs ?? m.wallMs).toFixed(1)} <small>ms</small></div><div class="lc-s">@relate/relate-wasm, graph.json rebuilt in a :memory: store · ${fmt.format(m.counts.nodes)} nodes / ${fmt.format(m.counts.relationships)} rels in ${(m.loadMs / 1000).toFixed(2)} s · total ${((performance.now() - t0) / 1000).toFixed(1)} s</div></div>
+      <div class="lc verdict ${same ? "ok" : "warn"}">${same ? "✓ same number of results" : `row count differs from exported answers (${m.totalRows} vs ${q.answers.length})`}</div>
+    </div>
+    <div class="table-wrap live-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}${m.columns.length > cols.length ? `<th>+${m.columns.length - cols.length} cols</th>` : ""}</tr></thead>
+    <tbody>${m.rows.slice(0, 10).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join("")}${m.columns.length > cols.length ? "<td></td>" : ""}</tr>`).join("")}</tbody></table></div>
+    <p class="hint">Want to change it? Open this query in <a href="#console" class="to-console">Try your own Cypher</a>.</p>`;
 }
 
 /* ---------- agent session ---------- */
@@ -677,7 +783,11 @@ function wire() {
       selectAnswer(curQ.answers[n]);
     }
   });
+  app.querySelector(".liveout")!.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest(".to-console")) cx?.load(curQ.id);
+  });
   window.addEventListener("resize", () => {
+    cx?.resize();
     graph.resize();
     map.resize();
   });
@@ -692,11 +802,14 @@ async function main() {
   }
   const hp = new URLSearchParams(location.hash.slice(1));
   curQ = D.questions.questions.find((q) => q.id === hp.get("q")) ?? D.questions.questions[0];
+  setVectors(D.hasVectors);
   shell();
+  renderCoverage();
   renderBench();
   renderLegend();
   renderFacts();
   renderSession();
+  cx = mountConsole(app.querySelector<HTMLElement>("#console")!, D, demoDate(), (n) => nameHtml(n));
   graph = new GraphView(document.getElementById("cy")!, D);
   map = new MapView(document.getElementById("map")!, D);
   wire();

@@ -1,5 +1,5 @@
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
-import { type Data, type Question, type Answer, colorOf, hopText } from "./data";
+import { type Data, type Question, type Answer, colorOf, hopText, names } from "./data";
 
 const SHAPES: Record<string, string> = {
   Event: "diamond",
@@ -15,24 +15,8 @@ const short = (s: string, n = 30) => (s.length > n ? s.slice(0, n - 1) + "…" :
 
 export type GraphMode = "answers" | "full";
 
-export class GraphView {
-  private cy: Core;
-  private dashTimer = 0;
-  private offset = 0;
-  private fullPositions: Record<string, { x: number; y: number }> | null = null;
-  mode: GraphMode = "answers";
-  /** SIMILAR_TO edges are hidden by default so the event → venue → place → source path stands out. */
-  showSimilar = false;
-  private pathEdges = new Set<string>();
-  onNodeClick: (id: string) => void = () => {};
-
-  constructor(private el: HTMLElement, private d: Data) {
-    this.cy = cytoscape({
-      container: el,
-      minZoom: 0.2,
-      maxZoom: 2.5,
-      wheelSensitivity: 0.25,
-      style: [
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const GRAPH_STYLE: any[] = [
         {
           selector: "node",
           style: {
@@ -106,7 +90,27 @@ export class GraphView {
           } as any,
         },
         { selector: "edge.hl.near", style: { "line-color": "#fde68a", "target-arrow-color": "#fde68a", width: 6 } as any },
-      ],
+];
+
+
+export class GraphView {
+  private cy: Core;
+  private dashTimer = 0;
+  private offset = 0;
+  private fullPositions: Record<string, { x: number; y: number }> | null = null;
+  mode: GraphMode = "answers";
+  /** SIMILAR_TO edges are hidden by default so the event → venue → place → source path stands out. */
+  showSimilar = false;
+  private pathEdges = new Set<string>();
+  onNodeClick: (id: string) => void = () => {};
+
+  constructor(private el: HTMLElement, private d: Data) {
+    this.cy = cytoscape({
+      container: el,
+      minZoom: 0.2,
+      maxZoom: 2.5,
+      wheelSensitivity: 0.25,
+      style: GRAPH_STYLE,
     });
     this.cy.on("tap", "node", (ev) => this.onNodeClick(ev.target.id()));
     this.cy.on("mouseover", "node", (ev) => {
@@ -121,7 +125,7 @@ export class GraphView {
     if (!n) return null;
     return {
       group: "nodes",
-      data: { id, label: n.label, color: colorOf(n.label), shape: SHAPES[n.label] ?? "ellipse", short: short(n.name), full: n.name },
+      data: { id, label: n.label, color: colorOf(n.label), shape: SHAPES[n.label] ?? "ellipse", short: short(names(n).en), full: names(n).en + (names(n).ko ? `\n${names(n).ko}` : "") },
       classes: extraClass,
     };
   }
@@ -255,4 +259,57 @@ export class GraphView {
   resize() {
     this.cy.resize();
   }
+}
+
+/** A node or relationship returned by a console query, already mapped to graph.json ids. */
+export interface ResultEls {
+  nodes: { id: string; label: string; name: string; ko?: string | null }[];
+  edges: { id: string; type: string; source: string; target: string; hop: string }[];
+  /** node ids of each returned path, in hop order (used for a left-to-right layout) */
+  paths: string[][];
+}
+
+/** Small graph for "Try your own Cypher": shows the nodes, relationships and paths a query returned. */
+export class ResultGraph {
+  private cy: Core;
+  constructor(el: HTMLElement) {
+    this.cy = cytoscape({ container: el, minZoom: 0.15, maxZoom: 2.2, wheelSensitivity: 0.25, style: GRAPH_STYLE });
+    this.cy.on("mouseover", "node", (ev) => ev.target.style("label", ev.target.data("full")));
+    this.cy.on("mouseout", "node", (ev) => ev.target.removeStyle("label"));
+  }
+  show(r: ResultEls) {
+    const cy = this.cy;
+    cy.resize();
+    cy.elements().remove();
+    const ids = new Set(r.nodes.map((n) => n.id));
+    const small = r.nodes.length <= 40;
+    cy.add([
+      ...r.nodes.map((n) => ({
+        group: "nodes" as const,
+        data: { id: n.id, label: n.label, color: colorOf(n.label), shape: SHAPES[n.label] ?? "ellipse", short: small ? short(n.name, 24) : "", full: n.name + (n.ko ? `\n${n.ko}` : "") },
+        classes: small ? "hl" : "",
+      })),
+      ...r.edges.filter((e) => ids.has(e.source) && ids.has(e.target)).map((e) => ({
+        group: "edges" as const,
+        data: { id: e.id, source: e.source, target: e.target, type: e.type, hop: e.hop },
+        classes: (small ? "hl" : "") + (e.type === "NEAR" ? " near" : ""),
+      })),
+    ]);
+    if (r.paths.length && r.paths.length <= 25) {
+      // hop columns: a node sits at its earliest position along any returned path
+      const col = new Map<string, number>();
+      const order: string[] = [];
+      for (const p of r.paths) p.forEach((id, i) => { if (!col.has(id)) order.push(id); col.set(id, Math.min(col.get(id) ?? i, i)); });
+      for (const n of r.nodes) if (!col.has(n.id)) { col.set(n.id, 0); order.push(n.id); }
+      const perCol = new Map<number, string[]>();
+      for (const id of order) perCol.set(col.get(id)!, [...(perCol.get(col.get(id)!) ?? []), id]);
+      const pos: Record<string, { x: number; y: number }> = {};
+      for (const [c, list] of perCol) list.forEach((id, i) => (pos[id] = { x: c * 170, y: (i - (list.length - 1) / 2) * 105 + (c % 2 ? 45 : 0) }));
+      cy.layout({ name: "preset", positions: (x: any) => pos[x.id()], fit: true, padding: 45 } as any).run();
+    } else {
+      cy.layout({ name: "cose", animate: false, randomize: true, nodeRepulsion: () => 90000, idealEdgeLength: () => 110, nodeOverlap: 40, padding: 30, numIter: 1500 } as any).run();
+    }
+    if (cy.zoom() > 1.3) { cy.zoom(1.3); cy.center(); }
+  }
+  resize() { this.cy.resize(); this.cy.fit(undefined, 40); if (this.cy.zoom() > 1.3) { this.cy.zoom(1.3); this.cy.center(); } }
 }

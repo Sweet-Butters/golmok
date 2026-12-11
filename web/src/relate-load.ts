@@ -70,3 +70,73 @@ export function loadGraph(db: ExecDb, g: GraphLite): { nodes: number; relationsh
   const relationships = run(db, "MATCH ()-[r]->() RETURN count(r) AS c").rows[0].c;
   return { nodes, relationships };
 }
+
+/**
+ * The same full-text indexes the core builds (golmok/build.py), plus a `location` point on every node with
+ * lat/lon so `point.distance(a.location, b.location)` works as it does on data/golmok.rl.
+ */
+export function addSearchIndexes(db: ExecDb) {
+  run(db, "MATCH (n) WHERE n.lat IS NOT NULL AND n.lon IS NOT NULL SET n.location = point({latitude: n.lat, longitude: n.lon})");
+  for (const ddl of [
+    "CREATE FULLTEXT INDEX event_text IF NOT EXISTS FOR (e:Event) ON EACH [e.name, e.nameKo, e.nameRomanized, e.kind, e.kindKo, e.venueKo]",
+    "CREATE FULLTEXT INDEX place_text IF NOT EXISTS FOR (p:Place) ON EACH [p.name, p.nameKo, p.category, p.addressKo]",
+  ]) {
+    try { run(db, ddl); } catch { /* full-text is optional for the fixed queries */ }
+  }
+}
+
+/**
+ * Optional web/public/data/vectors.json: stored embeddings exported by the core. Accepted shapes:
+ *   {"dims": 384, "vectors": {"Event:seoul-1": [0.1, …], …}}
+ *   {"dims": 384, "vectors": [{"id": "Event:seoul-1", "embedding": [0.1, …]}, …]}
+ * A vector may also be a base64 string of little-endian float32 values. Ids are graph.json node ids.
+ */
+export interface VectorFile {
+  dims?: number;
+  model?: string;
+  vectors: Record<string, number[] | string> | { id: string; embedding?: number[] | string; vector?: number[] | string }[];
+}
+function decodeVec(v: number[] | string | undefined): number[] | null {
+  if (Array.isArray(v)) return v;
+  if (typeof v !== "string") return null;
+  const bin = atob(v);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return Array.from(new Float32Array(buf.buffer, 0, Math.floor(buf.length / 4)));
+}
+const VECTOR_INDEXES: Record<string, { name: string; filter: string }> = {
+  Event: { name: "event_embedding", filter: "WITH [n.free, n.startDate, n.endDate]" },
+  Place: { name: "place_embedding", filter: "WITH [n.type, n.yearsInBusiness]" },
+};
+export function loadVectors(db: ExecDb, f: VectorFile): { loaded: number; indexes: string[] } {
+  const entries: [string, number[]][] = [];
+  if (Array.isArray(f.vectors)) {
+    for (const x of f.vectors) { const v = decodeVec(x.embedding ?? x.vector); if (x.id && v) entries.push([x.id, v]); }
+  } else if (f.vectors && typeof f.vectors === "object") {
+    for (const [id, x] of Object.entries(f.vectors)) { const v = decodeVec(x); if (v) entries.push([id, v]); }
+  }
+  const byLabel = new Map<string, { g: string; v: number[] }[]>();
+  for (const [g, v] of entries) {
+    const L = g.slice(0, g.indexOf(":"));
+    if (!IDENT.test(L)) continue;
+    if (!byLabel.has(L)) byLabel.set(L, []);
+    byLabel.get(L)!.push({ g, v });
+  }
+  const indexes: string[] = [];
+  let loaded = 0;
+  for (const [L, rows] of byLabel) {
+    const dims = f.dims ?? rows[0].v.length;
+    for (let i = 0; i < rows.length; i += 200)
+      run(db, `UNWIND $rows AS r MATCH (n:${q(L)} {gid: r.g}) SET n.embedding = r.v`, { rows: rows.slice(i, i + 200) });
+    loaded += rows.length;
+    const spec = VECTOR_INDEXES[L] ?? { name: L.toLowerCase() + "_embedding", filter: "" };
+    const opts = `OPTIONS {indexConfig: {\`vector.dimensions\`: ${dims}, \`vector.similarity_function\`: 'cosine'}}`;
+    try {
+      run(db, `CREATE VECTOR INDEX ${q(spec.name)} IF NOT EXISTS FOR (n:${q(L)}) ON (n.embedding) ${spec.filter} ${opts}`);
+    } catch {
+      run(db, `CREATE VECTOR INDEX ${q(spec.name)} IF NOT EXISTS FOR (n:${q(L)}) ON (n.embedding) ${opts}`);
+    }
+    indexes.push(spec.name);
+  }
+  return { loaded, indexes };
+}

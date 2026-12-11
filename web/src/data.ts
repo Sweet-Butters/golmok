@@ -47,8 +47,13 @@ export interface Bench {
   date?: string;
   client?: string;
   checks?: string[];
-  questions: { id: string; questionEn: string; without: BenchArm; with: BenchArm }[];
-  summary?: { withoutAvg?: number; withAvg?: number; n?: number; [k: string]: unknown };
+  /** `flat` (optional): the same data as flat files, no graph. Unknown extra fields are ignored. */
+  questions: { id: string; questionEn: string; without: BenchArm; with: BenchArm; flat?: BenchArm; [k: string]: unknown }[];
+  summary?: { withoutAvg?: number; withAvg?: number; flatAvg?: number; n?: number; [k: string]: unknown };
+  /** optional honest footnotes from the core (string or list) */
+  notes?: string | string[];
+  arms?: Record<string, { label?: string; description?: string; [k: string]: unknown }>;
+  [k: string]: unknown;
 }
 export interface Answer {
   rank: number;
@@ -83,6 +88,11 @@ export interface Meta {
   counts: { nodes: number; relationships: number; byLabel?: Record<string, number>; byType?: Record<string, number> };
   indexes?: { name: string; kind: string; dims?: number }[];
   embeddingModel?: string;
+  /** the date the questions are asked for (a query parameter) */
+  asOfDate?: string;
+  /** optional: when the source records were retrieved */
+  snapshotDate?: string;
+  [k: string]: unknown;
 }
 export interface SessionStep {
   role: "user" | "assistant" | "tool_call" | "tool_result";
@@ -104,6 +114,8 @@ export interface Data {
   meta: Meta;
   session: Session | null;
   bench: Bench | null;
+  /** web/public/data/vectors.json is present (optional; enables the vector SEARCH example) */
+  hasVectors: boolean;
   nodeById: Map<string, GNode>;
   edgeById: Map<string, GEdge>;
   isMock: boolean;
@@ -127,7 +139,11 @@ export async function loadData(): Promise<Data> {
     getJson<Bench>("bench.json", true).catch(() => null),
   ]);
   const g = graph!;
+  const hasVectors = await fetch("./data/vectors.json", { method: "HEAD", cache: "no-cache" })
+    .then((r) => r.ok && /json/.test(r.headers.get("content-type") ?? ""))
+    .catch(() => false);
   return {
+    hasVectors,
     graph: g,
     questions: questions!,
     meta: meta!,
@@ -205,13 +221,19 @@ export const prettyField = (f: string) => f.replace(/_/g, " ").replace(/([a-z])(
 
 const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
 
-/** English-first display name, plus the Korean original when it differs. */
-export function names(n: GNode): { en: string; ko: string | null } {
+/**
+ * English-first display name, plus the Korean original when it differs.
+ * `how` says where the English came from: props.nameEnSource (or the older props.nameSource),
+ * e.g. "machine-translated" → "mt", "romanized by Golmok" → "rom", "public source" / official → null.
+ */
+export function names(n: GNode): { en: string; ko: string | null; how: "mt" | "rom" | null } {
   const p = n.props ?? {};
   // strip a trailing "[한국어]" some exports append to the English name
   const en = (str(p.nameEn) ?? n.name).replace(/\s*\[[^\]]*[\uac00-\ud7a3][^\]]*\]\s*$/, "") || n.name;
   const ko = str(n.nameKo);
-  return { en, ko: ko && ko !== en ? ko : null };
+  const src = (str(p.nameEnSource) ?? str(p.nameSource) ?? "").toLowerCase();
+  const how = /machine|\bmt\b|translat/.test(src) ? "mt" : /romani[sz]/.test(src) ? "rom" : null;
+  return { en, ko: ko && ko !== en ? ko : null, how };
 }
 
 /** Years in business if the node carries it (optional, display only). */
