@@ -1,0 +1,14 @@
+{
+ "id": "b09",
+ "arm": "without",
+ "question": "On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't look anything up for this, so I can't name an event or a restaurant for 2026-12-11. This session has no web search and no shell, so I couldn't run the browser skill (`aside guide`) either. I have no sources to cite.\n\nFrom past years, the Seoul Winter Festa (서울윈터페스타) at Gwanghwamun Square and the Seoul Lantern Festival (서울빛초롱축제) along Cheonggyecheon often run in mid-December. I haven't confirmed that either is on this year or what the dates are. I also can't vouch for how old any nearby restaurant is or how far it is on foot, so I've left both as null below.\n\nTo check this yourself, look at the Visit Seoul event calendar (korean.visitseoul.net) and the Seoul city culture portal (culture.seoul.go.kr) for 2026-12-11. For the restaurant, the Seoul Future Heritage (서울미래유산) and 백년가게 (century-old shop) listings give founding years. If you start a session with web access, I can check it and give you cited sources.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Whether any free festival or concert is on in Jongno-gu or Jung-gu on 2026-12-11 (e.g., Seoul Winter Festa 서울윈터페스타 or Seoul Lantern Festival 서울빛초롱축제), and its official dates and venue\", \"Which restaurant open 30+ years is within a 7-minute walk of such a venue, and the year it opened or got its license\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 4,
+ "costUsd": 0.205457,
+ "seconds": 16.5,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:36+0900"
+}

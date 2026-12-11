@@ -1,0 +1,14 @@
+{
+ "id": "b04",
+ "arm": "without",
+ "question": "I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't look anything up for this, so I can't tell you what's on or give you sources. This session has no web search, page fetch or shell tool, and Aside, the browser tool set up here, needs a shell to run. My knowledge stops at June 2026, so I don't know the Seoul Museum of Art (Seosomun main building) programme for 11 December 2026. Check the museum's own site at sema.seoul.go.kr. As far as I know it's normally open on Fridays and closed on Mondays, but confirm that too.\n\nFor the meal, I'm not recommending a restaurant either, because I can't confirm one is still open or when it was licensed. One lead to check: Jinju Hoegwan (진주회관), a kongguksu (cold soy-milk noodle) restaurant in Seosomun-dong, a few minutes' walk from the museum. As far as I know it opened in 1962, which would make it over 50 years old. Check that and its current hours before you go. If you give me a way to search the web, I can verify both and add sources.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Which exhibitions are on at SeMA Seosomun main building on 2026-12-11 (no web access; knowledge ends June 2026)\", \"Exhibition titles in Korean and English, start and end dates\", \"Whether SeMA Seosomun is open on 2026-12-11 and its hours\", \"Whether Jinju Hoegwan (진주회관), a lead from memory, is still open in December 2026\", \"Jinju Hoegwan's official licence date (remembered as about 1962, not checked)\", \"No source URLs could be fetched or confirmed\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 4,
+ "costUsd": 0.2025456,
+ "seconds": 18.3,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:57:49+0900"
+}

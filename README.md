@@ -7,7 +7,8 @@ Golmok joins 209 Seoul Open Data events, 99 places from government licence and t
 and the source of every field into one committed Relate file, so Claude Code answers over Relate's built-in MCP with
 a path: event, venue, a restaurant licensed in 1973 two minutes' walk away, and the public record each fact came from.
 If a fact has no open source, it is not in the graph and the agent says it doesn't know.
-<!--BENCH_SENTENCE-->
+In our 10-question test (Claude Code, one run each), Claude with Golmok cited a public record in 10/10 answers
+and every claim checked out against the graph in 8/10; without it (no web access), Claude declined all 10 and cited none.
 
 "Golmok" (골목) means alley, where these places are.
 
@@ -43,6 +44,25 @@ Three fixed questions show it (all in `queries/`, all run without an embedding m
 | **Tonight:** a free exhibition or traditional-music event on 2026-12-11, plus a restaurant licensed 30+ years ago within a 7-minute walk, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
 | **Extend a course:** what is on this week that fits the Sinchon walking course? | `Course -HAS_STOP-> Place <-NEAR- past Event -SIMILAR_TO-> Event (this week) -HELD_AT-> Venue -IN_DISTRICT-> District` |
 | **Trust audit:** which facts have not been re-checked in 30 days, and which source do they rest on? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source)` |
+
+## Does it help? A 10-question bench
+
+`bench/` runs the same 10 questions through Claude Code (`claude -p`, Claude Opus 5.5) twice: without any MCP
+server, and with the `golmok` MCP server. Web search, web fetch, files and shell are off in both. `bench/score.py`
+checks each answer against `data/golmok.rl`. Measured on 2026-12-11; full table and caveats in
+[bench/results.md](bench/results.md), raw answers in `bench/runs/`.
+
+| Check (10 questions) | Without Golmok | With Golmok |
+|---|---:|---:|
+| Event is on that day (in the Seoul Open Data listing) | 3/10 | 9/10 |
+| Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 |
+| Cites a public-sector URL | 0/10 | 10/10 |
+| Every claim checks out against the graph | 3/10 | 8/10 |
+| Average score (0–1) | 0.225 | 0.9 |
+
+Without Golmok, Claude declined all 10; its 3 passes are the questions the graph cannot answer either, where
+declining counts as correct. The checks measure whether a claim traces to a public record in this graph, so
+they favour Golmok by design. Rerun: `python bench/run_bench.py && python bench/score.py`.
 
 ## How it uses Relate
 

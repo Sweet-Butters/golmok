@@ -1,0 +1,35 @@
+{
+ "id": "b05",
+ "arm": "with",
+ "question": "Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "**Event:** **2026 문화가 흐르는 서울광장** (English label \"Concert at Seoulgwangjang\", kind: concert) is held at Seoul Plaza (서울광장). It runs from 2026-05-06 to 2026-12-31, so 2026-12-11 falls inside its dates. The listed schedule is 18:00–19:30 and it's marked free. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The data doesn't say whether it actually runs every day in that range, including Friday the 11th, so check the official page before going: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n**Restaurant:** **Gaehwa (개화)** is a Chinese restaurant at 서울특별시 중구 남대문로 52-5 in Myeongdong. It was licensed on 1981-01-09, which makes it 45 years in business. It is about 510 m in a straight line from the plaza, roughly an 8-minute walk. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. The data doesn't include its opening hours, menu, prices or reservations, so check those at that same source URL.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"Concert at Seoulgwangjang\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"Seoulgwangjang (서울광장)\"}, \"restaurant\": {\"name\": \"Gaehwa\", \"nameKo\": \"개화\", \"licensedSince\": \"1981-01-09\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"], \"unknown\": [\"whether the concert actually runs on Friday 2026-12-11 (only the date range and an 18:00-19:30 time are listed)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"English menu availability\", \"actual walking route time (only an estimate from straight-line distance)\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "get_schema",
+   "query": null
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (a:Area) RETURN a.id, a.name LIMIT 10"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date('2026-12-11') AS day\nMATCH (e:Event)-[n:NEAR]->(r:Restaurant)-[:IN_AREA]->(:Area {id:'myeongdong'})\nWHERE e.startDate <= day AND day <= e.endDate AND r.licensedSince <= date('1996-12-11')\nMATCH (e)-[:HELD_AT]->(v:Venue)\nRETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, v.name, v.nameKo, e.officialUrl, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin\nORDER BY n.meters LIMIT 15"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-157652','gaehwa-myeongdong'] RETURN x.id, src.name, src.url, s.retrievedOn, s.fields LIMIT 20"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-157652'}) MATCH (r:Restaurant {id:'gaehwa-myeongdong'}) RETURN e.schedule, e.free, r.category, r.addressKo LIMIT 1"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 7,
+ "costUsd": 0.2539222,
+ "seconds": 21.9,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:08+0900"
+}

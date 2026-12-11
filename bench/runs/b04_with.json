@@ -1,0 +1,39 @@
+{
+ "id": "b04",
+ "arm": "with",
+ "question": "I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "On 2026-12-11 the Seosomun main building has one exhibition running: **린 허쉬만 리슨: 나의 [나]들** (kind: exhibition; English label in the graph: \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\"). It runs from 2026-10-21 to 2027-02-21. The source also lists it as free, open Friday 10:00–21:00, but says to check the homepage for exact hours. The building's other show, 《기술의 저변: 경계에 선 장면들》, closed on 2026-11-22. These event facts come from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). Before you go, confirm on the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nFor dinner, the closest restaurant that is at least 50 years old is **Cheongsongok (청송옥)**, a Korean restaurant. It was licensed on 1973-03-03, so it has been in business 53 years. It's at 서울특별시 중구 서소문로11길 14, about 89 m in a straight line, roughly a 2-minute walk. These facts come from LOCALDATA (Ministry of the Interior and Safety) (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12). If you want a backup, Yurimmyeon (유림면, 1973) is about 213 m away and Taesan 1970 (태산 1970, 1972) about 247 m away.\n\nThe graph doesn't have the restaurant's opening hours, menu, prices, reservation policy, English menu, or whether it's still open today; its license record was last checked on 2026-09-12. You can check its record at the LOCALDATA URL above.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관 (Seoul Museum of Art, Seosomun main building)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"official English exhibition title\", \"exact exhibition hours on 2026-12-11 (source says check homepage)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"English menu availability\", \"whether the restaurant is still operating after the 2026-09-12 license check\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "get_schema",
+   "query": null
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (v:Venue) WHERE v.name CONTAINS 'Seoul Museum of Art' OR v.nameKo CONTAINS '서울시립' OR v.name CONTAINS 'SeMA' RETURN v LIMIT 20"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event)-[:HELD_AT]->(v:Venue) WHERE v.nameKo CONTAINS '서소문' RETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, v.nameKo, e.officialUrl, e.schedule, e.free LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-159756'})-[r:SOURCED_FROM]->(s:Source) RETURN s.id, s.name, s.url, s.publisher, r.retrievedOn, r.fields LIMIT 10"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-159756'})-[n:NEAR]->(p:Restaurant) RETURN p.id, p.name, p.nameKo, p.licensedSince, p.yearsInBusiness, p.category, p.addressKo, n.meters, n.walkMin ORDER BY n.meters LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (p:Restaurant {id:'cheongsongok-namdaemun'})-[r:SOURCED_FROM]->(s:Source) RETURN p.lastCheckedOn, p.nameSource, p.type, s.name, s.url, s.publisher, s.recheckDays, r.retrievedOn, r.fields LIMIT 10"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 8,
+ "costUsd": 0.2877614,
+ "seconds": 26.0,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:57:58+0900"
+}

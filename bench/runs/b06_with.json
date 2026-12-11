@@ -1,0 +1,35 @@
+{
+ "id": "b06",
+ "arm": "with",
+ "question": "I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I found two events on in Mapo-gu today and am pairing the one closer to Hongdae with the nearest long-licensed restaurant.\n\n**The event:** the children's gallery exhibition **\"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\"** (English label: *Exhibition at Mapoguripseogangdoseogwan 4cheung Eorinijaryosil*; kind: exhibition). It's at 마포구립서강도서관 4층 어린이자료실, the children's room on the 4th floor of Seogang Library, and runs 2026-10-01 to 2026-12-31. Source: Seoul cultural events open data, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The other event on today is the 제11회 마포 M 클래식 축제 (Mapo M Classic festival), running 2026-06-04 to 2026-12-23 at Mapo Art Center. That source supplies only a date range for it, not a daily schedule.\n\n**The restaurant:** **Sarangchae (사랑채)** at 서울특별시 마포구 신촌로12가길 36 (노고산동). Its licence dates from 1977-10-13, which makes 49 years. It is about 870 m in a straight line from the library. Source: Mapo-gu restaurant licence data (LOCALDATA), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000, retrieved 2026-09-13. If you'd rather stay in central Hongdae, **Hongdaeudong (홍대우동)** at 양화로 178-8 has been licensed since 1993-12-20 (32 years). It's about 1.2 km from the library, and the same source covers it.\n\n**Unknown:**\n- The graph has no \"near\" link from these events to any 30+ year restaurant. I measured the distances myself from the stored coordinates.\n- No cafe in the graph has 30+ years of licensing nearby.\n- The licence record doesn't say what kind of restaurant Sarangchae is.\n- Opening hours, today's open status, menu, prices and the exhibition's daily hours are not in the graph. Check the event at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009 and the restaurant through the LOCALDATA source above.\n- A licence date shows when the licence was issued. It doesn't prove the restaurant has run without a break since then.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": \"Exhibition at Mapoguripseogangdoseogwan 4cheung Eorinijaryosil\", \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 4층 어린이자료실\"}, \"restaurant\": {\"name\": \"Sarangchae\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\"], \"unknown\": [\"restaurant opening hours and whether it is open on 2026-12-11\", \"restaurant category, menu, prices, reservations, English menu\", \"exhibition daily opening hours\", \"no cafe with 30+ years of licensing found nearby\", \"no NEAR link in the graph; distance (~870 m) is straight-line from stored coordinates\", \"whether the restaurant has run without a break since its licence date\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "get_schema",
+   "query": null
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date('2026-12-11') AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE e.startDate <= day AND day <= e.endDate AND (d.name CONTAINS 'Mapo' OR d.nameKo = '마포구')\nOPTIONAL MATCH (e)-[n:NEAR]->(r)\nWHERE (r:Restaurant OR r:Place) AND r.yearsInBusiness >= 30\nRETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, e.venueKo, v.name, e.officialUrl, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, r.category, n.meters, n.walkMin\nORDER BY n.meters LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event) WHERE e.id IN ['seoul-159701','seoul-158568']\nOPTIONAL MATCH (e)-[n:NEAR]->(r)\nOPTIONAL MATCH (e)-[s:SOURCED_FROM]->(src:Source)\nRETURN e.id, e.location, r.name, r.nameKo, r.yearsInBusiness, labels(r), n.meters, n.walkMin, src.url, s.retrievedOn, s.fields LIMIT 40"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (r:Restaurant)-[:IN_AREA]->(a:Area)-[:PART_OF]->(d:District)\nWHERE r.yearsInBusiness >= 30\nOPTIONAL MATCH (r)-[s:SOURCED_FROM]->(src:Source)\nRETURN a.name, d.name, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, r.category, r.addressKo, r.location, src.url, s.retrievedOn, s.fields LIMIT 80"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event) WHERE e.id IN ['seoul-159701','seoul-158568']\nMATCH (r:Place) WHERE r.yearsInBusiness >= 30\nWITH e, r, point.distance(e.location, r.location) AS m WHERE m < 2000\nOPTIONAL MATCH (r)-[s:SOURCED_FROM]->(src:Source)\nRETURN e.id, r.id, r.name, r.nameKo, labels(r), r.category, r.type, r.licensedSince, r.yearsInBusiness, r.addressKo, r.lastCheckedOn, round(m) AS meters, src.url, s.retrievedOn, s.fields ORDER BY meters LIMIT 40"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 7,
+ "costUsd": 0.43967519999999993,
+ "seconds": 30.3,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:19+0900"
+}

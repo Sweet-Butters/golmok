@@ -1,0 +1,14 @@
+{
+ "id": "b05",
+ "arm": "without",
+ "question": "Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't check anything live because this session has no web search or page-fetch tool. So I can't name an event running near Myeongdong on 2026-12-11 or give you a source for one. I also can't confirm any restaurant's business-license date, so both are `null` below.\n\nFrom memory only: Myeongdong Kyoja (명동교자) is commonly said to date from 1966. That is not a confirmed license date, so it's only a lead to check. To confirm a restaurant, look it up in the Seoul Open Data Plaza general-restaurant licensing dataset (서울시 일반음식점 인허가 정보) for Jung-gu (중구) and check the 인허가일자 field. For the event, check the Seoul Culture Portal (culture.seoul.go.kr) or the Visit Seoul events calendar. If you give me web access, I'll run both checks and fill in the JSON with real sources.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Any event near Myeongdong running on 2026-12-11 (no web access to check)\", \"Business-license (인허가) dates for Myeongdong restaurants, including 명동교자 (Myeongdong Kyoja), said from memory to date from 1966\", \"Walking distance between any event venue and restaurant\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 2,
+ "costUsd": 0.1827294,
+ "seconds": 11.3,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:57:47+0900"
+}

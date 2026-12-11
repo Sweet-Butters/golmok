@@ -1,0 +1,14 @@
+{
+ "id": "b06",
+ "arm": "without",
+ "question": "I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't look this up. This session has no web search, web fetch or shell tool, so I couldn't run the browser skill (Aside) to check current listings. That means I have no sources to cite for an event on 2026-12-11 near Hongdae, or for a restaurant or cafe there that has been licensed for 30+ years. I also don't want to guess: event dates and opening years go out of date, and anything I give from memory would be unverified.\n\nTo find these yourself, try the Visit Seoul or Mapo-gu Office event pages for December 2026. For long-running businesses, Seoul's \"오래가게\" (Seoul Future Heritage long-standing shops) list and Mapo-gu's business-license records show when each place was licensed. If you turn on web access, I can check these and give you a cited answer.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Any event in or near Hongdae (Mapo-gu) on 2026-12-11, because no web access was available\", \"Any restaurant or cafe near such an event licensed 30+ years ago, and its licence date\", \"Korean and English titles, venue, and start and end dates for any event\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 4,
+ "costUsd": 0.1962238,
+ "seconds": 14.0,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:03+0900"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "b01",
+ "arm": "without",
+ "question": "I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't verify anything for this, so I'm not recommending a specific event or restaurant. This session has no web search, page fetch or shell tool, and the browser skill needs a shell command to start, so I couldn't open any page. Listings for 11 December 2026 come out after what I know. Seoul's \"licensed since\" dates come from its public business-licence records, and I can't confirm those from memory.\n\nTwo long-running restaurants near City Hall that I know of, both unconfirmed: Mugyo-dong Bugeokukjip (무교동 북엇국집), which says it was founded in 1968, and Nampo Myeonok (남포면옥) in Da-dong. Founding claims aren't licence dates, so check both. To check:\n- **Events:** search the Seoul Culture Portal (culture.seoul.go.kr) or Visit Seoul (english.visitseoul.net) for Seoul Plaza, Deoksugung or Cheonggyecheon on that date, and filter for free (무료) events.\n- **Restaurants:** look up the licence date (인허가일자) for general restaurants (일반음식점) in Jung-gu on the Seoul Open Data Plaza (data.seoul.go.kr) or LOCALDATA (localdata.go.kr). Also check the Seoul Oraegage (서울 오래가게) list of long-running shops.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Any free event near Seoul City Hall on 2026-12-11 (could not search current listings)\", \"Licence dates for restaurants within about a 7-minute walk of Seoul City Hall (could not check Seoul public licence data)\", \"Whether Mugyo-dong Bugeokukjip (무교동 북엇국집) or Nampo Myeonok (남포면옥) has a licence date in 1996 or earlier\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 5,
+ "costUsd": 0.23221179999999997,
+ "seconds": 20.7,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:57:26+0900"
+}

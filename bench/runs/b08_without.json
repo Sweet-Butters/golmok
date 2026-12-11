@@ -1,0 +1,14 @@
+{
+ "id": "b08",
+ "arm": "without",
+ "question": "Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't confirm a gugak performance in Seoul on 2026-12-11, so I'm not recommending an event or a restaurant. I had no way to get online in this session: no web search or fetch tool was available, and the browser skill needs a shell to run, which I also didn't have. Anything I named would be a guess, and I have no sources to cite.\n\nTo check this yourself, look at today's listings on the National Gugak Center site (gugak.go.kr), Seoul Namsan Gugakdang and KOPIS (kopis.or.kr; search genre 국악 and the date 2026-12-11). Once you have a venue, Seoul's open licensing data (data.seoul.go.kr or localdata.go.kr) shows each restaurant's licence date (인허가일자), so you can filter for 1996 or earlier within about 800 m. If you can turn on web access, I'll do this lookup and cite the pages.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [], \"unknown\": [\"Whether any gugak performance takes place in Seoul on 2026-12-11 (no web access in this session)\", \"Event title, dates and venue\", \"Restaurants licensed 30+ years ago within a 10-minute walk of any such venue, and their licence dates\"]}\n```",
+ "toolCalls": [],
+ "model": "claude-opus-5-5",
+ "numTurns": 5,
+ "costUsd": 0.205495,
+ "seconds": 17.0,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:25+0900"
+}

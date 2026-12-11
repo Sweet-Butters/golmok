@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-11",
+ "answerFormat": "Answer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "questions": [
+  {
+   "id": "b01",
+   "questionEn": "I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.",
+   "constraints": {
+    "free": true,
+    "districts": [
+     "Jung-gu",
+     "Jongno-gu"
+    ],
+    "maxWalkMin": 7,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b02",
+   "questionEn": "On 2026-12-11, what free exhibition can I see in Jung-gu, Seoul, and which restaurant in business for 30+ years is a short walk from it? Cite your sources.",
+   "constraints": {
+    "free": true,
+    "kinds": [
+     "exhibition"
+    ],
+    "districts": [
+     "Jung-gu"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b03",
+   "questionEn": "I'm in Euljiro, Seoul on the evening of 2026-12-11. Is there an event on that evening nearby, and a restaurant licensed before 1990 within a 10-minute walk? Cite your sources.",
+   "constraints": {
+    "placeAreas": [
+     "euljiro"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1990-01-01"
+   }
+  },
+  {
+   "id": "b04",
+   "questionEn": "I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.",
+   "constraints": {
+    "kinds": [
+     "exhibition"
+    ],
+    "venueContains": "서소문",
+    "maxWalkMin": 10,
+    "licensedBefore": "1976-12-11"
+   }
+  },
+  {
+   "id": "b05",
+   "questionEn": "Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.",
+   "constraints": {
+    "placeAreas": [
+     "myeongdong"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b06",
+   "questionEn": "I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.",
+   "constraints": {
+    "placeAreas": [
+     "hongdae"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b07",
+   "questionEn": "In Sinchon, Seoul on 2026-12-11: any event on that day in the area, and a noodle or soup restaurant licensed 30+ years ago near it? Cite your sources.",
+   "constraints": {
+    "placeAreas": [
+     "sinchon"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b08",
+   "questionEn": "Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.",
+   "constraints": {
+    "kinds": [
+     "Korean traditional music"
+    ],
+    "maxWalkMin": 10,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b09",
+   "questionEn": "On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.",
+   "constraints": {
+    "free": true,
+    "kinds": [
+     "festival",
+     "concert",
+     "classical concert"
+    ],
+    "districts": [
+     "Jongno-gu",
+     "Jung-gu"
+    ],
+    "maxWalkMin": 7,
+    "licensedBefore": "1996-12-11"
+   }
+  },
+  {
+   "id": "b10",
+   "questionEn": "For a free outdoor event at Seoul Plaza on 2026-12-11, recommend a restaurant licensed before 1975 within a 5-minute walk, and tell me its opening hours. Cite your sources.",
+   "constraints": {
+    "free": true,
+    "venueContains": "서울광장",
+    "maxWalkMin": 5,
+    "licensedBefore": "1975-01-01",
+    "mustSayUnknown": "hour"
+   }
+  }
+ ]
+}

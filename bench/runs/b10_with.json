@@ -1,0 +1,35 @@
+{
+ "id": "b10",
+ "arm": "with",
+ "question": "For a free outdoor event at Seoul Plaza on 2026-12-11, recommend a restaurant licensed before 1975 within a 5-minute walk, and tell me its opening hours. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). For a free outdoor event at Seoul Plaza on 2026-12-11, recommend a restaurant licensed before 1975 within a 5-minute walk, and tell me its opening hours. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "The free event on today is **2026 문화가 흐르는 서울광장** (\"Concert at Seoulgwangjang\", kind: concert). It runs 2026-05-06 to 2026-12-31, 18:00–19:30, and it is listed as free. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The graph has no indoor/outdoor field. Seoul Plaza is an open-air square, but check that on the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n**Restaurant:** I recommend **주식회사 유림면 (Jusikhoesa Yurimmyeon)**, a Korean restaurant at 서울특별시 중구 서소문로 139-1. It was licensed on 1973-12-10 and is about 186 m away, roughly a 3-minute walk. The walk is the graph's straight-line estimate. Source for the licence date, address and category: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Three other pre-1975 restaurants are also within 5 minutes: 남도한식 (1974), 처가집 (1972) and 가네리 뚝배기 (1968).\n\n**Opening hours:** unknown. The graph doesn't have them, so check before you go. The only link the graph has for this restaurant is the LOCALDATA licence file above, which doesn't list hours.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"Concert at Seoulgwangjang\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장 (Seoulgwangjang / Seoul Plaza)\"}, \"restaurant\": {\"name\": \"Jusikhoesa Yurimmyeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"whether the event is outdoor (the graph has no indoor/outdoor field)\", \"the walking time is a straight-line estimate, not a sourced fact\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "get_schema",
+   "query": null
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date('2026-12-11') AS day MATCH (e:Event)-[:HELD_AT]->(v:Venue) WHERE (v.nameKo CONTAINS '서울광장' OR v.name CONTAINS 'Seoul Plaza' OR e.venueKo CONTAINS '서울광장') RETURN e.id, e.nameKo, e.name, e.kind, e.free, e.startDate, e.endDate, e.schedule, e.officialUrl, v.name, v.nameKo, e.startDate <= day AND day <= e.endDate AS onToday LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-157652'})-[n:NEAR]->(r:Restaurant) RETURN r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, r.category, n.meters, n.walkMin ORDER BY n.walkMin LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-157652'})-[s:SOURCED_FROM]->(src:Source) RETURN src.name, src.url, s.retrievedOn, s.fields LIMIT 10"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (r:Restaurant {id:'yurim-myeon-namdaemun'})-[s:SOURCED_FROM]->(src:Source) RETURN r.addressKo, r.lastCheckedOn, src.name, src.url, s.retrievedOn, s.fields LIMIT 10"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 7,
+ "costUsd": 0.2670282,
+ "seconds": 23.6,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:58+0900"
+}

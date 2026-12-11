@@ -1,0 +1,35 @@
+{
+ "id": "b08",
+ "arm": "with",
+ "question": "Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I couldn't find a gugak performance on Friday 2026-12-11 that I can recommend. The graph has one Korean traditional music event whose dates include today: **[삼청각] 수요 상설 공연 [삼청일화예술단]** (\"Korean traditional music at Samcheonggak Ilhwadang\", kind: Korean traditional music). It is at 삼청각 일화당 and runs from 2026-02-25 to 2026-12-30. But its schedule says \"매주 수요일 18:30 ~ 20:35\", which means Wednesdays only, so it isn't on today. The next showing would be Wednesday 2026-12-16. This comes from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved on 2026-11-04), which supplied the title, kind, dates, schedule and venue.\n\nI also searched all events running today for gugak words in the title (국악, 판소리, 가야금, 창극, 풍류, 정악, 사물놀이, 전통). That search found only the same Wednesday show. Since no performance is on today, I'm not recommending a restaurant near any venue. The data was retrieved on 2026-11-04, so the schedule may have changed since then. Check the official page to confirm: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Any gugak performance in Seoul on Friday 2026-12-11 (the only gugak event in range, [삼청각] 수요 상설 공연 [삼청일화예술단], runs Wednesdays only)\", \"Whether the Samcheonggak schedule changed after the 2026-11-04 retrieval date\", \"Gugak events not in the Seoul Open Data snapshot\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "get_schema",
+   "query": null
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (k:Kind) RETURN k LIMIT 50"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date('2026-12-11') AS day MATCH (e:Event)-[:OF_KIND]->(:Kind {id:'korean-traditional-music'}) WHERE e.startDate <= day AND day <= e.endDate OPTIONAL MATCH (e)-[:HELD_AT]->(v:Venue) RETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, e.schedule, e.venueKo, v.name, e.officialUrl, e.free LIMIT 20"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date('2026-12-11') AS day MATCH (e:Event) WHERE e.startDate <= day AND day <= e.endDate AND (e.nameKo CONTAINS '국악' OR e.nameKo CONTAINS '판소리' OR e.nameKo CONTAINS '가야금' OR e.nameKo CONTAINS '전통' OR e.nameKo CONTAINS '창극' OR e.nameKo CONTAINS '풍류' OR e.nameKo CONTAINS '정악' OR e.nameKo CONTAINS '사물놀이' OR e.kind = 'Korean traditional music') RETURN e.id, e.nameKo, e.kind, e.startDate, e.endDate, e.schedule, e.venueKo LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event {id:'seoul-156402'})-[r:SOURCED_FROM]->(s:Source) RETURN s.url, s.name, r.retrievedOn, r.fields LIMIT 10"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 7,
+ "costUsd": 0.2345684,
+ "seconds": 20.0,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T11:58:29+0900"
+}
