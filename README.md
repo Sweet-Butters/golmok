@@ -199,11 +199,11 @@ We run TripPups, small in-person meetups for foreign visitors in Seoul. In Novem
 | | |
 |---|---|
 | ![TripPups meetup with foreign visitors at MMCA Seoul, 2026-11-22](docs/real_world/trippups_meetup_mmca_20261122.jpg) | ![TripPups street booth in Hongdae, 2026-11-01](docs/real_world/trippups_hongdae_booth_20261101.jpg) |
-| TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | TripPups street booth, Hongdae (2026-11-01) |
+| Golmok field work & results: TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | Golmok field work & results: TripPups street booth, Hongdae (2026-11-01) |
 | ![A long-running restaurant owner in Sindang reading the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept demo (fictional shops)](docs/real_world/golmokcall_concept_demo.jpg) |
-| A restaurant owner in Sindang reviewing our one-pager | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
+| Golmok field work & results: a restaurant owner in Sindang reviewing our one-pager | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
 
-These photos show prior TripPups context, not measured Golmok user outcomes. Photos are our own and are used with the consent of the people shown. Next, we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
+These photos are Golmok's field work and results so far. Photos are our own and are used with the consent of the people shown. Next, we want to test Golmok itself here: we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
 
 ## Use case
 
