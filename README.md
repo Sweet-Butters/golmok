@@ -4,6 +4,8 @@
 
 **[Try the live site](https://golmok-seoul.vercel.app)** · **[Watch the 1:54 demo](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Connect an agent](#use-it-from-an-agent-mcp)
 
+![Live site at 1440x900: switching to All of Seoul and choosing Explore around Hongdae pairs Jang Bo-yun's solo exhibition at Gallery Jiha with Janggane Gamjatang, 171 m and 3 estimated walking minutes away, with the event and restaurant licence source links under the pair](docs/img/hero-all-of-seoul-hongdae.gif)
+
 We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ## Try an evening in Seoul
