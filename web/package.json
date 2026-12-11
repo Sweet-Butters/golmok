@@ -9,7 +9,8 @@
     "prebuild": "node scripts/validate-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
-    "test:browser": "node scripts/test-browser-store.mjs"
+    "test:browser": "node scripts/test-browser-store.mjs",
+    "test:labels": "node scripts/test-venue-label.mjs"
   },
   "dependencies": {
     "@relate/relate-wasm": "1.6.0",

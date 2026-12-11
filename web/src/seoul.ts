@@ -2,6 +2,7 @@ import { esc, linkNote } from "./data";
 import { getDataset, setDataset, runRelate, type Dataset } from "./engine";
 import { canonical, queryExports, type QueryExport } from "./store-ui";
 import { highlightCypher } from "./cypher";
+import { displayEventName } from "./venue-label";
 
 interface SubsetManifest {
   counts: { byLabel: Record<string, number> };
@@ -45,7 +46,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       const [response, queries] = await Promise.all([fetch("./data/seoul/subset.manifest.json"), queryExports("seoul")]);
       if (!response.ok) throw new Error(`Seoul manifest unavailable (HTTP ${response.status})`);
       const manifest: SubsetManifest = await response.json();
-      banner.textContent = `Explore ${manifest.counts.byLabel.Event} event listings and ${manifest.counts.byLabel.Restaurant} nearby restaurants from Seoul public data, prepared December 12, 2026. This browser subset has no later official-page checks; use Demo to see those receipts.`;
+      banner.textContent = `Explore ${manifest.counts.byLabel.Event.toLocaleString("en-US")} event listings and ${manifest.counts.byLabel.Restaurant.toLocaleString("en-US")} nearby restaurants from Seoul public data, prepared December 12, 2026. This browser subset has no later official-page checks; use Demo to see those receipts.`;
       date.max = manifest.rules.exactForDatesUpTo;
       return queries;
     })();
@@ -58,12 +59,13 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
     queryButtons.forEach(b => { b.disabled = value; });
     date.disabled = value;
   }
+  const fmtDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const source = (url: unknown, label: string, retrieved: unknown) =>
     typeof url === "string" && /^https?:\/\//.test(url)
       ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a> · retrieved ${esc(retrieved)}${linkNote(url)}` : "";
   const renderRows = (rows: Record<string, unknown>[]) => {
     answers.innerHTML = rows.length ? rows.map(r => `<li class="seoul-answer">
-      <h2>${esc(r.event)}</h2>${r.eventName ? `<p>${esc(r.eventName)}</p>` : ""}
+      <h2>${esc(r.event)}</h2>${displayEventName(r.eventName, r.venue) ? `<p>${esc(displayEventName(r.eventName, r.venue))}</p>` : ""}
       <p><b>${esc(r.venue)}</b> · ${esc(r.kind)} · free · ${r.runsUntil === "?" ? "time unspecified" : `listed until ${esc(r.runsUntil)}`}<br>
       Schedule: ${esc(r.schedule)}</p>
       <p class="seoul-pair">→ <b>${esc(r.restaurantKo)}</b> · ${esc(r.restaurant)} <abbr class="mt" title="Romanized from Korean by Golmok">ROM</abbr><br>
@@ -81,7 +83,11 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
     status.dataset.state = "running";
     status.textContent = "Loading All of Seoul…";
     try {
-      if (!date.value || date.value > date.max) throw new Error("Choose a date on or before 2026-12-11.");
+      if (!date.value || date.value > date.max) {
+        status.dataset.state = "empty";
+        status.textContent = `No Seoul-wide data for this date. Try a date on or before ${fmtDate(date.max)}.`;
+        return;
+      }
       const queries = await load();
       const q = queries[index];
       const params = { ...q.params, date: date.value };
