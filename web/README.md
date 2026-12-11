@@ -2,7 +2,11 @@
 
 Golmok is a Seoul local-context graph: events → venue → walkable long-running (30+ years) restaurants → sources. It lives in one Relate file (`data/golmok.rl`), and AI agents use it through MCP.
 This folder is the static site for the graph. The answers it shows are JSON exported from that store by `python -m golmok export`; the site never computes answers itself.
-It can also run Cypher in your browser: **Run live** and **Try your own Cypher** rebuild `graph.json` (and, when present, the embeddings in `vectors.json`) in an in-memory Relate database compiled to WebAssembly (`@relate/relate-wasm`, in a Web Worker) and run the same query text with the same parameters (`$date`, `$until`, `$eventId`, `$maxWalkMin`). The browser does not open `data/golmok.rl` itself. Event data is a snapshot retrieved 2026-11-04; the demo date is 2026-12-11.
+The browser opens a Relate-native clone of `data/golmok.rl` (made by `relate clone`, same checkpoint LSN, sha256-locked to the committed file) from OPFS with `RelateDb.open`. **Run live**, **Verify** and **Try your own Cypher** use that read-only store in a dedicated worker (`@relate/relate-wasm` pinned to 1.6.0), including its indexes, constraints, embeddings and Verification receipts. WASM cannot open a `.rl` bundle directly. Event data is a snapshot retrieved 2026-11-04; the demo date is 2026-12-11.
+
+`scripts/export_browser_store.sh` (or `.ps1` on Windows, from the repository root) uses `relate clone --to-snapshot-format json` and writes the resulting native files under `public/store/golmok/` for committing. JSON codec is required: WASM has no Parquet codec. The small store badge reports the source hash, LSN and mode that actually ran; **Verify** compares all four exported questions with exact CLI columns and rows, including order, and displays browser/export row counts. `queries.json` also includes all seven CLI queries for the browser regression check.
+
+OPFS uses the spike's reverse-engineered, undocumented 1.6.0 `MDBOPF01` catalog format. Each worker uses a unique store name, retries a storage lock once and best-effort removes abandoned `golmok-*` stores. If OPFS or sync access handles are unavailable, the old in-memory rebuild remains as **fallback: rebuilt from export**, including optional verification nodes/edges and `vectors.json`. Checksum failures and engine errors fail visibly rather than selecting the fallback.
 
 Stack: Vite + vanilla TypeScript, Cytoscape.js (graph), Leaflet + OpenStreetMap tiles (map). There is no server.
 
@@ -16,7 +20,7 @@ npm run build      # validates data, then writes the static site to web/dist/
 npm run preview    # serves dist/ on http://localhost:4173
 ```
 
-`npm run build` runs `scripts/validate-data.mjs` first (prebuild). The build fails if the data does not match `docs/CONTRACT.md`. For example, it fails when a path id is missing from `graph.json`, when a required field is absent, or when a question id is missing.
+`npm run build` runs `scripts/validate-data.mjs` first (prebuild). The build fails if the source `../data/golmok.rl` SHA-256 differs from `store.lock.json`, any native file or query export hash/size differs, the codec/LSN is wrong, or the data violates `docs/CONTRACT.md`. The deployment build needs no Relate CLI.
 `dist/` is a plain static folder. On Vercel, set the root to `web`, the build command to `npm run build` and the output folder to `dist`. All asset and data URLs are relative (`base: "./"`).
 
 ## Screens
@@ -29,14 +33,15 @@ npm run preview    # serves dist/ on http://localhost:4173
   - for `extend_course`, the course stop and the route, either "same district as a stop" or "similar to an event once held next to a stop";
   - for `trust_audit`, the audit line: facts, age and re-check period.
 - **Graph**: the answer subgraph, laid out by hop. Clicking an answer lights up its path with animated edges and numbered hop labels such as "② 2 min walk". `SIMILAR_TO` edges are hidden by default, except when they are on the selected path; a checkbox shows them. "Whole graph" shows every node, with the selected path lit.
-- **Receipts**: for the selected answer, every source with its publisher, retrieval date and age against that source's re-check period, plus the node it backs. When `sources[].fields` is present, the panel also lists which facts came from that source. Without `fields`, that list is hidden.
+- **Receipts**: for the selected answer, the latest Verification per fact shows outcome (`confirmed`, `changed`, `unreachable`), checkedAt, checker (`agent` or `script`), method, note and official source link. Receipt data can come from `graph.verifications`, top-level `questions.verifications` or the answer. A changed event always gets an amber warning at the top of its answer card: **Re-check found the official page changed — verify before going**. Source receipts still show publisher, retrieval date, age, backed node and optional fields.
 - **Map**: the path nodes that have lat/lon, numbered in hop order. Each `NEAR` walk is drawn as an animated line labelled with its walk time.
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
-  - **▶ Run live in your browser** rebuilds `graph.json` in an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher with the question's `params`. It shows the live row count and timing next to the exported ones, as measured rather than promised: load time depends on the machine and grows with the graph. The WASM bundle (about 9.5 MB) downloads only on the first click.
-- **Try your own Cypher**: an editor over the whole graph on the same WASM store. Example chips: every fixed question, loaded from the exported `questions[].cypher` with its own `params` (so a chip and its question card cannot drift), a `SHORTEST` walk between two old restaurants through events on that evening, a full-text keyword search, "what's near X?", and vector SEARCH when `meta.indexes` lists a vector index. Before the first run, the panel shows the exported result of the selected question. `$date` comes from a date input; the other params of the selected example are bound too. Read-only: statements with write clauses are refused before they run, and the engine runs every statement in read mode. At most 200 rows are shown, a statement stops after 10 s, and errors show Relate's message. Nodes, relationships and paths in the rows are drawn as a graph. The WASM store adds the core's full-text indexes (`event_text`, `place_text`) and a `location` point on every node with lat/lon.
+  - **▶ Run live in your browser** opens the Relate-native clone from OPFS and runs the same Cypher with the question's `params`. It shows live/export row counts, source hash, LSN, actual mode and measured timings. The WASM bundle (about 9.5 MB) downloads only on the first run.
+- **Try your own Cypher**: an editor over the same read-only store. Chips include each fixed question unchanged with its own params, `queries/07_receipts.cypher`, a `SHORTEST` walk, full-text keyword search, "what's near X?", and vector SEARCH when `meta.indexes` lists a vector index. Before running, it shows the selected question's exported answer. `$date` comes from the date input and other params are bound from the example. Write clauses are refused and execution uses read mode; at most 200 rows are shown, with a 10 s statement timeout. Returned nodes, relationships and paths are drawn as a graph. Native indexes and location points are already in the clone.
 - **Does it help an agent?** (`bench.json`, below Explore): first, **what only the graph gives** (a receipt on every hop, walk chains in one Cypher pattern, one file in CLI, MCP and browser, safe read-only MCP). Then **what we measured**, written from the data: a graph-vs-flat table for the multi-hop set (`multihop`, arms `graph`/`flat`, or ids b11+) and the one-hop set, with average score, cost, time and turns per answer and the number of runs. The text never says the graph is more accurate or cheaper in general; with the current data it says accuracy is equal on multi-hop and as good or slightly better with flat files on one-hop, and that the graph's measured edge is cost and time on multi-hop only. Without a `multihop` section the panel says multi-hop has not been benchmarked. Then the multi-hop questions one by one, and the one-hop arms (Claude alone, flat files, With Golmok) with pass counts per check, per-arm effort, one example answer per arm and footnotes from the core's structured `notes`.
 - **Sources & trust audit**: one row per answer, with its sources stacked inside it: publisher (linked), the facts that source supplied, `retrievedOn`, age and status.
 - **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. Results with `columns`/`rows` show as a table and a schema as a label table; the raw response is folded under "raw response". **▶ Replay** reveals the steps one by one, for filming.
+- **Re-check with receipts**: optional `verify_session.json` as a transcript, including page probes and receipt writes, plus recorded cost/time/turns. One writer or many readers: read-only openers see receipts after commit and writer close; the verifier session holds the writer lock until exit. The guard hook refuses fact edits and `facts-check` compares facts before/after. The recorded agent did not attempt a forbidden write. The browser clone changes only when re-exported and deployed.
 - **How it uses Relate**: the pipeline in six steps, plus facts from `meta.json`.
 
 Keys: `1`–`4` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
@@ -44,8 +49,8 @@ Keys: `1`–`4` pick a question, `↑` `↓` step through the answers. A deep li
 ## Data
 
 The UI reads these files in `web/public/data/` (shapes in `docs/CONTRACT.md`):
-`graph.json`, `questions.json`, `meta.json`, plus the optional `mcp_session.json`, `bench.json` and `vectors.json`.
-They are real data exported from `data/golmok.rl`. To refresh them: run `python -m golmok export` in the repo root, then `npm run build` (the validator checks the files against the contract).
+`graph.json`, `questions.json`, `meta.json`, plus optional `mcp_session.json`, `verify_session.json`, `bench.json` and fallback-only `vectors.json`.
+After every `data/golmok.rl` change (including receipt writes), run `python -m golmok export`, then `bash scripts/export_browser_store.sh` or `./scripts/export_browser_store.ps1` in the repository root. Commit both exports and `web/public/store/golmok/`, then build. The validator rejects a stale clone.
 `scripts/make-mock.mjs` can still write fictional mock files (`"mock": true`) for UI work without the core; do not commit them.
 
 The validator accepts unknown extra fields. A label or relationship type outside the contract list is a warning, not an error.
@@ -68,13 +73,13 @@ The validator accepts unknown extra fields. A label or relationship type outside
 
 ### vectors.json (optional)
 
-Stored embeddings, so vector `SEARCH` also runs in the browser. The page never requests it on load: the worker fetches it only for a query that uses a vector index or `.embedding`. The vector example is offered when `meta.indexes` lists a vector index.
+Stored embeddings used only in the OPFS-unavailable fallback. The OPFS path never requests this file: native embeddings and vector indexes are already in the clone. The vector example is offered when `meta.indexes` lists a vector index.
 
 ```json
 {"contractVersion": 1, "model": "...", "dims": 384,
  "vectors": {"Event:seoul-159756": [0.01, ...], "Place:cheongsongok-namdaemun": "<base64 float32 LE>"}}
 ```
-`vectors` may also be a list of `{"id": "...", "embedding": [...]}`. Ids are `graph.json` node ids. The browser sets `n.embedding` and creates
+`vectors` may also be a list of `{"id": "...", "embedding": [...]}`. Ids are `graph.json` node ids. Only the fallback sets `n.embedding` and creates
 `event_embedding` (filter columns `free, startDate, endDate`) and `place_embedding` (`type, yearsInBusiness`) like `golmok/build.py`.
 
 ### Optional fields the UI uses when present (display only)
@@ -94,6 +99,18 @@ Stored embeddings, so vector `SEARCH` also runs in the browser. The page never r
 | `NEAR` props | `walkMin` (or `meters`) | Walk labels |
 
 Dates shaped like `YYYY-MM-DD` in `graph.json` are loaded as Cypher `date` values in the live WASM run. An Event without lat/lon falls back to its `HELD_AT` venue on the map.
+
+## Browser verification
+
+Build, start `npm run preview -- --host 127.0.0.1`, then run:
+
+```powershell
+$env:CHROMIUM_PATH = 'C:/path/to/chrome.exe'
+$env:RELATE_CLI = 'C:/path/to/relate.exe'
+npm run test:browser -- http://127.0.0.1:4173/ C:/path/to/screenshots
+```
+
+The test requires an installed Chromium and Relate 1.6.0. It compares all seven CLI-exported queries and every actual console chip, including complete row values and order, in headless Chromium with real OPFS. It also checks the Verify result, read-only guard, changed warning, recorded transcript, labelled fallback and visible checksum failure. The optional screenshot directory receives the three requested captures and a JSON report with measured timings. On the implementation machine Chromium 160 returned 8/3/10/5/3/3/8 rows for queries 01–07; all matched. Initialization took 288 ms and fetch/seed/open/counts took 172 ms in that run; timings vary by machine.
 
 ## Social images
 

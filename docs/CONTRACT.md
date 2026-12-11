@@ -1,8 +1,9 @@
 # Golmok data contract (core → web UI)
 
 The core (Python + Relate) writes these files; the web UI reads them. The answers it shows are **exported from
-the real `data/golmok.rl`**. The "Run live" button and the Cypher console rebuild `graph.json` (plus the optional
-`vectors.json`) in an in-memory Relate WASM store and run the same Cypher there.
+the real `data/golmok.rl`**. The browser opens a Relate-native clone of `data/golmok.rl` (made by `relate clone`,
+same checkpoint LSN, sha256-locked to the committed file) from OPFS with `RelateDb.open`. Only when OPFS is
+unavailable does the clearly labelled fallback rebuild `graph.json` plus `vectors.json` in memory.
 Both sides must follow this file. Change it only by agreement, and bump `contractVersion`.
 
 contractVersion: 1

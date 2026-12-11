@@ -2,8 +2,8 @@
 
 **Golmok: Seoul tonight, with receipts.**
 
-**Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" rebuilds the exported graph in
-Relate WASM and runs the same Cypher; "Try your own Cypher" is a read-only console over the same in-browser store,
+**Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" opens a Relate-native clone in
+OPFS and runs the same Cypher; "Try your own Cypher" is a read-only console over the same in-browser store,
 with examples for a multi-hop path, vector `SEARCH` and full-text `SEARCH`). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
 
 > **Data date.** The event listings are a snapshot of Seoul Open Data (OA-23041) **retrieved 2026-11-04**. The demo
@@ -277,6 +277,17 @@ is right (including declining on the DDP question).
 
 ## How it uses Relate
 
+The browser opens a Relate-native clone of `data/golmok.rl` (made by `relate clone`, same checkpoint LSN,
+sha256-locked to the committed file) from OPFS with `RelateDb.open`. Relate WASM 1.6.0 cannot open a `.rl`
+bundle directly. The clone preserves the indexes, constraints, embeddings and verification receipts; the UI's
+**Verify** button compares every exported question's complete rows with the CLI export. If OPFS is unavailable,
+the UI explicitly shows **fallback: rebuilt from export**. The OPFS catalog is an undocumented 1.6.0 layout;
+the package is pinned to that version.
+
+After every change to `data/golmok.rl`, run `python -m golmok export`, then
+`bash scripts/export_browser_store.sh` (Windows: `./scripts/export_browser_store.ps1`) and commit the updated
+`web/public/store/golmok/` files. `npm run build` in `web` rejects a stale source hash or any changed native file.
+
 - **Mode:** single file
 - **Path to the store:** `data/golmok.rl` (2.0 MB, committed)
 - **Why this mode:** the deliverable is one context file an agent can be handed. A single file
@@ -450,8 +461,8 @@ the old store, closes the writer, then moves the file into place. Readers never 
 - `data/golmok.rl` — the single-file Relate store (persistent, committed).
 - `data/source/` — the filtered source JSON the store is built from.
 - `queries/` — the Cypher for each question; `queries/params.json` — their default parameters.
-- `web/public/data/` — JSON exported from the store for the web view (`vectors.json` holds the embeddings so the
-  browser can rebuild the vector indexes).
+- `web/public/data/` — JSON exported from the store for the web view (`vectors.json` is used only by the OPFS-unavailable fallback).
+- `web/public/store/golmok/` — the committed Relate-native JSON clone, SHA-256 lock and exact CLI query envelopes.
 - `data/source/names_en.json` — machine-translated English names (see below).
 
 ## What we removed and why
