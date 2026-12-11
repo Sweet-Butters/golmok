@@ -265,7 +265,7 @@ function shell() {
   const snap = snapshotDates();
   app.innerHTML = `
   <nav class="topbar" aria-label="Sections">
-    <a class="tb-brand" href="#top"><span class="logo" aria-hidden="true"><span></span><span></span><span></span></span>Golmok</a>
+    <a class="tb-brand" href="#top"><img class="tb-logo" src="/logo-icon.svg" width="28" height="28" alt="" aria-hidden="true" />Golmok</a>
     <div class="tabs">
       <a href="#explore">Explore</a><a href="#console">Try a query</a>${D.bench ? `<a href="#bench">Agent comparison</a>` : ""}<a href="#sources">Sources</a><a href="#session">AI walkthrough</a>${D.verifySession ? `<a href="#recheck">Official-page checks</a>` : ""}<a href="#relate">How it uses Relate</a>
     </div>

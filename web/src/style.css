@@ -312,6 +312,7 @@ footer { color: var(--muted); font-size: 13px; padding: 10px 32px 28px; }
 .topbar { position: sticky; top: 0; z-index: 1100; display: flex; align-items: center; gap: 18px; padding: 4px 32px; background: rgba(11, 18, 32, 0.93); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .tb-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--text); text-decoration: none; font-size: 18px; flex: none; }
 .tb-brand .logo { transform: scale(0.62); margin: -8px -6px -8px -9px; }
+.tb-logo { width: 28px; height: 28px; flex: none; display: block; border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
 .tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; min-width: 0; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs a { color: var(--muted); text-decoration: none; padding: 10px 13px; font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; }
