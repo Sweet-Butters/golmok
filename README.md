@@ -4,7 +4,7 @@
 
 **[Try the live site](https://golmok-seoul.vercel.app)** · **[Watch the 1:54 demo](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Connect an agent](#use-it-from-an-agent-mcp)
 
-On 2026-12-12, five TripPups members tried the live site and rated **“Would you use this when travelling in Seoul?” 4.6 / 5** (three 5s, two 4s).
+We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ## Try an evening in Seoul
 
@@ -34,7 +34,7 @@ An official page for the Seoul Plaza concert disagreed with the stored listing. 
 
 ![A receipt removes a disputed concert and changes the route from 23 to 28 estimated minutes](docs/receipt-route.svg)
 
-This is a real re-check from the curated demo. The official page itself contains conflicting text, so the receipt records an unresolved disagreement rather than declaring a definitive end date. Readers use the latest receipt; the original record remains available to inspect. [Write-back policy, locking and reproducible checks](docs/submission-evidence.md#re-check-with-receipts-an-agent-write-back-loop).
+This is a real re-check from the curated demo. The official page itself contains conflicting text, so the receipt records an unresolved disagreement rather than declaring a definitive end date. Queries follow the latest receipt; the original record remains available to inspect. [Write-back policy, locking and reproducible checks](docs/submission-evidence.md#re-check-with-receipts-an-agent-write-back-loop).
 
 ## What we learned from 100 travel scenarios
 
