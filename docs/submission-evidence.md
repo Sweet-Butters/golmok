@@ -146,8 +146,7 @@ python -m golmok facts-check --against 052f5bc   # facts before == facts now; on
 
 ## Why Relate (not flat files, not a Neo4j server)
 
-The reasons we use Relate are
-about how the data is kept, shared and updated. Only what we ran is claimed:
+We use Relate because of how it keeps, shares and updates the data. We claim only what we ran:
 
 | | Golmok on Relate (what we ran) | Same data as flat files | A Neo4j server or Aura |
 |---|---|---|---|
@@ -163,7 +162,7 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 
 ### Why this data scope
 
-For 'tonight, on foot', Tonight looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 demo restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. The curated demo starts with TripPups collection in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae. The website's All of Seoul switch expands that coverage with a 7.26 MB Tonight subset of 294 events and 4,247 long-running restaurants near them; the full 109,260-restaurant store is built locally with `scripts/build_scale_store.py`. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answer in the curated demo on 2026-12-11, but does in All of Seoul. Re-check receipts remain demo-only; extending them to the wider coverage is next.
+To answer “tonight, on foot”, the Tonight query looks for an evening event and a restaurant licensed at least 30 years before the query date within 10 estimated walking minutes. Licence age is a public-record proxy for a long-running restaurant: 45 of the 51 demo restaurants qualify on 2026-12-11, so the 30-year rule is a query filter, not a claim about every place collected. The curated demo starts with data TripPups collected in Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae. The website's All of Seoul switch expands that coverage with a 7.26 MB Tonight subset of 294 events and 4,247 long-running restaurants near them; the full 109,260-restaurant store is built locally with `scripts/build_scale_store.py`. We keep only fields supported by public sources and retain those sources with the facts; hours, menus and prices from platform-only listings were removed, and walks remain straight-line estimates. Hongdae has no Tonight answer in the curated demo on 2026-12-11, but does in All of Seoul. Re-check receipts remain demo-only; extending them to the wider coverage is next.
 
 - **Data.** Demo event snapshot **2026-11-04**; demo date **2026-12-11**, passed as `$date`. 503 fact nodes + 8 verification
   nodes; 51 restaurants in five Seoul areas. All of Seoul uses public data retrieved **2026-12-12 (KST)**: 294 events and
@@ -171,7 +170,7 @@ For 'tonight, on foot', Tonight looks for an evening event and a restaurant lice
   Walks use straight-line estimates. Receipts stay demo-only; confirmed receipts check event title/dates only.
 - **Verify.** The same Cypher runs in Python, CLI, read-only MCP and the browser. **Verify query parity** compares all
   rows of four displayed questions with the CLI export; it does not certify current event availability. The browser
-  opens a Relate-native OPFS clone of `data/golmok.rl`; a labelled export rebuild is the fallback.
+  opens a Relate clone of `data/golmok.rl` from OPFS; a labelled export rebuild is the fallback.
   [Browser details](../web/README.md).
 - **Bench.** The historical benchmark measures structured snapshot answers, not current recommendations: one-hop graph
   0.900 / flat 0.925; multi-hop 1.0 / 1.0. The graph is not more accurate than the same records as flat files. Graph
