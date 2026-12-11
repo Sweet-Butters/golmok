@@ -11,8 +11,8 @@
    "params": {
     "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T15:23:41+09:00",
-   "elapsedMs": 3.22,
+   "ranAt": "2026-12-11T15:25:49+09:00",
+   "elapsedMs": 3.4,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -532,8 +532,8 @@
     "date": "2026-12-11",
     "until": "2026-12-17"
    },
-   "ranAt": "2026-12-11T15:23:41+09:00",
-   "elapsedMs": 4.06,
+   "ranAt": "2026-12-11T15:25:49+09:00",
+   "elapsedMs": 4.7,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -675,13 +675,13 @@
    "title": "Trust audit",
    "questionEn": "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180, course curation 365)",
    "questionKo": "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
-   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
+   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC, o.id   // ties by id, so CLI, MCP and WASM list the same examples\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
    "queryFile": "queries/03_trust_audit.cypher",
    "params": {
     "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T15:23:41+09:00",
-   "elapsedMs": 9.81,
+   "ranAt": "2026-12-11T15:25:49+09:00",
+   "elapsedMs": 10.46,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -704,15 +704,15 @@
      },
      "path": {
       "nodeIds": [
-       "Event:seoul-160109",
-       "Event:seoul-160106",
-       "Event:seoul-160102",
+       "Event:seoul-153315",
+       "Event:seoul-155379",
+       "Event:seoul-155699",
        "Source:s_5b784e0d"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Event:seoul-160109->Source:s_5b784e0d",
-       "SOURCED_FROM:Event:seoul-160106->Source:s_5b784e0d",
-       "SOURCED_FROM:Event:seoul-160102->Source:s_5b784e0d"
+       "SOURCED_FROM:Event:seoul-153315->Source:s_5b784e0d",
+       "SOURCED_FROM:Event:seoul-155379->Source:s_5b784e0d",
+       "SOURCED_FROM:Event:seoul-155699->Source:s_5b784e0d"
       ]
      },
      "sources": [
@@ -735,49 +735,13 @@
        "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
       },
       {
-       "id": "ver_398233bd3aee",
-       "factId": "Event:seoul-159960",
+       "id": "ver_agent_seoul-156491",
+       "factId": "Event:seoul-156491",
        "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:21:04+09:00",
-       "checker": "script",
-       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
-      },
-      {
-       "id": "ver_a8465f030367",
-       "factId": "Event:seoul-159958",
-       "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:20:58+09:00",
-       "checker": "script",
-       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
-      },
-      {
-       "id": "ver_7c54b4e42ec7",
-       "factId": "Event:seoul-159756",
-       "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:20:56+09:00",
-       "checker": "script",
-       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
-      },
-      {
-       "id": "ver_agent_seoul-159624",
-       "factId": "Event:seoul-159624",
-       "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:22:43+09:00",
+       "checkedAt": "2026-12-11T15:22:38+09:00",
        "checker": "agent",
-       "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009"
-      },
-      {
-       "id": "ver_8fc81fc0c0e8",
-       "factId": "Event:seoul-158657",
-       "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:21:02+09:00",
-       "checker": "script",
-       "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009"
+       "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009"
       },
       {
        "id": "ver_agent_seoul-158568",
@@ -789,13 +753,49 @@
        "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010"
       },
       {
-       "id": "ver_agent_seoul-156491",
-       "factId": "Event:seoul-156491",
+       "id": "ver_8fc81fc0c0e8",
+       "factId": "Event:seoul-158657",
        "outcome": "confirmed",
-       "checkedAt": "2026-12-11T15:22:38+09:00",
+       "checkedAt": "2026-12-11T15:21:02+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009"
+      },
+      {
+       "id": "ver_agent_seoul-159624",
+       "factId": "Event:seoul-159624",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:22:43+09:00",
        "checker": "agent",
-       "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
-       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009"
+       "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009"
+      },
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+      },
+      {
+       "id": "ver_a8465f030367",
+       "factId": "Event:seoul-159958",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:58+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+      },
+      {
+       "id": "ver_398233bd3aee",
+       "factId": "Event:seoul-159960",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:04+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
       }
      ]
     },
@@ -819,15 +819,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:jinjujip-namdaemun",
-       "Place:goryeo-samgyetang-namdaemun",
-       "Place:jinjuhoegwan-namdaemun",
+       "Place:andongjang-euljiro",
+       "Place:buminok-euljiro",
+       "Place:busanbokjip-euljiro",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:jinjujip-namdaemun->Source:s_43274f1d",
-       "SOURCED_FROM:Place:goryeo-samgyetang-namdaemun->Source:s_43274f1d",
-       "SOURCED_FROM:Place:jinjuhoegwan-namdaemun->Source:s_43274f1d"
+       "SOURCED_FROM:Place:andongjang-euljiro->Source:s_43274f1d",
+       "SOURCED_FROM:Place:buminok-euljiro->Source:s_43274f1d",
+       "SOURCED_FROM:Place:busanbokjip-euljiro->Source:s_43274f1d"
       ]
      },
      "sources": [
@@ -860,15 +860,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro",
-       "Place:insadong-cultural-street-euljiro",
-       "Place:namsangol-hanok-village-euljiro",
+       "Place:alive-museum-insa-dong-branch-euljiro",
+       "Place:appenzeller-noble-memorial-museum-namdaemun",
+       "Place:bank-of-korea-money-museum-namdaemun",
        "Source:s_f130d259"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro->Source:s_f130d259",
-       "SOURCED_FROM:Place:insadong-cultural-street-euljiro->Source:s_f130d259",
-       "SOURCED_FROM:Place:namsangol-hanok-village-euljiro->Source:s_f130d259"
+       "SOURCED_FROM:Place:alive-museum-insa-dong-branch-euljiro->Source:s_f130d259",
+       "SOURCED_FROM:Place:appenzeller-noble-memorial-museum-namdaemun->Source:s_f130d259",
+       "SOURCED_FROM:Place:bank-of-korea-money-museum-namdaemun->Source:s_f130d259"
       ]
      },
      "sources": [
@@ -876,7 +876,7 @@
        "url": "https://www.data.go.kr/data/15101753/openapi.do",
        "publisher": "Public Data Portal (data.go.kr)",
        "retrievedOn": "2026-09-16",
-       "fields": "address_en, category, lat, lng, name_en; address_en, category, lat, lng, name_en, name_ko",
+       "fields": "address_en, category, lat, lng, name_en; address_en, category, lat, lng, name_en, name_ko, official_hours_text",
        "recheckDays": 180
       }
      ]
@@ -901,15 +901,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro",
        "Place:alive-museum-insa-dong-branch-euljiro",
-       "Place:seosulla-gil-road-euljiro",
+       "Place:bosingak-belfry-myeongdong",
+       "Place:chojun-textile-quilt-art-museum-myeongdong",
        "Source:s_7f5fbe5c"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro->Source:s_7f5fbe5c",
        "SOURCED_FROM:Place:alive-museum-insa-dong-branch-euljiro->Source:s_7f5fbe5c",
-       "SOURCED_FROM:Place:seosulla-gil-road-euljiro->Source:s_7f5fbe5c"
+       "SOURCED_FROM:Place:bosingak-belfry-myeongdong->Source:s_7f5fbe5c",
+       "SOURCED_FROM:Place:chojun-textile-quilt-art-museum-myeongdong->Source:s_7f5fbe5c"
       ]
      },
      "sources": [
@@ -942,14 +942,14 @@
      },
      "path": {
       "nodeIds": [
-       "Place:milo-coffee-hongdae",
-       "Place:kaldi-coffee-hongdae",
+       "Place:beolttae-sikdang-sinchon",
+       "Place:coffee-brown-hongdae",
        "Place:dongboseong-hongdae",
        "Source:s_62ffe842"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:milo-coffee-hongdae->Source:s_62ffe842",
-       "SOURCED_FROM:Place:kaldi-coffee-hongdae->Source:s_62ffe842",
+       "SOURCED_FROM:Place:beolttae-sikdang-sinchon->Source:s_62ffe842",
+       "SOURCED_FROM:Place:coffee-brown-hongdae->Source:s_62ffe842",
        "SOURCED_FROM:Place:dongboseong-hongdae->Source:s_62ffe842"
       ]
      },
@@ -983,15 +983,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:mureungdowon-sinchon",
-       "Place:santabi-sinchon",
        "Place:gami-bunsik-sinchon",
+       "Place:homilbat-sinchon",
+       "Place:minerva-sinchon",
        "Source:s_1c8b204b"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:mureungdowon-sinchon->Source:s_1c8b204b",
-       "SOURCED_FROM:Place:santabi-sinchon->Source:s_1c8b204b",
-       "SOURCED_FROM:Place:gami-bunsik-sinchon->Source:s_1c8b204b"
+       "SOURCED_FROM:Place:gami-bunsik-sinchon->Source:s_1c8b204b",
+       "SOURCED_FROM:Place:homilbat-sinchon->Source:s_1c8b204b",
+       "SOURCED_FROM:Place:minerva-sinchon->Source:s_1c8b204b"
       ]
      },
      "sources": [
@@ -1024,15 +1024,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:jinjujip-namdaemun",
+       "Place:busanbokjip-euljiro",
+       "Place:eunjusikdang-euljiro",
        "Place:jinjuhoegwan-namdaemun",
-       "Place:pungnam-euljiro",
        "Source:s_15731064"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:jinjujip-namdaemun->Source:s_15731064",
-       "SOURCED_FROM:Place:jinjuhoegwan-namdaemun->Source:s_15731064",
-       "SOURCED_FROM:Place:pungnam-euljiro->Source:s_15731064"
+       "SOURCED_FROM:Place:busanbokjip-euljiro->Source:s_15731064",
+       "SOURCED_FROM:Place:eunjusikdang-euljiro->Source:s_15731064",
+       "SOURCED_FROM:Place:jinjuhoegwan-namdaemun->Source:s_15731064"
       ]
      },
      "sources": [
@@ -1065,13 +1065,13 @@
      },
      "path": {
       "nodeIds": [
-       "Place:yonsei-underwood-hall-sinchon",
        "Place:yonsei-ro-sinchon",
+       "Place:yonsei-underwood-hall-sinchon",
        "Source:s_dc6dd503"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:yonsei-underwood-hall-sinchon->Source:s_dc6dd503",
-       "SOURCED_FROM:Place:yonsei-ro-sinchon->Source:s_dc6dd503"
+       "SOURCED_FROM:Place:yonsei-ro-sinchon->Source:s_dc6dd503",
+       "SOURCED_FROM:Place:yonsei-underwood-hall-sinchon->Source:s_dc6dd503"
       ]
      },
      "sources": [
@@ -1104,13 +1104,13 @@
      },
      "path": {
       "nodeIds": [
-       "Course:yeonnam-hongdae-couple",
        "Course:sinchon-college-student",
+       "Course:yeonnam-hongdae-couple",
        "Source:s_e8fec9c5"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Course:yeonnam-hongdae-couple->Source:s_e8fec9c5",
-       "SOURCED_FROM:Course:sinchon-college-student->Source:s_e8fec9c5"
+       "SOURCED_FROM:Course:sinchon-college-student->Source:s_e8fec9c5",
+       "SOURCED_FROM:Course:yeonnam-hongdae-couple->Source:s_e8fec9c5"
       ]
      },
      "sources": [
@@ -1125,7 +1125,7 @@
     },
     {
      "rank": 10,
-     "summaryEn": "Visit Seoul (Seoul Tourism Organization) (official web page, re-check every 180 days): 1 facts on Place, 89 days old; all within the re-check period",
+     "summaryEn": "Korea Heritage Service (official web page, re-check every 180 days): 1 facts on Place, 89 days old; all within the re-check period",
      "score": 0.0,
      "audit": {
       "facts": 1,
@@ -1143,19 +1143,19 @@
      },
      "path": {
       "nodeIds": [
-       "Place:myeongdonggyoja-hu-myeongdong",
-       "Source:s_a86753f9"
+       "Place:former-sinchon-station-sinchon",
+       "Source:s_f4ba9805"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:myeongdonggyoja-hu-myeongdong->Source:s_a86753f9"
+       "SOURCED_FROM:Place:former-sinchon-station-sinchon->Source:s_f4ba9805"
       ]
      },
      "sources": [
       {
-       "url": "https://english.visitseoul.net/restaurants/Myeongdong-Kyoja-EN/ENP008570",
-       "publisher": "Visit Seoul (Seoul Tourism Organization)",
+       "url": "https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=79&ccbaAsno=0001360000000&ccbaCtcd=11&ccbaCpno=4411101360000&header=view&pageNo=1&sngl=Y",
+       "publisher": "Korea Heritage Service",
        "retrievedOn": "2026-09-13",
-       "fields": "foreigner",
+       "fields": "address_ko, name_en, name_ko",
        "recheckDays": 180
       }
      ]
@@ -1174,8 +1174,8 @@
     "eventId": "seoul-159756",
     "maxWalkMin": 10
    },
-   "ranAt": "2026-12-11T15:23:41+09:00",
-   "elapsedMs": 177.78,
+   "ranAt": "2026-12-11T15:25:49+09:00",
+   "elapsedMs": 183.64,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {

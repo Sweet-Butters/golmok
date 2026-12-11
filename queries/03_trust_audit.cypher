@@ -15,7 +15,7 @@ WITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v
 WITH day, s, o, r, v,
      CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn
 WITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays
-ORDER BY ageDays DESC
+ORDER BY ageDays DESC, o.id   // ties by id, so CLI, MCP and WASM list the same examples
 WITH s, count(r) AS facts,
      sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,
      sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,
