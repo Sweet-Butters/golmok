@@ -1,9 +1,31 @@
 # Golmok
 
-A one-file graph of Seoul's local events, walkable old restaurants, and the
-source behind every fact — ready for AI agents over Cypher and MCP.
+**Golmok: Seoul tonight, with receipts.**
+
+Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and you get a confident answer you can't check.
+Golmok joins 209 Seoul Open Data events, 99 places from government licence and tourism records, walking distances,
+and the source of every field into one committed Relate file, so Claude Code answers over Relate's built-in MCP with
+a path: event, venue, a restaurant licensed in 1973 two minutes' walk away, and the public record each fact came from.
+If a fact has no open source, it is not in the graph and the agent says it doesn't know.
+<!--BENCH_SENTENCE-->
 
 "Golmok" (골목) means alley, where these places are.
+
+Real public records → one Relate file (`data/golmok.rl`) → wherever the agent asks (Cypher, Python, MCP).
+
+### Why a graph
+
+The first answer to "tonight" is four hops, all real records:
+
+```
+(Event "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들", exhibition, free, on 2026-12-11)
+  -[:HELD_AT]->     (Venue 서울시립미술관 서소문본관, Jung-gu)
+  -[:NEAR {meters: 89, walkMin: 2}]->  (Restaurant Cheongsongok 청송옥, licensed 1973-03-03)
+  -[:SOURCED_FROM {retrievedOn: 2026-09-12, fields: "license_date, …"}]-> (Source LOCALDATA, Ministry of the Interior and Safety)
+```
+
+A flat search can find the exhibition or the restaurant. Only the joins tell you they are 89 m apart, that the
+restaurant has a 53-year-old licence, and which government file says so.
 
 ## Use case
 
@@ -164,6 +186,35 @@ then moves the file into place. Readers never share the store with a writer.
 - `queries/` — the Cypher for each question.
 - `web/public/data/` — JSON exported from the store for the web view.
 
+## What we removed and why
+
+The data was first collected for an earlier project and mixed public records with platform data. A public repo
+should only hold what we may republish, so `scripts/export_source.py` keeps a field only when a public-sector
+source supplied it. Every remaining fact is linked to its source in the graph:
+
+| Publisher (public) | Source pages/files | `SOURCED_FROM` links | Records backed |
+|---|---:|---:|---:|
+| Seoul Open Data Plaza (events, OA-23041) | 1 | 209 | 209 |
+| LOCALDATA licence files (Ministry of the Interior and Safety) | 4 | 56 | 56 |
+| Public Data Portal data.go.kr (TourAPI, century stores) | 3 | 51 | 41 |
+| Visit Seoul (Seoul Tourism Organization) | 5 | 10 | 8 |
+| Seoul Media Hub | 4 | 4 | 4 |
+| VisitKorea (Korea Tourism Organization) | 3 | 3 | 3 |
+| Chuncheon City | 2 | 2 | 2 |
+| Korea Heritage Service | 1 | 1 | 1 |
+
+| Removed | How much (of the 108 original place records) | Why |
+|---|---|---|
+| Naver Place data: hours, break times, last order, closed days, menus, prices, foreigner-friendliness, tips | 151 source entries | Platform terms do not allow republishing |
+| Kakao Map data, including the only coordinates for 12 attractions | 30 source entries | Same; those attractions stay, without a location |
+| Records marked `sample` | 7 places | Not verified records |
+| Places with no public-sourced name | 2 places | Nothing left to show |
+| "Seoul Oraegage" designation (oraegage.co.kr) | 1 designation | Not on the public-domain allow-list |
+| Licence management numbers, photos, free-text tips and course notes | all | Not needed; photos carry per-item licences |
+
+So the graph cannot say when a restaurant opens or what it serves. The agent notes (`AGENT_NOTES.md`) tell the
+agent to say "unknown" for such facts and give the official URL instead.
+
 ## Data sources and licenses
 
 Seoul Open Data Plaza (cultural events, OA-23041, KOGL Type 1), the Ministry of the Interior and Safety
@@ -182,9 +233,11 @@ Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOU
 
 ## Prior work disclosure
 
-All code in this repository was written during the contest period (2026-12-11–12 KST, before the deadline).
-The **data** was collected earlier (September–November 2026) for my travel project TripPups. I reused a
-filtered subset of that data (see DATA_SOURCES.md). No code from the TripPups repository was copied.
+| | Before the contest | During the contest (2026-12-11–12 KST) |
+|---|---|---|
+| Code | TripPups (my earlier travel project; separate private repo, TypeScript MCP on Cloudflare) | All code in this repository, written new. No TripPups code copied |
+| Data | Collected Sept–Nov 2026 for TripPups from public and platform sources | A filtered, public-source-only subset reused (see "What we removed and why", DATA_SOURCES.md) |
+| Graph, queries, MCP setup, bench | — | New |
 
 ## No paid APIs
 
