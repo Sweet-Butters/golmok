@@ -242,7 +242,7 @@ function shell() {
         <div>
           <ol class="flow">
             <li><b>Build one file.</b> The Python core loads Seoul public records (events, venues, licensed restaurants, heritage, walking courses) and writes them as a graph into a single Relate store: <code>${esc(m.storePath)}</code>.</li>
-            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry real walking distance (meters, minutes), so “within a 7-minute walk” is a graph hop, not a guess.</li>
+            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 700 m) and an estimated walk in minutes (70 m a minute, allowing for detours), so “within a 7-minute walk” is a graph hop, not a guess.</li>
             <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
             <li><b>Show, don’t fake.</b> This page renders those exported files; it does not rank or invent answers. <b>Run live in your browser</b> and <b>Try your own Cypher</b> rebuild the exported graph (<code>graph.json</code>) in an in-memory Relate database compiled to WebAssembly and run Cypher on it, so you can check the answers yourself. The browser does not open the <code>.rl</code> file itself${D.hasVectors ? "; stored embeddings come from <code>vectors.json</code>" : ", and vector SEARCH needs the stored embeddings, so it runs in the CLI and MCP only"}.</li>

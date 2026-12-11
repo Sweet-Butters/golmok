@@ -152,7 +152,8 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     status.className = "cx-status";
     status.innerHTML = `<span class="spinner"></span><span class="lt">Starting…</span>`;
     const t0 = performance.now();
-    const params = { ...(cur.query.trim() === query ? cur.params ?? {} : {}), date: dateIn.value || demoDate };
+    // the selected example's own parameters (e.g. $eventId, $keyword), with $date from the date input
+    const params = { ...(cur.params ?? {}), date: dateIn.value || demoDate };
     const m = await runRelate({ query, params, console: true, maxRows: MAX_ROWS }, (t) => {
       const lt = status.querySelector(".lt");
       if (lt && my === seq) lt.textContent = t;
