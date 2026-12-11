@@ -16,6 +16,8 @@
 
 **294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · one schema, same Cypher in Python / CLI / MCP / browser**
 
+**See it:** one official-page re-check reroutes the evening, 23 → 28 min. [Watch the replay](#a-receipt-changes-the-answer)
+
 ### Built with real travellers
 
 <table>
@@ -64,6 +66,10 @@ Seoul has plenty to do. Finding an evening out can still mean piecing together K
 Our mission is to make Seoul's nights easy to enjoy for every visitor, whatever language they speak. For now, Golmok helps people find things to do. It does not yet solve booking or the need for a Korean phone number.
 
 ## A receipt changes the answer
+
+![Replay the re-check on the live site: the 23-minute walk from SeMA Seosomun via the Seoul Plaza concert to Gwanghwamun Market; a Verification receipt attaches to the concert with VERIFIES (changed); the concert stays in the graph, marked; the walk re-routes via the Seoul Lantern Festival and the counter goes from 23 to 28 minutes](docs/img/replay-recheck-23-28.gif)
+
+*On the live site, choose **▶ Replay the re-check** in the orange card.*
 
 An official page for the Seoul Plaza concert disagreed with the stored listing. Golmok kept the original fact and added a receipt recording that disagreement. The concert then dropped out of recommendations, and the walk from SeMA to Gwanghwamun Market changed from **23 to 28 estimated minutes**, via the Lantern Festival.
 
