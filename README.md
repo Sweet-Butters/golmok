@@ -14,7 +14,7 @@
 
 - **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
 - **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results. On 2026-12-12, five TripPups members tried the live site and rated "Would you use this when travelling in Seoul?" **4.6 / 5** (three 5s, two 4s).
-  We also generated 100 composite personas from the travellers we met and ran their questions through Golmok (**AI-run simulations**): [results](docs/personas_100.md).
+  We also explored 100 composite travel scenarios based on the travellers we met (**AI-run simulations**). In the broader Seoul-wide store's Tonight search, **83% found event-and-restaurant candidates for their date and area**: [what worked, what needs work, and full results](docs/personas_100.md). This measures candidate discovery, not visitor satisfaction or a match to every personal preference.
 - **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; a separate script loads all 109,260 open Seoul restaurants with coordinates into one Relate file with the same schema in about a minute.
 - **Check it yourself:** The command line, AI agents (over MCP) and the browser all run the same queries on one Relate file, so you can check any answer.
 - **Next, with the city:** We're in talks with the Seoul Metropolitan Government about visitor pilots. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok. The scope of a visitor pilot is still being discussed; no formal partnership or institutional endorsement is claimed.
@@ -511,8 +511,9 @@ Ranked by vector SEARCH similarity inside those rules.
 On 2026-12-07, before the concert's receipt, the same question returns the Seoul Plaza concert, again the same set as
 `01` on that date. If nothing passes the rules (for example `--date 2027-02-01`), `ask` prints "No event matched
 tonight's rules on that date." and then a block labelled `FALLBACK (not tonight's answer)`: semantic matches open that
-day, receipt exclusion applied, evening and walking distance NOT checked. `--json` returns `answers` and `fallback`
-separately. The ranking is only as good as a small multilingual model on short listing titles.
+day, receipt exclusion applied, evening and walking distance NOT checked. `--json` separates strict `answers`, older
+`semantic_fallback` matches and labelled closest options in `fallback` (with `rule_broken` and sources). Labelled options
+are outside the original rules. The ranking is only as good as a small multilingual model on short listing titles.
 
 ### Use it from an agent (MCP)
 

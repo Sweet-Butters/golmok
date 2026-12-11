@@ -4,6 +4,15 @@
 
 The separate real-user evidence remains unchanged: five TripPups members rated the live site **4.6/5 on 2026-12-12**. That rating is not an outcome of these simulations. The earlier [five composites](user-scenarios.md) and [their CSV](personas.csv) are also unchanged.
 
+## What worked, and what needs work
+
+**83% found an outing candidate for their date and area** in the broader Seoul-wide store's Tonight search. This is candidate discovery across 100 AI-run scenarios, not a positive-review rate or evidence that every personal preference was met. These queries ran on the full local store across the scenario dates; the website's smaller Tonight subset uses the fixed demo date, 2026-12-11.
+
+- **What worked — P001, an exhibition outing near Euljiro:** for 2026-12-12, the Seoul-wide search found exhibition-and-restaurant candidates, including a pair meeting this scenario's five-minute walking limit. It gave the simulated traveller a concrete plan to investigate with public sources, rather than only a list of disconnected places.
+- **What needs work — P002, live music near Hongdae:** for 2026-12-18, the Seoul-wide search found local event-and-restaurant candidates, but they did not match the scenario's music interest. Finding something nearby is useful; matching what the traveller actually wants still needs work.
+
+These are interpretations of the recorded scenario results, not quotations or reviews from real travellers. Restaurant hours, prices and booking remain unknown. The full method and results below preserve the narrower checks as well as the broader candidate-discovery measure.
+
 ## Method and grounding
 
 **Seed: `20261212014`.** Before observing answers, the agent wrote 100 English intent clauses and used Python `random.Random(seed)` to independently shuffle balanced illustrative region, stay, Korean comfort, meal budget, date and walking-tolerance lists. There is no sampled population and no demographic weighting. The generator and evaluator are committed in [scripts/personas100.py](../scripts/personas100.py); all persona traits, questions and results are in [personas_100.csv](personas_100.csv). Every CSV row repeats the simulation label.
@@ -93,10 +102,10 @@ Both Seoul Open Data dataset pages (OA-23041 events and OA-16094 restaurant lice
 Run from a worktree containing the pinned application revision and an identical demo-store snapshot. Use an existing local embedding cache; the run refuses to silently replace a different demo store. On the same NTFS volume, the harness links its demo database to the main tree's file and opens it only through the read-only CLI. It hashes both stores before and after to check that neither changed. Raw per-question JSON and the run manifest go to the supplied evidence directory outside Git; they contain only generated scenarios and public-source results.
 
 ```powershell
-C:\Users\pxh7y\orca\workspaces\golmok\.venv\Scripts\python.exe scripts/personas100.py run `
-  --main C:\Users\pxh7y\orca\workspaces\golmok `
-  --scale C:\Users\pxh7y\orca\workspaces\golmok\data\scale\golmok_seoul.rl `
-  --evidence C:\Users\pxh7y\deliverables\neo4j-relate-hackathon\codex\c14_outputs_100
+C:\path\to\golmok\.venv\Scripts\python.exe scripts/personas100.py run `
+  --main C:\path\to\golmok `
+  --scale C:\path\to\golmok\data\scale\golmok_seoul.rl `
+  --evidence C:\path\outside-git\persona-evidence
 ```
 
 `generate` writes the pre-run corpus with the same seed. `run` writes its measured result columns. Consult the dated source audit when interpreting language fields; replaying the graph query does not re-audit external websites. The CSV records the code commit per row; the source hash and store hashes below pin the observed run independently of future changes.
