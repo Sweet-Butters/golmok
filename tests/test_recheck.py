@@ -28,6 +28,9 @@ RELATE = shutil.which("relate")
 EVENT = {"id": "seoul-159756", "nameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
          "startDate": "2026-10-21", "endDate": "2027-02-21", "sourceId": "s_5b784e0d"}
 
+# Receipts written by tests carry this fixed time (the demo date), never the wall clock.
+CHECKED_AT = "2026-12-11T12:00:00+09:00"
+
 CULTURE_ROBOTS = """# 일반 봇 대상 규칙
 User-agent:Google-Extended
 Allow: /
@@ -191,6 +194,8 @@ class RecheckTests(unittest.TestCase):
                 holder.close()
 
     def run_recheck(self, path: Path, modes: dict, **kw):
+        # Pin the receipt timestamp to the demo date so assertions "as of 2026-12-11" do not depend on the clock.
+        kw.setdefault("checked_at", lambda: CHECKED_AT)
         ids = kw.pop("ids", None)
         fetcher = FakeFetcher(modes)
         stale = facts_by_id(path, ids or [])
