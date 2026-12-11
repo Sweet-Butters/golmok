@@ -3,7 +3,8 @@
 **Golmok: Seoul tonight, with receipts.**
 
 **Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" rebuilds the exported graph in
-Relate WASM and runs the same Cypher). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
+Relate WASM and runs the same Cypher; "Try your own Cypher" is a read-only console over the same in-browser store,
+with examples for the walk chain, vector `SEARCH` and full-text `SEARCH`). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
 
 > **Data date.** The event listings are a snapshot of Seoul Open Data (OA-23041) **retrieved 2026-11-04**. The demo
 > date is **2026-12-11** (a Friday). Every query takes the date as a `$date` parameter (defaults in
