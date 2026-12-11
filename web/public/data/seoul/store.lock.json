@@ -1,0 +1,31 @@
+{
+  "relate_version": "1.6.0",
+  "command": "relate clone --to-snapshot-format json data/scale/golmok_seoul_web.rl <tmp>",
+  "rl_path": "data/scale/golmok_seoul_web.rl",
+  "rl_sha256": "f8a6adfc6de9f2f0ead0859b990f3f83c451e9e80add6ccaf6b179cad46c79f7",
+  "rl_bytes": 100257792,
+  "checkpoint_lsn": 113,
+  "nodes": 5035,
+  "relationships": 35280,
+  "files": [
+    {
+      "path": "manifest.json",
+      "bytes": 124,
+      "sha256": "a6aff856d1da53db2b8bd5372b09ef524752d016e8e0e51839350e55fd0803d2"
+    },
+    {
+      "path": "graph.json",
+      "bytes": 7234184,
+      "sha256": "7838beced6315f8261bc3881e4c2734003bc81218888ae3721daad441edb812f"
+    },
+    {
+      "path": "wal/00000001.log",
+      "bytes": 8,
+      "sha256": "c854f504150b40845749217d8e0c925805fe3a68cf0801f917dc3f59cca6c05f"
+    }
+  ],
+  "query_export": {
+    "path": "queries.json",
+    "sha256": "9cabf99bfe91772a7d8f9f5f373c462c2bcb18218e39c1ab3285da4951259bea"
+  }
+}

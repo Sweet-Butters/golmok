@@ -1,0 +1,99 @@
+{
+ "what": "All of Seoul web subset of data/scale/golmok_seoul.rl for the page's opt-in dataset switch",
+ "builtBy": "scripts/build_scale_web_subset.py",
+ "builtAt": "2026-12-12T03:19:10+0900",
+ "source": {
+  "path": "data/scale/golmok_seoul.rl",
+  "sha256": "5988a47b1f886fcfe3560c6806af596bd0868d0dd1dd8b5fdf06e36d4ab9a45d",
+  "bytes": 100257792
+ },
+ "subset": {
+  "path": "data/scale/golmok_seoul_web.rl",
+  "sha256": "f8a6adfc6de9f2f0ead0859b990f3f83c451e9e80add6ccaf6b179cad46c79f7",
+  "bytes": 100257792
+ },
+ "rules": {
+  "events": "all",
+  "walkMinMax": 10,
+  "licensedOnOrBefore": "1996-12-11",
+  "exactForDatesUpTo": "2026-12-11",
+  "restaurants": "licensed on or before licensedOnOrBefore and NEAR (walkMin <= walkMinMax) to at least one event; only those NEAR edges are kept"
+ },
+ "counts": {
+  "nodes": 5035,
+  "relationships": 35280,
+  "byLabel": {
+   "Area": 294,
+   "District": 25,
+   "Event": 294,
+   "Kind": 12,
+   "Place": 4247,
+   "Restaurant": 4247,
+   "Source": 2,
+   "Venue": 161
+  },
+  "byType": {
+   "HELD_AT": 294,
+   "IN_AREA": 4246,
+   "IN_DISTRICT": 161,
+   "NEAR": 24568,
+   "OF_KIND": 294,
+   "PART_OF": 294,
+   "SIMILAR_TO": 882,
+   "SOURCED_FROM": 4541
+  },
+  "restaurants30yOn2026-12-11": 4247
+ },
+ "tonightParity": [
+  {
+   "date": "2026-12-01",
+   "rows": 10,
+   "identical": true
+  },
+  {
+   "date": "2026-12-04",
+   "rows": 10,
+   "identical": true
+  },
+  {
+   "date": "2026-12-10",
+   "rows": 10,
+   "identical": true
+  },
+  {
+   "date": "2026-12-11",
+   "rows": 10,
+   "identical": true
+  }
+ ],
+ "servedBytes": 7257609,
+ "servedBytesGzip9": 1137073,
+ "files": [
+  {
+   "path": "manifest.json",
+   "bytes": 124,
+   "sha256": "a6aff856d1da53db2b8bd5372b09ef524752d016e8e0e51839350e55fd0803d2"
+  },
+  {
+   "path": "graph.json",
+   "bytes": 7234184,
+   "sha256": "7838beced6315f8261bc3881e4c2734003bc81218888ae3721daad441edb812f"
+  },
+  {
+   "path": "wal/00000001.log",
+   "bytes": 8,
+   "sha256": "c854f504150b40845749217d8e0c925805fe3a68cf0801f917dc3f59cca6c05f"
+  },
+  {
+   "path": "queries.json",
+   "bytes": 22321,
+   "sha256": "9cabf99bfe91772a7d8f9f5f373c462c2bcb18218e39c1ab3285da4951259bea"
+  },
+  {
+   "path": "store.lock.json",
+   "bytes": 972,
+   "sha256": "2e511cf4d4bc092da6cfadf98ca433ed1b9dd972103ab74f8adfd895b1529e5d"
+  }
+ ],
+ "seconds": 297.6
+}

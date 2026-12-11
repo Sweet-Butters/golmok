@@ -1,0 +1,3 @@
+# The empty native WAL is required even though global Git rules ignore logs.
+!wal/
+!wal/*.log
