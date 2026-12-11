@@ -17,6 +17,31 @@ with real participants is still [docs/user-validation.md](user-validation.md).
 | 2 | English-speaking visitor staying in Hongdae | Phone 390 px | **No** for Hongdae | No Hongdae event passes the rules; console search returns 0 rows |
 | 3 | Travel-planning agent for guests in Sindang (near DDP) | CLI | Yes, after a second query | `ask` ignores the place in the question; DDP has no restaurant within 10 minutes |
 
+## Five personas from our TripPups meetup (re-run on 2026-12-12)
+
+> 5 anonymized composite personas based on the foreign visitors who joined our TripPups meetup (2026-11-22). Every
+> task was run by an AI agent on the current build on 2026-12-12; these are scenario results, not measured visitor
+> data. The in-person tests' records were lost.
+
+Five foreign visitors joined the MMCA Seoul meetup on 2026-11-22; three of them had also joined our 2026-11-14 walk.
+Each persona is a composite: no names, and no attribute that points to one person. We kept only coarse facts from our
+notes (foreign visitor, returning or not, the Korean-only booking post in our WhatsApp community, a participant who
+found a Korean-only walk through ChatGPT). Region, stay and Korean level are marked "illustrative" where we did not
+know them. The agent ran each task once between about 01:37 and 01:45 KST: the live site with headless Chromium, or
+the CLI. Link checks are one plain GET each. Full rows: [personas.csv](personas.csv).
+
+| | Persona (composite) | Interface | Answered? | First answer | Choice | Sources opened (OK / Korean-only) | Main friction |
+|---|---|---|---|---:|---|---|---|
+| P1 | Returning participant leaving MMCA Seoul | Live site, desktop | Yes | 5.84 s | Seoul Lantern Festival → La Cantina, 6 min | 4 (3 / 3) | Fixed demo date (Fri 11 Dec); LOCALDATA 403 |
+| P2 | Short-stay visitor who avoids Korean-only booking sites | Live site, phone | Yes | 4.40 s | SeMA Seosomun exhibition → Cheongsongok, 2 min | 4 (3 / 3) | Korean-only official page: cannot tell if booking is needed |
+| P3 | Resident who asks an AI agent | CLI `ask --json` | Yes | 2.68 s | Gwanghwamun Market → Daewonjip, 10 min | 3 (2 / 2) | JSON gives the dataset URL, not the event page |
+| P4 | Resident staying in Hongdae | Live site, phone + console | **No** | n/a | none in Hongdae | 4 (3 / 3) | `Hongdae` returns 0 rows; `ask` answers Cheonggyecheon without saying so |
+| P5 | Short-stay visitor in Sindang near DDP | CLI | Yes, event only | 3.10 s | DDP Dream in Light; nearest old restaurant 13 min | 2 (2 / 2) | `ask` ignores "DDP"; no restaurant within 10 min |
+
+Result: 4 of 5 tasks returned an answer, 1 of them without a restaurant inside the 10-minute rule; Hongdae failed.
+Every working source page the personas opened was in Korean (`lang="ko"`). The three walkthroughs below are the
+earlier, more detailed runs of the same kinds of task.
+
 ## 1. Visitor leaving MMCA Seoul, desktop
 
 **Persona.** A visitor from abroad who has just left a gallery in central Seoul in the late afternoon. Reads English,

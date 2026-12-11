@@ -190,7 +190,7 @@ about how the data is kept, shared and updated. Only what we ran is claimed:
 - **Agent sessions.** Both were re-recorded with current notes and guard, separately from the historical bench.
   The verifier's 3 new receipts exist only on its disposable store copy; the published graph is unchanged.
 - **Users.** The in-person tests of an earlier version (Nov 2026) lost their records; the current build has only
-  [agent-run scenario walkthroughs](docs/user-scenarios.md), not visitor data; the measured
+  [agent-run scenario walkthroughs](docs/user-scenarios.md), not visitor data, including [5 composite personas](docs/personas.csv) based on the visitors at our 2026-11-22 meetup (4 of 5 answered; Hongdae failed); the measured
   [user validation protocol](docs/user-validation.md) is the next step.
 
 ## Why we built this
