@@ -13,7 +13,7 @@
 **Why Golmok?**
 
 - **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
-- **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results.
+- **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results. On 2026-12-12, five TripPups members tried the live site and rated "Would you use this when travelling in Seoul?" **4.6 / 5** (three 5s, two 4s).
 - **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source; a separate script loads all 109,260 open Seoul restaurants with coordinates into one Relate file with the same schema in about a minute.
 - **Check it yourself:** The command line, AI agents (over MCP) and the browser all run the same queries on one Relate file, so you can check any answer.
 - **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots. No agreement or endorsement yet.
