@@ -112,14 +112,14 @@ function renderCoverage() {
   box.innerHTML = `
     <h3>What's in the graph</h3>
     <ul class="cov in">
-      <li><b>${fmt.format(count("Event"))}</b> event listings from Seoul Open Data${snap.events ? `, as of ${esc(fmtDay(snap.events))}` : ""}</li>
+      <li><b>Seoul only.</b> ${fmt.format(count("Event"))} event listings from Seoul Open Data${snap.events ? `, snapshot of ${esc(fmtDay(snap.events))}` : ""}</li>
       <li><b>${fmt.format(count("Place"))}</b> restaurants and sights from public licence and tourism records${inSeoul.length ? ` in ${esc(inSeoul.join(", "))}` : ""}${outside.length ? ` (plus ${esc(outside.join(", "))}, outside Seoul)` : ""}</li>
       <li>Walking distances${nearMax ? ` up to ${fmt.format(nearMax)} m` : ""}, and the source and retrieval date of every fact</li>
     </ul>
     <h3>What isn't</h3>
     <ul class="cov out">
       <li>Opening hours, menus, prices or reservations: the agent answers “unknown”</li>
-      <li>Other neighbourhoods and cities${inSeoul.length ? `: Seoul only, ${inSeoul.length} neighbourhoods` : ""}</li>
+      <li>Restaurants and sights outside ${inSeoul.length ? `those ${inSeoul.length} neighbourhoods` : "the covered neighbourhoods"}, and events outside Seoul</li>
       <li>Anything newer than the snapshot: check the listing's link before you go</li>
     </ul>`;
 }
