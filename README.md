@@ -31,6 +31,19 @@ The first answer to "tonight" joins four relationships around one event, all rea
 A flat search can find the exhibition or the restaurant. Only the joins tell you they are 89 m apart, that the
 restaurant has a 53-year-old licence, and which government file says so.
 
+## Why we built this
+
+We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant next door are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts.
+
+| | |
+|---|---|
+| ![TripPups meetup with foreign visitors at MMCA Seoul, 2026-11-22](docs/real_world/trippups_meetup_mmca_20261122.jpg) | ![TripPups street booth in Hongdae, 2026-11-01](docs/real_world/trippups_hongdae_booth_20261101.jpg) |
+| TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | TripPups street booth, Hongdae (2026-11-01) |
+| ![A long-running restaurant owner in Sindang reading the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept demo (fictional shops)](docs/real_world/golmokcall_concept_demo.jpg) |
+| A restaurant owner in Sindang reviewing our one-pager | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
+
+Photos are our own and are used with the consent of the people shown. Next, we will run the "Seoul tonight" query at our TripPups meetups and record which source links visitors actually open before choosing where to eat.
+
 ## Use case
 
 - **Who:** travel-planning agents and the independent travelers they serve.
