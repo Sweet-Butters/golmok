@@ -6,7 +6,7 @@
 When an official page disagrees, its receipt changes the recommendation: the disputed Seoul Plaza concert
 is excluded, and the market walk takes the Lantern Festival route instead. Original facts remain unchanged.
 
-[Live demo](https://golmok-seoul.vercel.app) · [Run locally](#setup-and-run) · [Recorded video](https://youtu.be/80yPW52WySE)
+[Live demo](https://golmok-seoul.vercel.app) · [Run locally](#setup-and-run) · [Recorded video](https://youtu.be/p1m95K9J84w)
 (the recording predates receipt-aware routing; see the current demo and diagram above).
 
 > Event snapshot: **2026-11-04**. Demo date: **2026-12-11**, passed as `$date`.
