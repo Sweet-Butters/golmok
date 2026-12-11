@@ -1,0 +1,31 @@
+{
+ "id": "b01",
+ "arm": "flat",
+ "question": "I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I recommend the **2026 서울빛초롱축제** (Seoul Lantern Festival; the English name is my translation, not from the files). It is a free festival along 청계천 일대 (청계광장 ~ 삼일교), the Cheonggyecheon stream from Cheonggye Plaza to Samilgyo Bridge. It runs 2026-12-11 to 2027-01-31, so Friday is its opening day. On Fridays and Saturdays it runs 18:00–23:00. Its listed point (Cheonggye Plaza) is about 400 m (6 min) from Seoul Plaza in front of City Hall. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). The official page is https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nFor dinner, **남포면옥** (Nampo Myeonok) is at 서울특별시 중구 을지로3길 24 (다동). Its licence date is 1968-07-06, so it has been licensed for about 58 years. It is about 410 m (6 min) from the festival's listed point. Source: the Jung-gu general restaurant licence data, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n\nTwo other places fit if you'd rather: 대원집 (1969, about 405 m) and 라칸티나 (1986, about 375 m). The files don't have the restaurant's opening hours, menu, prices or reservation policy, or whether it is still open. Please check those before you go.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampo Myeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English event title (titleEn is a translation)\", \"Official English restaurant name (romanized from the record ID)\", \"Restaurant opening hours\", \"Restaurant menu and prices\", \"Restaurant reservation policy\", \"Whether the restaurant is still operating (licence data retrieved 2026-09-12)\", \"Event details beyond date, hours, venue and free entry\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "Read",
+   "query": ".\\events.csv"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\places.csv"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\events.csv"
+  },
+  {
+   "tool": "Grep",
+   "query": "서울광장|시청|덕수궁|정동|서울도서관|청계"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 5,
+ "costUsd": 0.5176046,
+ "seconds": 26.8,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T14:06:15+0900"
+}

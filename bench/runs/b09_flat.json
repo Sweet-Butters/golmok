@@ -1,0 +1,35 @@
+{
+ "id": "b09",
+ "arm": "flat",
+ "question": "On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "Checking the data and working out walking distances now. Here is what I found.\n\n**Free festival:** **2026 서울빛초롱축제** (2026 Seoul Lantern Festival) opens today. It's a free festival in Jongno-gu that runs 2026-12-11 to 2027-01-31 along 청계천 일대 (청계광장 ~ 삼일교, the Cheonggyecheon stream from Cheonggye Plaza to Samilgyo bridge). On Fridays it runs 18:00–23:00. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. Event page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nTwo other free events from the same dataset are also on today:\n- **2026 광화문마켓** (festival, Jongno-gu): 2026-12-11 to 2027-01-10, Fridays 17:30–23:00.\n- **2026 문화가 흐르는 서울광장** (concert, Jung-gu, at Seoul Plaza): 2026-05-06 to 2026-12-31, 18:00–19:30. Its listing doesn't say which weekdays it runs.\n\n**Restaurant:** **라칸티나** (La Cantina) is a Western restaurant at 서울특별시 중구 을지로 19, 삼성빌딩 1층. Its licence date is 1986-06-25, which the record lists as 40 years in business. It's about 370 m in a straight line from the festival's map point, roughly a 5-minute walk.\n\n- That map point is at Cheonggye Plaza, but the festival runs along a much longer stretch of the stream. The distance only holds from the plaza end.\n- Two older places are about 410 m away (about 6 minutes): **대원집** (licensed 1969-06-24) and **남포면옥** (licensed 1968-07-06).\n\nSource for all three: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe files don't have the restaurants' opening hours, menus, prices or reservation details. They also can't confirm the restaurants are still open, since the licence data is from 2026-09-12. Check the official listings before you go.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": null, \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"La Cantina\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English title of the festival (not in the files)\", \"Restaurant opening hours, menu, prices and reservations\", \"Whether the restaurant is still operating after the 2026-09-12 licence-data retrieval\", \"Festival program details and exact on-site locations along the Cheonggyecheon stretch\", \"Actual walking time (estimate is straight-line distance at 70 m/min from the festival's single map point)\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "Glob",
+   "query": "*"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\events.csv"
+  },
+  {
+   "tool": "Grep",
+   "query": ",(festival|concert|classical concert|Korean traditional music),[^,]*,2026-12-(1[1-9]|2\\d|3\\d)|,(festival|concert|classical concert|Korean traditional music),.*,(종로구|중구),True"
+  },
+  {
+   "tool": "Grep",
+   "query": "seoul-(159958|159960|157652)\""
+  },
+  {
+   "tool": "Read",
+   "query": ".\\places.csv"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 6,
+ "costUsd": 0.5887092,
+ "seconds": 42.1,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T14:07:56+0900"
+}

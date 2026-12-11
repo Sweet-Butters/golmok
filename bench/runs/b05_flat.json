@@ -1,0 +1,27 @@
+{
+ "id": "b05",
+ "arm": "flat",
+ "question": "Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.",
+ "prompt": "Today is 2026-12-11 (Friday). Near Myeongdong, Seoul: name one event running on 2026-12-11 and one restaurant there licensed 30+ years ago within walking distance of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
+ "answerText": "I recommend the exhibition **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** at 서울시립미술관 서소문본관 (Seoul Museum of Art, Seosomun main building). It runs from 2026-10-21 to 2027-02-21, so it is on today. Its schedule lists Friday hours of 10:00–21:00 (for Tue–Thu it gives 10:00–20:00) and says to check the homepage for detailed hours. It is free. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04); official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nFor food, **명동미성옥** (Myeongdong Miseongok), a Korean restaurant at 서울특별시 중구 명동길 25-11 (명동1가), has been licensed since 1971-12-21. That is 55 years ago. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12). By the files' coordinates it is about 0.9 km in a straight line from the museum, roughly a 13-minute walk.\n\nA closer event, 2026 문화가 흐르는 서울광장 (a free concert at Seoul Plaza, 2026-05-06 to 2026-12-31, 18:00–19:30), is also listed. I didn't pick it because its schedule doesn't say which weekdays it runs.\n\nThe files don't include the restaurant's opening hours, menu, prices or reservation details, its official English name, or whether it is still operating. I translated the exhibition's English title myself because the files have none. Check the official pages above before you go.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Myeongdong Miseongok\", \"nameKo\": \"명동미성옥\", \"licensedSince\": \"1971-12-21\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"whether the restaurant is still operating\", \"official English name of the restaurant\", \"official English title of the exhibition\", \"exhibition detailed hours and closures beyond the listed schedule (see official page)\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "Grep",
+   "query": "명동|Myeongdong|중구|Jung-gu"
+  },
+  {
+   "tool": "Grep",
+   "query": "명동|Myeongdong|중구|Jung-gu"
+  },
+  {
+   "tool": "Grep",
+   "query": "157652|159756"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 4,
+ "costUsd": 0.2938502,
+ "seconds": 27.5,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T14:07:09+0900"
+}

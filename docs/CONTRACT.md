@@ -1,7 +1,8 @@
 # Golmok data contract (core → web UI)
 
-The core (Python + Relate) writes these files; the web UI only reads them.
-The UI never talks to Relate directly: it shows results **exported from the real `data/golmok.rl`**.
+The core (Python + Relate) writes these files; the web UI reads them. The answers it shows are **exported from
+the real `data/golmok.rl`**. The "Run live" button and the Cypher console rebuild `graph.json` (plus the optional
+`vectors.json`) in an in-memory Relate WASM store and run the same Cypher there.
 Both sides must follow this file. Change it only by agreement, and bump `contractVersion`.
 
 contractVersion: 1
@@ -14,7 +15,8 @@ contractVersion: 1
 | `web/public/data/questions.json` | The 3 fixed questions with their Cypher, results and paths |
 | `web/public/data/meta.json` | Build facts for the "How it uses Relate" panel |
 | `web/public/data/mcp_session.json` | Optional: a recorded Claude Code ↔ Relate MCP session |
-| `web/public/data/bench.json` | Optional: without-Golmok vs with-Golmok benchmark results (see below) |
+| `web/public/data/bench.json` | Optional: without / with / flat benchmark results (see below) |
+| `web/public/data/vectors.json` | Optional: stored Event and Place embeddings, for vector `SEARCH` in WASM (see below) |
 
 ## IDs
 - Node id: `"<Label>:<sourceId>"`, e.g. `"Event:evt_0123"`, `"Place:p_045"`, `"District:Jongno-gu"`.
@@ -43,6 +45,19 @@ Types: `HELD_AT, IN_DISTRICT, OF_KIND, NEAR, IN_AREA, PART_OF, HAS_HERITAGE, HAS
 ```
 `name` is English (or romanized) and always present; `nameKo`, `lat`, `lon` are optional.
 `props` holds only scalar values (string, number, boolean, null).
+
+Node props added in round 2 (2026-12-11 afternoon):
+- `props.nameEn` and `props.nameEnSource` on Event, Venue and Place. `nameEnSource` is `"public source"`
+  (TourAPI / Visit Seoul), `"machine-translated"` (claude -p, see `data/source/names_en.json`) or
+  `"romanized by Golmok"`. Show "machine-translated" next to such names. `Event.name` is now the English title
+  (was "<Kind> at <venue>"). `Place.props.nameSource` is gone; use `nameEnSource`.
+- Venue: one node per building (rooms sharing a coordinate are merged; 182 -> 143 venues, new ids);
+  `props.rooms` lists the listing's room strings (`" | "`-separated).
+- Event: `props.latestTimeByDay` — seven comma-separated values, Monday..Sunday: latest listed time `"HH:MM"`,
+  `"?"` (day listed, no time) or `"-"` (not listed / closing day), parsed from `props.schedule`;
+  `props.scheduleParsed` (false when the text names neither days nor times).
+- Source: a Course now points to `Source` kind `"author curation"` (the committed course file).
+- NEAR edges now go up to 1,000 m (was 700 m).
 
 ## questions.json
 ```json
@@ -74,8 +89,19 @@ Types: `HELD_AT, IN_DISTRICT, OF_KIND, NEAR, IN_AREA, PART_OF, HAS_HERITAGE, HAS
   ]
 }
 ```
-Question ids: `tonight`, `extend_course`, `trust_audit`. Every id in `path` must exist in `graph.json`.
-`path.nodeIds` are listed in hop order. `cypher` starts with a comment line naming its file (`// queries/01_tonight.cypher`).
+Question ids: `tonight`, `extend_course`, `trust_audit`, `walk_chain` (new). Every id in `path` must exist in
+`graph.json`. `path.nodeIds` are listed in hop order. `cypher` starts with a comment line naming its file
+(`// queries/01_tonight.cypher`).
+
+**`params` are the real Cypher parameters** (round 2): every query reads `$date` (a `"YYYY-MM-DD"` string, used as
+`date($date)`), and some read more (`$until`, `$eventId`, `$maxWalkMin`). Bind `params` exactly as given when you
+run `cypher` (WASM `execute(query, JSON.stringify(params))`); a missing parameter is an error. Defaults live in
+`queries/params.json`. Each question also has `dataNote` (string): the snapshot/demo-date sentence to show.
+
+The queries use, and a WASM store therefore needs: `location` points on nodes with lat/lon (`point.distance`),
+the full-text index `event_text` ON `[name, nameKo, nameRomanized, kind, kindKo, venueKo, schedule]`,
+`date` values for `startDate`, `endDate`, `licensedSince`, `retrievedOn`, Cypher 25 quantified path patterns and
+`COLLECT {}` subqueries (`walk_chain`).
 
 Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 - `sources[].fields` — which facts came from this source (comma-separated), `sources[].retrievedOn` — `YYYY-MM-DD`,
@@ -83,6 +109,19 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 - `labelsEn` — English/romanized labels (`kind`, `event`, `venue`, `place`, `course`) to show next to Korean titles.
 - `route`, `status` (`ongoing`/`upcoming`) on `extend_course`; `audit {facts, staleFacts, oldestDays, newestDays,
   recheckDays, sourceKind, needsRecheck}` on `trust_audit`.
+- `nameEnSource {event, venue, place}` (tonight) — where each English label came from.
+- `schedule {text, runsUntil?}` (tonight, walk_chain) — the listing's schedule text, and the latest listed time on
+  that weekday (`"HH:MM"` or `"?"`).
+- `extend_course` (round 2): the route is now walking distance from a course stop to the event's venue
+  (`point.distance <= 1,200 m`), computed at query time, so it is not an edge. `walk {fromNodeId, toNodeId, meters,
+  walkMin, computed}` gives it; draw it as a dashed line between the stop and the venue. Path:
+  `Course -HAS_STOP-> Place(stop)`, `Event -HELD_AT-> Venue`, `Event -SOURCED_FROM-> Source`, and when an event once
+  held next to the stop is similar, also `past Event -NEAR-> Place(stop)` and `past Event -SIMILAR_TO-> Event`.
+  `nodeIds` order: Course, stop Place, [past Event], Venue, Event, Source.
+- `walk_chain` (new): `legs` (1-3), `legMinutes` (walk minutes per relationship, in path order). `path.nodeIds`
+  alternate Event, Place, Event, … (start event first). `path.edgeIds` are the `NEAR` edges: for each Place,
+  `NEAR:<event before>-><place>` then `NEAR:<event after>-><place>` (NEAR always points Event -> Place).
+  `sources[]` has one entry per (hop, source) with `forNode` = that hop: the path-level receipts.
 - Staleness is per source: `Source.props.recheckDays` in `graph.json` (event listings 14, licence records 365,
   tourism data and official pages 180). A fact is stale when `retrievedOn` is older than that before the date.
 
@@ -100,6 +139,25 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 }
 ```
 
+## meta.json additions (round 2)
+`snapshotDate` (`"2026-11-04"`, when the event listing was retrieved), `demoDate` (`"2026-12-11"`; `asOfDate` stays
+as an alias), `dataNote` (one sentence to show near the hero: "Event listings are a snapshot of Seoul Open Data
+(OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter."),
+`coverage {region, restaurantAreas, notInGraph, nearMaxMeters}`.
+
+## vectors.json (optional)
+```json
+{"contractVersion": 1, "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2", "dims": 384,
+ "similarity": "cosine", "decimals": 4,
+ "indexes": [{"name": "event_embedding", "label": "Event", "property": "embedding", "with": ["free", "startDate", "endDate"]},
+             {"name": "place_embedding", "label": "Place", "property": "embedding", "with": ["type", "yearsInBusiness"]}],
+ "vectors": {"Event:seoul-159756": [0.0123, -0.0456, ...], "Place:cheongsongok-namdaemun": [...]}}
+```
+Keys are `graph.json` node ids; each value is 384 floats rounded to 4 decimals (~0.85 MB). To run
+`queries/04_more_like_this.cypher` in WASM: set `n.embedding = vector(v, 384, FLOAT32)` on each node, then
+`CREATE VECTOR INDEX <name> FOR (n:<label>) ON (n.<property>) WITH [<with...>] OPTIONS {indexConfig:
+{`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}`. Rounding changes scores in the 4th decimal.
+
 ## bench.json (optional)
 ```json
 {"contractVersion": 1, "ranAt": "...", "model": "...", "date": "2026-12-11",
@@ -110,6 +168,28 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 ```
 `score` is the share of the four checks that pass (0..1). `checks` values are booleans, or `null` when a check
 does not apply to that question.
+
+Round 2 adds a third, optional arm and the honesty notes:
+```json
+{"arms": ["without", "with", "flat"],
+ "armNames": {"without": "Without Golmok (no tools)", "with": "With Golmok (graph over MCP)",
+              "flat": "Flat files (same data, Read/Grep)"},
+ "questions": [{"id": "b01", "without": {...}, "with": {...}, "flat": {"answerText": "...", "score": 1.0, "checks": {...},
+               "matched": {...}, "feasibleInGraph": 19, "mcpCalls": 4, "costUsd": 0.52, "seconds": 26.8}}],
+ "summary": {"withoutAvg": 0.225, "withAvg": 0.9, "flatAvg": 0.0, "n": 10,
+             "passCounts": {"without": {...}, "with": {...}, "flat": {...}},
+             "notes": {"unanswerableInGraph": ["b06", "b07", "b08"],
+                       "without": {"declined": [...], "abstentionCredit": [...], "overAnswered": [], "abstentionShareOfScore": 1.0},
+                       "with": {...}, "flat": {...}}}}
+```
+`flat` (per question) and `summary.flatAvg` are present only when the flat arm ran; treat them as optional.
+`questions[].feasibleInGraph` (boolean, per question) says whether the graph holds any answer that fits; inside each
+arm, `feasibleInGraph` is the number of fitting event-restaurant pairs. `notes` is also copied to the top level
+(`bench.notes` = `bench.summary.notes`). `flat` has the same shape as `with`.
+`mcpCalls` counts tool calls (for `flat`: Read/Grep/Glob calls). `notes.<arm>.abstentionCredit` lists the questions
+where declining was scored as correct; `overAnswered` lists unanswerable questions where the arm recommended
+something anyway; `abstentionShareOfScore` is the share of that arm's total score that came from abstention credit.
+`ongoing` is now weekday-aware (the day must be listed in the event's schedule).
 
 ## mcp_session.json (optional)
 ```json
