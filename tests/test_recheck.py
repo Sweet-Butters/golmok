@@ -264,6 +264,36 @@ class VerifierGuardTests(unittest.TestCase):
                     "MATCH (n) RETURN n LIMIT 1"]:
             self.assertIsNotNone(guard_check(bad), bad)
 
+    def test_receipt_template_rejects_comment_and_unlabeled_bypasses(self):
+        for bad in [
+            "MATCH (e:Event) CREATE (v:Verification {url: 'https://example.org'}) SET e.name='tampered'",
+            "MATCH (e:Event) CREATE (v:Verification {note: '/*'}) DELETE e",
+            "CREATE ()", "CREATE (n)", "CREATE (v:Verification)-[:VERIFIES]->()",
+            CREATE_VERIFICATION + " SET f.name = $note",
+            CREATE_VERIFICATION + " CREATE (:Event {id: $id})",
+            CREATE_VERIFICATION + " CREATE ()",
+            CREATE_VERIFICATION.replace(":Verification", ":$($label)"),
+        ]:
+            self.assertIsNotNone(guard_check(bad), bad)
+        self.assertIsNone(guard_check("// receipt only\n" + CREATE_VERIFICATION + ";"))
+        self.assertIsNone(guard_check(CREATE_VERIFICATION.replace("MATCH", "MATCH  /* gap */")))
+
+    def test_guarded_template_writes_receipt_with_literal_url_in_parameters(self):
+        # Exercise the accepted template in Relate; URL/comment-like values never enter its statement text.
+        with tempfile.TemporaryDirectory() as d:
+            path = store_copy(d)
+            c = relate.connect(str(path))
+            try:
+                before = fact_fingerprint(c)
+                record = make_record(EVENT, Fetched(EVENT.get("officialUrl", "https://example.org"), 200,
+                                     page(EVENT["nameKo"], "2026-10-21~2027-02-21")), "confirmed", "test receipt", checker="test")
+                record["url"] = "https://example.org/SET?note=/*comment*/"
+                self.assertIsNone(guard_check(CREATE_VERIFICATION))
+                write_verification(c, record)
+                self.assertEqual(fact_fingerprint(c), before)
+            finally:
+                c.close()
+
     def test_hook_exit_codes(self):
         for stmt, code in [(CREATE_VERIFICATION, 0), ("MATCH (e:Event) SET e.name = 'x'", 2)]:
             p = subprocess.run([sys.executable, str(ROOT / "scripts/verifier_guard.py")],

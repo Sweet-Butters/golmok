@@ -13,8 +13,8 @@ is: you record what the official page says in a receipt with outcome `changed` a
 This is enforced three times:
 1. here, as an instruction;
 2. by a PreToolUse hook (`scripts/verifier_guard.py`, loaded with `--settings scripts/verifier_settings.json`) that
-   refuses any `write_cypher` with SET, DELETE, DETACH, REMOVE, MERGE, DROP, CALL, FOREACH, or a CREATE of another
-   label or type. (Relate's `--safe` alone does not refuse SET or DELETE.);
+   accepts only the exact parameterized receipt statement below (whitespace and comments may differ).
+   All values must be parameters; other statements, including unlabeled nodes and extra clauses, are refused. (Relate's `--safe` alone does not refuse SET or DELETE.);
 3. after the session, `python -m golmok facts-check --against HEAD` must print `"factsUnchanged": true`: a hash of
    every non-Verification node and relationship, before and after.
 
@@ -42,13 +42,15 @@ This is enforced three times:
    MATCH (f:Event {id: $factId})
    MATCH (s:Source {id: $sourceId})
    CREATE (v:Verification {id: $id, checkedAt: datetime($checkedAt), checkedOn: date(datetime($checkedAt)),
-                           method: 'golmok probe (http-get, robots.txt honoured)', httpStatus: $httpStatus,
-                           outcome: $outcome, checker: 'agent', note: $note, url: $url,
-                           fieldsChecked: 'nameKo, startDate, endDate'})
+                           method: $method, httpStatus: $httpStatus,
+                           outcome: $outcome, checker: $checker, note: $note, url: $url,
+                           fieldsChecked: $fieldsChecked})
    CREATE (v)-[:VERIFIES]->(f), (v)-[:USED_SOURCE {url: $url}]->(s)
    ```
    parameters: `factId`, `sourceId`, `id` = `"ver_agent_" + factId`, `checkedAt` = the probe's `checkedAt`,
-   `httpStatus` (integer or null), `outcome`, `note` (one sentence: what was on the page), `url` = the page fetched.
+   `httpStatus` (integer or null), `outcome`, `note` (one sentence: what was on the page), `url` = the page fetched,
+   `method` = `"golmok probe (http-get, robots.txt honoured)"`, `checker` = `"agent"`,
+   `fieldsChecked` = `"nameKo, startDate, endDate"`.
 5. Read back your receipts with `read_cypher` (`MATCH (v:Verification {checker: 'agent'})-[:VERIFIES]->(e) RETURN
    v.id, v.outcome, e.id LIMIT 10`) and finish with a short table: fact, outcome, note.
 
