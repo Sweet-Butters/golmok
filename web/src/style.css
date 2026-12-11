@@ -622,11 +622,12 @@ ul.bl-list b { color: #fff; }
 .ap-node { flex: none; flex-direction: column; text-align: center; gap: 6px; width: 120px; font-size: 14.5px; }
 .ap-node .shape { width: 38px; height: 38px; }
 .ap-node.src { cursor: pointer; }
+.as-path .ap-node.src { width: auto; min-width: 96px; white-space: nowrap; }
 .ap-link { flex: 1 1 0; min-width: 34px; height: 38px; display: flex; align-items: center; justify-content: center; position: relative; }
 .ap-link::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; border-top: 3px dashed #fbbf24; opacity: 0.85; }
 .ap-link .ap-walk, .ap-link .ap-lab { position: relative; z-index: 1; background: #101a33; }
 .ap-lab { font-size: 11.5px; color: #7dd3fc; font-weight: 700; padding: 1px 6px; border-radius: 6px; border: 1px solid #1e3a5f; white-space: nowrap; }
-.ap-link:last-of-type::before { border-top-color: #38bdf8; }
+.ap-link.src-link::before { border-top-color: #38bdf8; }
 @media (max-width: 1500px) {
   .ap-node { width: 104px; font-size: 13.5px; }
   .ap-lab { display: none; }
@@ -637,7 +638,7 @@ ul.bl-list b { color: #fff; }
   .ap-node .shape { width: 30px; height: 30px; }
   .ap-link { height: 34px; justify-content: flex-start; padding-left: 44px; }
   .ap-link::before { left: 14px; right: auto; top: -4px; bottom: -4px; border-top: 0; border-left: 3px dashed #fbbf24; }
-  .ap-link:last-of-type::before { border-left-color: #38bdf8; }
+  .ap-link.src-link::before { border-left-color: #38bdf8; }
   .ap-lab { display: inline-block; }
 }
 /* mobile: the agent's answer comes right after the headline */

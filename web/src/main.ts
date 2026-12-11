@@ -166,12 +166,12 @@ function renderAgentSays() {
     <p class="as-text">The snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
       <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
-    <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, sourced from ${evSrc?.publisher ?? "public records"}`)}">
+    <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, event listed by ${evSrc?.publisher ?? "a public listing"}, licence from ${plSrc?.publisher ?? "the licence record"}`)}">
+      ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>event listing ↗</small></span>`, "ap-node src") + `<span class="ap-link src-link"><span class="ap-lab">lists</span></span>` : ""}
       <span class="ap-node ev"><i class="shape diamond"></i><span>${free ? "Free " : ""}${esc(kind)}<small>tonight${until ? ` · until ${esc(until)}` : ""}</small></span></span>
       <span class="ap-link"><span class="ap-walk">${walkMin != null ? `${walkMin} min walk` : "walk"}</span></span>
       <span class="ap-node pl"><i class="shape circle"></i><span>${esc(placeEn)}<small>${since ? `licensed ${esc(since)}` : "old restaurant"}</small></span></span>
-      <span class="ap-link"><span class="ap-lab">sourced from</span></span>
-      ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>open the source ↗</small></span>`, "ap-node src") : ""}
+      ${plSrc ? `<span class="ap-link src-link"><span class="ap-lab">licence from</span></span>` + link(plSrc.url, `<i class="shape pentagon"></i><span>${esc(plSrc.publisher.replace(/ \(.*\)$/, ""))}<small>licence record ↗</small></span>`, "ap-node src") : ""}
     </div>
     <div class="as-src">Sources:
       ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>` : ""}

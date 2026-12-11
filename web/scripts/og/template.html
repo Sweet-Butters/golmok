@@ -40,12 +40,14 @@
   const leftW = W * 0.6;
   const svg = document.getElementById("svg");
   svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  // zig-zag path across the left 60%: exhibition (top-left) → restaurant (middle-right) → source (bottom-left)
+  // left 60%: exhibition → restaurant across the top; each fact's own source below it
+  // (event listing: Seoul Open Data; restaurant licence: LOCALDATA), as in the exported SOURCED_FROM edges
   const R = 46 * s;
   const P = {
-    ev:  { x: leftW * 0.19, y: H * 0.44 },
-    pl:  { x: leftW * 0.69, y: H * 0.44 },
-    src: { x: leftW * 0.44, y: H * 0.76 },
+    ev:  { x: leftW * 0.25, y: H * 0.40 },
+    pl:  { x: leftW * 0.73, y: H * 0.40 },
+    evSrc: { x: leftW * 0.25, y: H * 0.72 },
+    plSrc: { x: leftW * 0.73, y: H * 0.72 },
   };
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
@@ -63,20 +65,22 @@
       stroke: color, "stroke-width": 7 * s, "stroke-dasharray": `${18 * s} ${12 * s}`, "stroke-linecap": "round", "marker-end": `url(#${marker})` });
   };
   edge(P.ev, P.pl, "#fbbf24", "arr");
-  edge(P.pl, P.src, "#38bdf8", "arrb");
+  edge(P.ev, P.evSrc, "#38bdf8", "arrb");
+  edge(P.pl, P.plSrc, "#38bdf8", "arrb");
   // nodes: gold diamond, red circle, blue pentagon
   const d = R * 1.05;
   el("rect", { x: P.ev.x - d * 0.75, y: P.ev.y - d * 0.75, width: d * 1.5, height: d * 1.5, rx: 8 * s, fill: "#fbbf24", transform: `rotate(45 ${P.ev.x} ${P.ev.y})`, filter: "url(#glow)" });
   el("circle", { cx: P.pl.x, cy: P.pl.y, r: R, fill: "#fb7185", filter: "url(#glow)" });
-  const pent = [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return `${P.src.x + Math.cos(a) * R * 1.08},${P.src.y + Math.sin(a) * R * 1.08}`; }).join(" ");
-  el("polygon", { points: pent, fill: "#38bdf8", filter: "url(#glow)" });
+  const pent = (c, r) => [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return `${c.x + Math.cos(a) * r},${c.y + Math.sin(a) * r}`; }).join(" ");
+  for (const c of [P.evSrc, P.plSrc]) el("polygon", { points: pent(c, R * 0.8), fill: "#38bdf8", filter: "url(#glow)" });
   // labels (HTML for crisp text)
   const labels = document.getElementById("labels");
   const lab = (p, html, size, dy) => { const e = document.createElement("div"); e.className = "lab"; e.style.left = p.x + "px"; e.style.top = (p.y + dy) + "px"; e.style.fontSize = size + "px"; e.innerHTML = html; if (dy < 0) e.style.transform = "translate(-50%, -100%)"; labels.appendChild(e); };
   const fs = 32 * s;
   lab(P.ev, `Free exhibition<small style="font-size:${19 * s}px">tonight · until 21:00</small>`, fs, -R * 1.3);
   lab(P.pl, `Cheongsongok<small style="font-size:${19 * s}px">licensed 1973</small>`, fs, -R * 1.3);
-  lab(P.src, `Seoul Open Data<small style="font-size:${19 * s}px">the source, one click away</small>`, fs, R * 1.2);
+  lab(P.evSrc, `Seoul Open Data<small style="font-size:${19 * s}px">event listing</small>`, 26 * s, R * 0.95);
+  lab(P.plSrc, `LOCALDATA<small style="font-size:${19 * s}px">licence record</small>`, 26 * s, R * 0.95);
   const walk = document.createElement("div"); walk.className = "walk"; walk.textContent = "2 min est.";
   walk.style.fontSize = (30 * s) + "px";
   walk.style.left = ((P.ev.x + P.pl.x) / 2) + "px"; walk.style.top = ((P.ev.y + P.pl.y) / 2 - 2 * s) + "px";
