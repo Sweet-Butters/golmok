@@ -30,7 +30,7 @@ The demo is curated so every step can be checked by hand. A separate script uses
 
 Over read-only `--safe` MCP, the Seoul-wide file still answers Tonight and refuses unbounded reads. On the Seoul-wide store (not the demo or the website), a Tonight search within 2 km of Hongdae now finds an answer: Jang Bo-yun's solo exhibition at Gallery Jiha, then Janggane Gamjatang (licensed 1994), 171 m / 3 estimated walking minutes away.
 
-The bottleneck is events, not restaurants: Seoul's official listing has 294 current events. [Measurements and details](docs/scale.md).
+The bottleneck is events, not restaurants: Seoul's official listing has 294 current events. [Measurements and details](docs/scale.md). The 100-task coverage harness and per-task results are not in this repository; [docs/scale.md](docs/scale.md#100-task-coverage-demo-store-vs-scale-store) summarises the measured results.
 
 Limits: no re-check receipts in the scale store yet; multi-stop walks are not supported at this scale yet; walks use straight-line distances; a licence date is not proof of continuous operation. Restaurant hours remain unknown. The browser still uses the curated demo.
 
