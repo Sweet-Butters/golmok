@@ -17,8 +17,10 @@ interface Ex { id: string; label: string; hint: string; query: string; params?: 
 export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameHtml: (n: GNode) => string) {
   const examples: Ex[] = [
     ...D.questions.questions.map((q, i) => ({
-      // the exact exported query text (questions[].cypher), so a chip and its question card can never drift apart
-      id: q.id, label: `${i + 1}. ${q.title}`, hint: `the same query as question ${i + 1}: ${q.questionEn}`, query: q.cypher.trim(), params: q.params as Record<string, unknown>,
+      // Use the exported query. Evening walk already binds p through its final
+      // WITH; projecting it also gives the console a graph without changing rows.
+      id: q.id, label: `${i + 1}. ${q.title}`, hint: `the same query as question ${i + 1}${q.id === "walk_chain" ? ", also returning its path" : ""}: ${q.questionEn}`,
+      query: q.id === "walk_chain" ? q.cypher.trim().replace(/^RETURN /m, "RETURN p, ") : q.cypher.trim(), params: q.params as Record<string, unknown>,
     })),
     ...EXAMPLES.filter((e) => (!e.needsVectors || D.hasVectors) && !D.questions.questions.some((q) => q.id === e.id)),
   ];
