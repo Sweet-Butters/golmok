@@ -77,7 +77,7 @@ This is a real re-check from the curated demo. The official page itself contains
 
 | Real people | AI-run simulations |
 |---|---|
-| ![Real people: 5 travellers from our meetup community of foreign travellers in Seoul tried the live site and rated it 4.6 out of 5 on the question Would you use this when travelling in Seoul?](docs/img/card-real-people-4.6.png) | ![AI-run simulations: in 100 simulated travellers, 83 found an event-and-restaurant outing candidate for their date and area in the full local Seoul-wide store; broader criteria, not a match to every preference](docs/img/card-ai-simulations-83.png) |
+| ![Real people: 5 travellers from our meetup community of foreign travellers in Seoul tried the live site and rated it 4.6 out of 5 on the question Would you use this when travelling in Seoul?](docs/img/card-real-people-4.6.png) | ![AI-run simulations: in 100 simulated travellers, 83 found an event-and-restaurant outing candidate for their date and area in the full Seoul-wide store, under broader Tonight rules; not a match to every preference](docs/img/card-ai-simulations-83.png) |
 
 Separately from the five real travellers, an AI agent ran **100 composite travel scenarios** based on the kinds of travellers we met. **83% found event-and-restaurant candidates for their date and area** in a Tonight search of the full local store, which covers all of Seoul. This measures candidate discovery under broader rules, not satisfaction or a match to every preference.
 
