@@ -10,7 +10,7 @@
 
 **Introducing Golmok:** find an evening in Seoul, in English. Explore an event, a long-running local restaurant nearby, and the official sources behind the plan.
 
-**[Try the live site](https://golmok-seoul.vercel.app)** · **[Watch the 1:50 demo](https://youtu.be/7KXCLqRQt8I)** · [Run locally](#setup-and-run) · [Connect an agent](#use-it-from-an-agent-mcp)
+**[Try the live site](https://golmok-seoul.vercel.app)** · **[Watch the 1:50 demo](https://youtu.be/j62xNEsoNaQ)** · [Run locally](#setup-and-run) · [Connect an agent](#use-it-from-an-agent-mcp)
 
 ![Live site at 1440x900: switching to All of Seoul and choosing Explore around Hongdae pairs Jang Bo-yun's solo exhibition at Gallery Jiha with Janggane Gamjatang, 171 m and 3 estimated walking minutes away, with the event and restaurant licence source links under the pair](docs/img/hero-all-of-seoul-hongdae.gif)
 
