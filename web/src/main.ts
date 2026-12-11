@@ -165,10 +165,10 @@ function renderAgentSays() {
       Opening hours aren't in the public record, so check before you go.</p>
     <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, sourced from ${evSrc?.publisher ?? "public records"}`)}">
       <span class="ap-node ev"><i class="shape diamond"></i><span>${free ? "Free " : ""}${esc(kind)}<small>tonight${until ? ` · until ${esc(until)}` : ""}</small></span></span>
-      <span class="ap-walk">${walkMin != null ? `${walkMin} min walk` : "walk"}</span>
+      <span class="ap-link"><span class="ap-walk">${walkMin != null ? `${walkMin} min walk` : "walk"}</span></span>
       <span class="ap-node pl"><i class="shape circle"></i><span>${esc(placeEn)}<small>${since ? `since ${esc(since)}` : "old restaurant"}</small></span></span>
-      <span class="ap-arrow" aria-hidden="true">→</span>
-      ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>source ↗</small></span>`, "ap-node src") : ""}
+      <span class="ap-link"><span class="ap-lab">sourced from</span></span>
+      ${evSrc ? link(evSrc.url, `<i class="shape pentagon"></i><span>${esc(evSrc.publisher.replace(/ Plaza$/, ""))}<small>open the source ↗</small></span>`, "ap-node src") : ""}
     </div>
     <div class="as-src">Sources:
       ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>` : ""}
@@ -520,7 +520,7 @@ function renderBench() {
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : fmtScore(v)}</span></div>`; };
   box.innerHTML = `
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
-    <div class="phead"><h2>Does it help an agent? <span class="muted">· same ${qs.length} questions about Seoul tonight</span></h2>
+    <div class="phead"><h2>Does it help an agent? <span class="muted">· ${qs.length} one-hop${mhQs.length ? ` + ${mhQs.length} multi-hop` : ""} questions about Seoul tonight</span></h2>
       <span class="hint">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</span></div>
     ${verdict}
     <div class="bench-grid">

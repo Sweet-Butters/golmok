@@ -609,3 +609,46 @@ ul.bl-list b { color: #fff; }
   .mh-arms > :first-child { display: none; }
   .srctable.ht { font-size: 13.5px; }
 }
+/* round 3 fixes: single-column hero below 1100px (overrides the two-column rule above); tool tables scroll inside their card */
+@media (max-width: 1100px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; gap: 18px; }
+}
+.msg.tool .tool-card { width: 100%; overflow: hidden; }
+.tr-table { width: 100%; max-width: 100%; }
+
+/* hero path: nodes over labels, dashed links between them */
+.as-path { flex-wrap: nowrap; gap: 0; padding: 16px 12px 12px; align-items: flex-start; }
+.ap-node { flex: none; flex-direction: column; text-align: center; gap: 6px; width: 120px; font-size: 14.5px; }
+.ap-node .shape { width: 38px; height: 38px; }
+.ap-node.src { cursor: pointer; }
+.ap-link { flex: 1 1 0; min-width: 34px; height: 38px; display: flex; align-items: center; justify-content: center; position: relative; }
+.ap-link::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; border-top: 3px dashed #fbbf24; opacity: 0.85; }
+.ap-link .ap-walk, .ap-link .ap-lab { position: relative; z-index: 1; background: #101a33; }
+.ap-lab { font-size: 11.5px; color: #7dd3fc; font-weight: 700; padding: 1px 6px; border-radius: 6px; border: 1px solid #1e3a5f; white-space: nowrap; }
+.ap-link:last-of-type::before { border-top-color: #38bdf8; }
+@media (max-width: 1500px) {
+  .ap-node { width: 104px; font-size: 13.5px; }
+  .ap-lab { display: none; }
+}
+@media (max-width: 760px) {
+  .as-path { flex-direction: column; align-items: stretch; gap: 0; padding: 12px; }
+  .ap-node { flex-direction: row; width: auto; text-align: left; gap: 12px; }
+  .ap-node .shape { width: 30px; height: 30px; }
+  .ap-link { height: 34px; justify-content: flex-start; padding-left: 44px; }
+  .ap-link::before { left: 14px; right: auto; top: -4px; bottom: -4px; border-top: 0; border-left: 3px dashed #fbbf24; }
+  .ap-link:last-of-type::before { border-left-color: #38bdf8; }
+  .ap-lab { display: inline-block; }
+}
+/* mobile: the agent's answer comes right after the headline */
+@media (max-width: 760px) {
+  .hero { display: flex; flex-direction: column; gap: 12px; }
+  .hero-main { display: contents; }
+  .hero h1 { order: 1; }
+  .hero-sub { order: 2; margin: 0; font-size: 16px; }
+  .agent-says { order: 3; }
+  .hero-cta { order: 4; margin: 0; }
+  .badges { order: 5; }
+  ul.hero-why { order: 6; margin: 0; }
+  ul.hero-why b { min-width: 0; margin-right: 6px; }
+  .hero .badge:nth-child(n+4) { display: none; }
+}
