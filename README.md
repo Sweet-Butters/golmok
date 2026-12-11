@@ -1,22 +1,22 @@
 # Golmok
 
-**Seoul tonight, in English, with an official source for every step.**
+**Ask what's on in Seoul tonight. Get an answer in English, with links to official sources.**
 
-**Our mission:** Open Seoul's nights to every visitor, whatever language they speak.
+**Our mission:** Make Seoul's nights easy to enjoy for every visitor, whatever language they speak.
 
-**The problem:** Events, venues and restaurants are listed separately, mostly in Korean, and often out of date. We hear about this language wall at our TripPups meetups and in our WhatsApp community.
+**The problem:** Seoul's event and restaurant listings are scattered, mostly in Korean, and often out of date. Visitors tell us this at TripPups meetups and in our WhatsApp group.
 
-**What Golmok does:** An agent or visitor asks "what can I do tonight?" and gets an English answer: an evening event and a long-running restaurant a short walk away, with official public sources for each step. A re-check changes one route from **23 to 28 estimated walking minutes**; restaurant hours remain unknown.
+**What Golmok does:** Ask "what can I do tonight?" and Golmok suggests an evening event and a long-running local restaurant nearby, with official sources. When a listing changes, Golmok checks it again and suggests another route. In our demo, one walk goes from 23 to 28 estimated minutes. Restaurant hours remain unknown.
 
 **[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
 **Why trust this**
 
-- **Built from the field:** We keep meeting foreign visitors through TripPups meetups and Seoul street events. Our problem list and data grew from those meetings and our WhatsApp community of foreign residents and visitors ([redacted messages below](#why-we-built-this)).
-- **Tested with people:** Early Golmok tests with foreign visitors: 2026-11-22 (MMCA) and 2026-11-25 (Sindang); records lost. On this build, [five visitor-based personas](docs/user-scenarios.md) were **agent-run, not measured visitor data**.
-- **Real public data, with sources:** The demo store has **209 Seoul Open Data events and 51 LOCALDATA-licensed restaurants**. Every fact keeps its public source.
-- **Proof built in:** One Relate file runs the same queries in the CLI, MCP and browser (Verify). Re-check receipts change what the agent recommends.
-- **Next with the city:** We are **in discussions** with the **Seoul Metropolitan Government and Mapo Police Station** about visitor pilots: Hongdae at night and Seoul night-economy programs.
+- **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
+- **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results.
+- **Real public data:** 209 events from Seoul Open Data and 51 licensed restaurants from LOCALDATA, each linked to its public source.
+- **Check it yourself:** One Relate file runs the same queries through the command line, AI tools and browser. You can check every answer yourself.
+- **Next, with the city:** We're in talks with the Seoul Metropolitan Government and Mapo Police Station about visitor pilots, starting with Hongdae at night.
 
 <!-- scale-check -->
 
