@@ -427,7 +427,14 @@ def probe(url: str, expect: list[str], fetcher: Fetcher | None = None) -> dict:
     return {"url": url, "httpStatus": f.status, "robotsAllowed": f.robots_allowed, "error": f.error,
             "seconds": f.seconds, "checkedAt": now_iso(), "bytes": len(f.text.encode()) if f.text else 0,
             "dateRanges": date_ranges(text)[:5],
-            "expect": {s: (_norm(s) in text) for s in expect}}
+            "expect": {s: _on_page(s, text) for s in expect}}
+
+
+def _on_page(s: str, text: str) -> bool:
+    """A date range ("2026-01-09~2026-12-31") matches however the page spaces it; anything else is a substring."""
+    if _DATE_RANGE.fullmatch(re.sub(r"\s+", "", s)):
+        return date_ranges(re.sub(r"\s+", "", s))[0] in date_ranges(text)
+    return _norm(s) in text
 
 
 def verification_count(conn) -> int:
