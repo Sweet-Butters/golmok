@@ -59,6 +59,8 @@ These are **AI-run simulations, not 100 users or visitor reviews**. They ran acr
 
 The event, its venue, nearby restaurants, source records and verification receipts live in **one portable `.rl` file**. An evening walk follows those relationships across several stops and brings each stop's sources with it. A receipt can change the eligible route without replacing the underlying facts.
 
+![Data model: Event HELD_AT Venue, NEAR Restaurant (meters, walkMin), OF_KIND Kind and SOURCED_FROM Source; Restaurant IN_AREA Area, PART_OF District; Venue IN_DISTRICT District; Verification VERIFIES a fact and USED_SOURCE a Source](docs/img/data-model.svg)
+
 The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and browser WASM**. The browser executes queries against a native store; it is not just displaying precomputed answers. This makes the graph both a traveller-facing tool and a data layer another agent can use.
 
 ![Architecture: Seoul Open Data events and LOCALDATA licensed restaurants build one Relate file, data/golmok.rl, read by Python, the relate CLI, read-only --safe MCP and browser WASM; an agent re-check writes a Verification node and the next query reroutes the walk from 23 to 28 estimated minutes](docs/img/architecture.svg)

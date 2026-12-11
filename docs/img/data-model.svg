@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="t d">
+  <title id="t">Golmok data model in data/golmok.rl</title>
+  <desc id="d">Event HELD_AT Venue, Venue IN_DISTRICT District, Event OF_KIND Kind, Event NEAR Restaurant with meters and walkMin, Restaurant IN_AREA Area, Area PART_OF District, Event and Restaurant SOURCED_FROM Source, Event SIMILAR_TO Event, and Verification VERIFIES a fact and USED_SOURCE a Source.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cbd5e1"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34d399"/></marker>
+  </defs>
+  <rect width="1000" height="500" rx="20" fill="#0f172a"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" letter-spacing="0">
+    <text x="32" y="42" font-size="22" font-weight="700" fill="#e2e8f0">Data model: one graph in data/golmok.rl</text>
+    <text x="32" y="66" font-size="13" fill="#94a3b8">Node colours match the live site's graph view · labels and relationship types as built by golmok/build.py and golmok/recheck.py</text>
+
+    <!-- edges -->
+    <g stroke="#cbd5e1" stroke-width="2" fill="none">
+      <path d="M430 220 L 640 220" marker-end="url(#a)"/>
+      <path d="M350 246 L 350 352" marker-end="url(#a)"/>
+      <path d="M430 380 L 640 380" marker-end="url(#a)"/>
+      <path d="M270 220 L 182 220" marker-end="url(#a)"/>
+      <path d="M720 246 L 720 270" marker-end="url(#a)"/>
+      <path d="M720 318 L 720 352" marker-end="url(#a)"/>
+      <path d="M400 194 L 478 132" marker-end="url(#a)"/>
+      <path d="M680 194 L 602 132" marker-end="url(#a)"/>
+      <path d="M296 246 C 280 300, 220 290, 272 240" marker-end="url(#a)"/>
+    </g>
+    <g stroke="#34d399" stroke-width="2.2" fill="none" stroke-dasharray="7 5">
+      <path d="M180 132 L 296 194" marker-end="url(#g)"/>
+      <path d="M220 106 L 476 106" marker-end="url(#g)"/>
+    </g>
+    <g font-family="Consolas, Menlo, monospace" font-size="12" fill="#e2e8f0">
+      <rect x="474" y="200" width="122" height="38" rx="6" fill="#0f172a"/>
+      <text x="535" y="214" text-anchor="middle" font-weight="700" fill="#fbbf24">NEAR</text>
+      <text x="535" y="231" text-anchor="middle" fill="#94a3b8">meters, walkMin</text>
+      <text x="360" y="304">HELD_AT</text>
+      <rect x="486" y="370" width="98" height="20" rx="4" fill="#0f172a"/>
+      <text x="535" y="385" text-anchor="middle">IN_DISTRICT</text>
+      <text x="226" y="212" text-anchor="middle">OF_KIND</text>
+      <text x="730" y="263">IN_AREA</text>
+      <text x="730" y="341">PART_OF</text>
+      <text x="448" y="174">SOURCED_FROM</text>
+      <text x="652" y="152">SOURCED_FROM</text>
+      <text x="236" y="300" text-anchor="end">SIMILAR_TO</text>
+      <text x="236" y="316" text-anchor="end" fill="#94a3b8" font-size="11">(vector, precomputed)</text>
+      <text x="348" y="98" text-anchor="middle" fill="#34d399">USED_SOURCE {url}</text>
+      <text x="226" y="176" text-anchor="end" fill="#34d399">VERIFIES</text>
+    </g>
+
+    <!-- nodes -->
+    <g font-size="15" font-weight="700" text-anchor="middle" fill="#0f172a">
+      <rect x="270" y="194" width="160" height="52" rx="10" fill="#fbbf24"/><text x="350" y="218">Event</text>
+      <rect x="640" y="194" width="160" height="52" rx="26" fill="#fb7185"/><text x="720" y="218">Restaurant</text>
+      <rect x="270" y="354" width="160" height="52" rx="10" fill="#a78bfa"/><text x="350" y="378">Venue</text>
+      <rect x="640" y="354" width="160" height="52" rx="10" fill="#94a3b8"/><text x="720" y="378">District</text>
+      <rect x="660" y="272" width="120" height="46" rx="10" fill="#a3e635"/><text x="720" y="300">Area</text>
+      <rect x="62" y="196" width="120" height="48" rx="10" fill="#f0abfc"/><text x="122" y="225">Kind</text>
+      <rect x="480" y="82" width="120" height="48" rx="10" fill="#38bdf8"/><text x="540" y="106">Source</text>
+      <rect x="40" y="82" width="180" height="48" rx="10" fill="#34d399"/><text x="130" y="106">Verification</text>
+    </g>
+    <g font-size="11" text-anchor="middle" fill="#1e293b">
+      <text x="350" y="235">name, dates, schedule, free</text>
+      <text x="720" y="235">:Place · licensedSince</text>
+      <text x="350" y="395">name, nameKo</text>
+      <text x="720" y="395">name, nameKo</text>
+      <text x="540" y="121">publisher, url</text>
+      <text x="130" y="121">outcome, checkedAt</text>
+    </g>
+
+    <!-- right-side notes -->
+    <g font-size="13" fill="#cbd5e1">
+      <text x="830" y="100" font-weight="700" fill="#e2e8f0">Receipts</text>
+      <text x="830" y="122">A Verification never</text>
+      <text x="830" y="140">edits a fact; queries</text>
+      <text x="830" y="158">read the latest one.</text>
+      <text x="830" y="200" font-weight="700" fill="#e2e8f0">Provenance</text>
+      <text x="830" y="222">SOURCED_FROM keeps</text>
+      <text x="830" y="240">retrievedOn and the</text>
+      <text x="830" y="258">fields each source backs.</text>
+    </g>
+    <text x="32" y="462" font-size="12" fill="#94a3b8">Also in the store, not drawn: Course -HAS_STOP-> Place and Place -HAS_HERITAGE-> Heritage (curated Demo context). Dashed green = written by re-checks.</text>
+  </g>
+</svg>
