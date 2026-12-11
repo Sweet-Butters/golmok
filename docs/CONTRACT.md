@@ -302,6 +302,24 @@ date, `checkedAt` stays an ISO string, which sorts correctly). Without them thos
 
 **meta.json**: `verificationCount` (number of receipts), `verifierMcp` (the verifier server command, a string).
 
+### Receipt-aware recommendations (round-3 fixes)
+
+01 Tonight, 02 course extensions, 05 walk chains and the console SHORTEST example exclude Events whose latest
+receipt on/before `$date` has outcome `changed` or `unreachable`. 05 excludes the starting Event as well as
+intermediate/destination Events. Latest ties are broken by Verification id descending. Unchecked Events remain
+snapshot candidates. Facts and all receipts stay unchanged and inspectable through the exclusion details and
+full graph. A later confirmed receipt restores eligibility. A departure Event is a start location and need not
+be open after 18:00; destinations still require the evening predicate.
+
+`fieldsChecked` is optional in top-level and per-answer verification objects, including course extensions.
+Confirmation applies only to those fields (currently title and dates); schedule/fee/location retain snapshot age.
+Source retrieval age and query parity are distinct from re-check age and actual visit feasibility.
+
+Automatic selection separates `freshnessOn`, `lastAttempt`, `lastConfirmed`, `nextRetry`, `isDue` and `retryReady`.
+Changed/unreachable remain due but retry only from the next calendar day; explicit ids override the delay.
+Audit returns `retryDeferredFacts` separately. Python CLI readers retry brief locks for up to 10 seconds; the
+stock MCP server requires the documented stop-reader → write/close-verifier → restart-reader handoff.
+
 ## verify_session.json (optional, round 4)
 Same shape as `mcp_session.json`. `tool` can also be `write_cypher` (input `{query, parameters}`, the statement that
 created one receipt) and `Bash` (input `{command}`: a `python -m golmok probe ...` fetch of the official page; output
