@@ -433,12 +433,22 @@ abbr.mt { font-size: 10.5px; font-weight: 800; color: #fde68a; border: 1px solid
   .panel { padding: 14px 12px; }
   .hero h1 { font-size: 30px; }
   .hero-sub { font-size: 17px; }
-  .hero-why { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .tb-brand span:not(.logo) { display: none; }
+  .hero-why { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .hero-why div { padding: 7px 12px; font-size: 14.5px; }
+  .hero-cta { gap: 8px; }
+  .hero-cta .btn { font-size: 14px; padding: 7px 12px; }
+  .hero-cta .btn .muted { display: none; }
+  .badge { font-size: 12.5px; }
+  .qcards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .qcard { padding: 10px 8px; gap: 8px; flex-direction: column; align-items: flex-start; }
+  .qnum { width: 28px; height: 28px; font-size: 15px; }
+  .qtitle { font-size: 15px; line-height: 1.2; }
+  .qcard .qtext, .qcard .qfoot { display: none; }
+  .answers-head .hint { display: none; }
+  .cx-chip { font-size: 13px; padding: 4px 10px; }
   .tabs a { padding: 10px 9px; font-size: 14px; }
   section.panel > h2, .phead h2 { font-size: 20px; }
   .phead h2 .muted { display: block; font-size: 14px; }
-  .qcard { padding: 12px; }
   .qbig { font-size: 18px; }
   .explore-grid { grid-template-rows: auto 400px auto; }
   .qpanel { max-height: 560px; }

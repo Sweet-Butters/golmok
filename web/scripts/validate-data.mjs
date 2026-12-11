@@ -1,5 +1,7 @@
 // Validates web/public/data/*.json against docs/CONTRACT.md (contractVersion 1).
 // Runs automatically before `npm run build` (prebuild). Exits 1 on any error.
+// Unknown extra fields are accepted, and a new label or relationship type is a warning, not an error,
+// so the core can add optional fields without breaking the web build.
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +15,8 @@ const QIDS = ["tonight", "extend_course", "trust_audit"];
 const errors = [];
 const warnings = [];
 const err = (m) => errors.push(m);
+const warnOnce = new Set();
+const warn = (m) => { if (!warnOnce.has(m)) { warnOnce.add(m); warnings.push(m); } };
 const isScalar = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const isStr = (v) => typeof v === "string" && v.length > 0;
@@ -39,6 +43,7 @@ const questions = load("questions.json");
 const meta = load("meta.json");
 const session = load("mcp_session.json", true);
 const bench = load("bench.json", true);
+const vectors = load("vectors.json", true);
 
 const nodeIds = new Set();
 const edgeIds = new Set();
@@ -50,8 +55,11 @@ if (graph) {
     if (!isStr(n.id)) { err(`${at}: id required`); continue; }
     if (nodeIds.has(n.id)) err(`${at}: duplicate id`);
     nodeIds.add(n.id);
-    if (!LABELS.includes(n.label)) err(`${at}: unknown label ${n.label}`);
-    else if (!n.id.startsWith(n.label + ":")) err(`${at}: id must start with "${n.label}:"`);
+    if (!isStr(n.label)) err(`${at}: label required`);
+    else {
+      if (!LABELS.includes(n.label)) warn(`graph.json: label ${n.label} is not in the contract list (shown with a default colour)`);
+      if (!n.id.startsWith(n.label + ":")) err(`${at}: id must start with "${n.label}:"`);
+    }
     if (!isStr(n.name)) err(`${at}: name required`);
     if ((n.lat == null) !== (n.lon == null)) err(`${at}: lat and lon must come together`);
     if (n.lat != null && (!isNum(n.lat) || !isNum(n.lon))) err(`${at}: lat/lon must be numbers`);
@@ -65,7 +73,8 @@ if (graph) {
     if (!isStr(e.id)) { err(`${at}: id required`); continue; }
     if (edgeIds.has(e.id)) err(`${at}: duplicate id`);
     edgeIds.add(e.id);
-    if (!TYPES.includes(e.type)) err(`${at}: unknown type ${e.type}`);
+    if (!isStr(e.type)) err(`${at}: type required`);
+    else if (!TYPES.includes(e.type)) warn(`graph.json: relationship type ${e.type} is not in the contract list`);
     if (!nodeIds.has(e.source)) err(`${at}: source ${e.source} not in nodes`);
     if (!nodeIds.has(e.target)) err(`${at}: target ${e.target} not in nodes`);
     if (e.id !== `${e.type}:${e.source}->${e.target}`) err(`${at}: id must be "<TYPE>:<source>-><target>"`);
@@ -131,13 +140,35 @@ if (bench) {
   for (const [i, q] of (bench.questions || []).entries()) {
     const at = `bench.json questions[${i}] (${q?.id})`;
     if (!isStr(q.id) || !isStr(q.questionEn)) err(`${at}: id and questionEn required`);
-    for (const k of ["without", "with"]) {
+    for (const k of ["without", "with", "flat"]) {
       const a = q[k];
+      if (k === "flat" && a == null) continue; // optional third arm: same data as flat files, no graph
       if (!a || typeof a !== "object") { err(`${at}: ${k} required`); continue; }
       if (typeof a.answerText !== "string") err(`${at}: ${k}.answerText required`);
       if (!isNum(a.score) || a.score < 0 || a.score > 1) err(`${at}: ${k}.score must be 0..1`);
       if (!a.checks || typeof a.checks !== "object") err(`${at}: ${k}.checks required`);
       else for (const [c, v] of Object.entries(a.checks)) if (v !== null && typeof v !== "boolean") err(`${at}: ${k}.checks.${c} must be boolean or null`);
+    }
+  }
+}
+
+if (bench?.summary) for (const k of ["withoutAvg", "withAvg", "flatAvg"])
+  if (bench.summary[k] != null && !isNum(bench.summary[k])) err(`bench.json: summary.${k} must be a number`);
+
+if (vectors) {
+  // optional stored embeddings for in-browser vector SEARCH: {dims?, vectors: {nodeId: number[] | base64} | [{id, embedding}]}
+  const v = vectors.vectors;
+  const list = Array.isArray(v) ? v.map((x) => [x?.id, x?.embedding ?? x?.vector]) : v && typeof v === "object" ? Object.entries(v) : null;
+  if (!list) err("vectors.json: vectors must be an object {nodeId: vector} or an array of {id, embedding}");
+  else {
+    let dims = vectors.dims ?? null;
+    for (const [id, vec] of list.slice(0, 5000)) {
+      if (!isStr(id)) { err("vectors.json: every vector needs a node id"); break; }
+      if (graph && !nodeIds.has(id)) warn(`vectors.json: ${id} is not in graph.json (ignored in the browser)`);
+      const n = Array.isArray(vec) ? vec.length : typeof vec === "string" ? Math.floor((vec.length * 3) / 4 / 4) : -1;
+      if (n <= 0) { err(`vectors.json: ${id} has no vector`); break; }
+      if (Array.isArray(vec) && dims != null && n !== dims) { err(`vectors.json: ${id} has ${n} dims, expected ${dims}`); break; }
+      dims ??= n;
     }
   }
 }
@@ -149,4 +180,4 @@ if (errors.length) {
   console.error(`validate-data: FAILED with ${errors.length} error(s)`);
   process.exit(1);
 }
-console.log(`validate-data: OK (${nodeIds.size} nodes, ${edgeIds.size} edges, ${questions?.questions?.length ?? 0} questions${session ? ", session" : ""}${bench ? ", bench" : ""})`);
+console.log(`validate-data: OK (${nodeIds.size} nodes, ${edgeIds.size} edges, ${questions?.questions?.length ?? 0} questions${session ? ", session" : ""}${bench ? ", bench" : ""}${vectors ? ", vectors" : ""})`);

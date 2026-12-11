@@ -98,7 +98,12 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     if (isRel(v)) return relChip(v);
     if (Array.isArray(v)) {
       if (v.length && v.every((x) => isNode(x) || isRel(x)))
-        return `<span class="cx-path">${v.map((x) => (isNode(x) ? nodeChip(x) : `<span class="arrow">→</span>${relChip(x as RRel)}<span class="arrow">→</span>`)).join("")}</span>`;
+        return `<span class="cx-path">${v.map((x, i) => {
+          if (isNode(x)) return nodeChip(x);
+          // a hop can run against the relationship's direction in an undirected pattern
+          const prev = v[i - 1], fwd = !isNode(prev) || (x as RRel).s === prev.$n;
+          return fwd ? `<span class="arrow">─</span>${relChip(x as RRel)}<span class="arrow">→</span>` : `<span class="arrow">←</span>${relChip(x as RRel)}<span class="arrow">─</span>`;
+        }).join("")}</span>`;
       const t = JSON.stringify(v);
       return esc(t.length > 160 ? t.slice(0, 159) + "…" : t);
     }
