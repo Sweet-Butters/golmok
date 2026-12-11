@@ -6,12 +6,12 @@ Our real-user evidence is separate: five TripPups members rated the live site **
 
 ## What worked, and what needs work
 
-**83% found an outing candidate for their date and area** in a Tonight search of the full store, which covers all of Seoul, under broader rules. It counts candidates found across 100 AI-run scenarios, not a positive-review rate or evidence that every personal preference was met. These queries ran on the full local store across the scenario dates; the website's smaller Tonight subset uses the fixed demo date, 2026-12-11.
+**83% found an outing candidate for their date and area** under broader rules, in a Tonight search of the full store, which covers all of Seoul. It counts candidates found across 100 AI-run scenarios, not a positive-review rate or evidence that every personal preference was met. These queries ran on the full local store across the scenario dates; the website's smaller Tonight subset uses the fixed demo date, 2026-12-11.
 
 - **What worked — P001, an exhibition outing near Euljiro:** for 2026-12-12, the Seoul-wide search found exhibition-and-restaurant candidates, including a pair meeting this scenario's five-minute walking limit. The simulated traveller got a concrete plan to check against public sources, not just a list of unrelated places.
 - **What needs work — P002, live music near Hongdae:** for 2026-12-18, the Seoul-wide search found local event-and-restaurant candidates, but they did not match the scenario's music interest. Finding something nearby is useful; matching what the traveller actually wants still needs work.
 
-These are interpretations of the recorded scenario results, not quotations or reviews from real travellers. Restaurant hours, prices and booking remain unknown. The full method and results below preserve the narrower checks as well as the broader candidate-discovery measure.
+These are interpretations of the recorded scenario results, not quotations or reviews from real travellers. Restaurant hours, prices and booking remain unknown. The full method and results below include the narrower checks as well as the broader candidate count.
 
 ## Method and grounding
 
@@ -86,7 +86,7 @@ The Seoul-wide store has different, newer event listings and no verification rec
 
 The CSV records every unique dataset source cited in the demo's displayed answers, semantic fallback and labelled closest options, plus separate scale-source columns. Source counts are citations, not pages a visitor opened. The [dated source audit](personas_100_sources.csv) was run once per unique URL through Aside browser snapshots and GETs on 2026-12-12, not repeated 100 times.
 
-Every demo run cited the event dataset and one LOCALDATA licence link: one observed Korean page and one inaccessible source with unknown language. The 83 nonempty Seoul-wide queries cited the two Seoul Open Data pages. “Korean-only” in the CSV means the audited page was in Korean and no English version was verified; it does not establish that no translation exists elsewhere.
+Every demo run cited the event dataset and one LOCALDATA licence link: one observed Korean page and one inaccessible source with unknown language. The 83 nonempty Seoul-wide queries cited the two Seoul Open Data pages. “Korean-only” in the CSV means the audited page was in Korean and no English version was verified; it does not mean that no translation exists elsewhere.
 
 Both Seoul Open Data dataset pages (OA-23041 events and OA-16094 restaurant licences) loaded with HTTP 200, Korean interface text and `html lang="ko"`; no English version was verified. The three LOCALDATA file links (`orgCode` 3010000, 3120000, 3130000) redirected to `error.html` and returned HTTP 403. Their source-document language is **unknown**, not verified Korean-only. CSV columns distinguish Korean-only counts from inaccessible/unclassified counts. These dataset pages are not event-specific official pages; the run did not claim to re-check every event detail or repair a source URL.
 
@@ -108,7 +108,7 @@ C:\path\to\golmok\.venv\Scripts\python.exe scripts/personas100.py run `
   --evidence C:\path\outside-git\persona-evidence
 ```
 
-`generate` writes the pre-run corpus with the same seed. `run` writes its measured result columns. Consult the dated source audit when interpreting language fields; replaying the graph query does not re-audit external websites. The CSV records the code commit per row; the source hash and store hashes below pin the observed run independently of future changes.
+`generate` writes the pre-run corpus with the same seed. `run` writes its measured result columns. Check the source audit, which records when each page was checked, before reading the language fields; replaying the graph query does not re-audit external websites. The CSV records the code commit per row; the source hash and store hashes below pin the observed run independently of future changes.
 
 | Reproduction pin | Value |
 |---|---|

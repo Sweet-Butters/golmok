@@ -2,9 +2,9 @@
 
 Find an evening in Seoul, in English: a free event, a nearby long-running restaurant and the public records behind them. This is a static, interactive site for visitors and for developers who want to inspect how an AI agent reaches an answer.
 
-Choose **Demo · follow a re-check** for a guided answer, map, graph and official-page receipts. Choose **All of Seoul · find an evening** to search a broader Seoul-wide subset: 294 events and 4,247 nearby restaurants in a 7.26 MB native browser store. This subset is distinct from the full local store of 109,260 restaurants. Re-check receipts and the multi-stop walk demonstration belong to Demo only.
+Choose **Demo · follow a re-check** for a guided answer, map, graph and official-page receipts. Choose **All of Seoul · find an evening** to search a broader Seoul-wide subset: 294 events and 4,247 nearby restaurants in a 7.26 MB Relate store that runs in the browser. This subset is separate from the full local store of 109,260 restaurants. Re-check receipts and the multi-stop walk demo are only in Demo.
 
-The initial date is **December 11, 2026**, not today. Results come from public-record snapshots, not live availability. Walks are straight-line estimates; restaurant hours are unknown, and an old licence does not establish continuous operation. Source pages may be in Korean.
+The initial date is **December 11, 2026**, not today. Results come from public-record snapshots, not live availability. Walks are straight-line estimates; restaurant hours are unknown, and an old licence does not prove the restaurant has been open ever since. Source pages may be in Korean.
 
 Initial Demo answers are exported from the Relate store by `python -m golmok export`. **Run live**, **Verify** and the query console execute Cypher in the browser. The same connected records and sources are available to AI agents through MCP.
 
