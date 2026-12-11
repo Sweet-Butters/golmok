@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Golmok social / thumbnail card. Rendered by ../render-og.py at 1200x630, 1280x720 and 1200x800. -->
+<html lang="en"><head><meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; }
+  body { background: #0f172a; color: #f8fafc; font-family: "Segoe UI", Inter, system-ui, sans-serif; overflow: hidden; position: relative; }
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(60% 70% at 25% 45%, #1b2a52 0%, rgba(15, 23, 42, 0) 70%),
+      radial-gradient(40% 50% at 92% 10%, #1e2b4f 0%, rgba(15, 23, 42, 0) 70%), #0f172a; }
+  svg.path { position: absolute; left: 0; top: 0; }
+  .lab { position: absolute; transform: translate(-50%, 0); text-align: center; white-space: nowrap; font-weight: 800; letter-spacing: -0.01em; line-height: 1.05; }
+  .lab small { display: block; font-weight: 650; color: #94a3b8; letter-spacing: 0; margin-top: 0.2em; }
+  .walk { position: absolute; transform: translate(-50%, -50%); background: #1a1708; color: #fde68a; border: 0.12em dashed #fbbf24; border-radius: 999px; padding: 0.12em 0.6em; font-weight: 900; white-space: nowrap; }
+  .right { position: absolute; top: 0; bottom: 0; right: 0; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 0.45em; font-weight: 800; color: #cbd5e1; letter-spacing: 0.02em; }
+  .logo { width: 1.5em; height: 1.5em; border-radius: 0.35em; background: #0b1220; border: 1px solid #334155; position: relative; }
+  .logo i { position: absolute; width: 0.38em; height: 0.38em; border-radius: 50%; }
+  .logo i:nth-child(1) { background: #fbbf24; left: 0.22em; bottom: 0.22em; }
+  .logo i:nth-child(2) { background: #a78bfa; left: 0.56em; top: 0.56em; }
+  .logo i:nth-child(3) { background: #fb7185; right: 0.22em; top: 0.22em; }
+  h1 { font-weight: 900; letter-spacing: -0.035em; line-height: 0.98; }
+  h1 .amber { color: #fbbf24; }
+  .chip { align-self: flex-start; border: 2px solid #334155; background: #111a2e; color: #cbd5e1; border-radius: 999px; padding: 0.3em 0.9em; font-weight: 700; }
+  .sub { color: #94a3b8; font-weight: 600; line-height: 1.3; }
+</style></head>
+<body>
+<div class="bg"></div>
+<svg class="path" id="svg"></svg>
+<div id="labels"></div>
+<div class="right" id="right">
+  <div class="brand"><span class="logo"><i></i><i></i><i></i></span>Golmok</div>
+  <h1>Seoul tonight,<br />with <span class="amber">receipts.</span></h1>
+  <p class="sub">Every hop has a public source.</p>
+  <span class="chip">Relate graph · MCP · WASM</span>
+</div>
+<script>
+  const W = innerWidth, H = innerHeight;
+  const s = Math.min(W / 1200, H / 630);           // scale against the 1200x630 design
+  const leftW = W * 0.6;
+  const svg = document.getElementById("svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  // zig-zag path across the left 60%: exhibition (top-left) → restaurant (middle-right) → source (bottom-left)
+  const R = 46 * s;
+  const P = {
+    ev:  { x: leftW * 0.19, y: H * 0.44 },
+    pl:  { x: leftW * 0.69, y: H * 0.44 },
+    src: { x: leftW * 0.44, y: H * 0.76 },
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+  const defs = el("defs", {});
+  defs.innerHTML = `
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="${14 * s}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${5}" markerHeight="${5}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fbbf24"/></marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="${5}" markerHeight="${5}" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker>`;
+  // ghost context nodes, very faint
+  [[0.08, 0.55], [0.52, 0.16], [0.9, 0.8], [0.9, 0.93], [0.08, 0.92], [0.92, 0.2]].forEach(([fx, fy]) =>
+    el("circle", { cx: leftW * fx, cy: H * fy, r: 12 * s, fill: "#1e293b" }));
+  const edge = (a, b, color, marker) => {
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    el("line", { x1: a.x + ux * R * 1.25, y1: a.y + uy * R * 1.25, x2: b.x - ux * R * 1.35, y2: b.y - uy * R * 1.35,
+      stroke: color, "stroke-width": 7 * s, "stroke-dasharray": `${18 * s} ${12 * s}`, "stroke-linecap": "round", "marker-end": `url(#${marker})` });
+  };
+  edge(P.ev, P.pl, "#fbbf24", "arr");
+  edge(P.pl, P.src, "#38bdf8", "arrb");
+  // nodes: gold diamond, red circle, blue pentagon
+  const d = R * 1.05;
+  el("rect", { x: P.ev.x - d * 0.75, y: P.ev.y - d * 0.75, width: d * 1.5, height: d * 1.5, rx: 8 * s, fill: "#fbbf24", transform: `rotate(45 ${P.ev.x} ${P.ev.y})`, filter: "url(#glow)" });
+  el("circle", { cx: P.pl.x, cy: P.pl.y, r: R, fill: "#fb7185", filter: "url(#glow)" });
+  const pent = [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return `${P.src.x + Math.cos(a) * R * 1.08},${P.src.y + Math.sin(a) * R * 1.08}`; }).join(" ");
+  el("polygon", { points: pent, fill: "#38bdf8", filter: "url(#glow)" });
+  // labels (HTML for crisp text)
+  const labels = document.getElementById("labels");
+  const lab = (p, html, size, dy) => { const e = document.createElement("div"); e.className = "lab"; e.style.left = p.x + "px"; e.style.top = (p.y + dy) + "px"; e.style.fontSize = size + "px"; e.innerHTML = html; if (dy < 0) e.style.transform = "translate(-50%, -100%)"; labels.appendChild(e); };
+  const fs = 32 * s;
+  lab(P.ev, `Free exhibition<small style="font-size:${19 * s}px">tonight · until 21:00</small>`, fs, -R * 1.3);
+  lab(P.pl, `Cheongsongok<br>· since 1973<small style="font-size:${19 * s}px">restaurant, licence record</small>`, fs, -R * 1.3);
+  lab(P.src, `Seoul Open Data<small style="font-size:${19 * s}px">the source, one click away</small>`, fs, R * 1.2);
+  const walk = document.createElement("div"); walk.className = "walk"; walk.textContent = "2 min walk";
+  walk.style.fontSize = (30 * s) + "px";
+  walk.style.left = ((P.ev.x + P.pl.x) / 2) + "px"; walk.style.top = ((P.ev.y + P.pl.y) / 2 - 2 * s) + "px";
+  labels.appendChild(walk);
+  // right 40%
+  const right = document.getElementById("right");
+  right.style.left = (leftW + 10 * s) + "px"; right.style.paddingRight = (56 * s) + "px"; right.style.gap = (22 * s) + "px";
+  right.querySelector(".brand").style.fontSize = (26 * s) + "px";
+  const h1 = right.querySelector("h1");
+  h1.style.whiteSpace = "nowrap";
+  let f = 84 * s; h1.style.fontSize = f + "px";
+  const room = W - leftW - 10 * s - 56 * s;
+  while (h1.scrollWidth > room && f > 20) { f -= 1; h1.style.fontSize = f + "px"; }
+  right.querySelector(".sub").style.fontSize = (24 * s) + "px";
+  right.querySelector(".chip").style.fontSize = (20 * s) + "px";
+  document.body.dataset.ready = "1";
+</script>
+</body></html>
