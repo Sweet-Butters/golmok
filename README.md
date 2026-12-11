@@ -277,19 +277,26 @@ Real output (trimmed):
 ### Use it from an agent (MCP)
 
 The repo ships `.mcp.json`, so Claude Code started in the repo folder offers the `golmok` server
-(the `relate` CLI must be on PATH):
+(the `relate` CLI must be on PATH; if it is not, the server silently fails to start):
 
 ```json
 {"mcpServers": {"golmok": {"command": "relate",
   "args": ["serve", "--mcp", "stdio", "--database", "data/golmok.rl", "--read-only", "--safe"]}}}
 ```
 
+**Windows:** the installer puts `relate.exe` in `%LOCALAPPDATA%\Programs\relate`, which a shell opened before the
+install does not have on PATH. Open a new terminal, or run `$env:Path += ";$env:LOCALAPPDATA\Programs\relate"`
+(PowerShell) before `claude`, or put the full path in `.mcp.json` (`"command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\relate\\relate.exe"`).
+The same applies to `python -m unittest`: the two CLI tests are skipped when `relate` is not on PATH.
+
 Or register it yourself: `claude mcp add golmok -- relate serve --mcp stdio --database "$(pwd)/data/golmok.rl" --read-only --safe`.
 Tools: `get_schema`, `read_cypher` (no write tool in read-only mode; `read_cypher` takes `parameters`).
 What `--safe` refuses, as measured on relate 1.6.0:
 - any read that returns rows without `LIMIT`, including grouped aggregates such as `RETURN s.kind, count(*)`;
   only a single whole-result aggregate (`RETURN count(*)`) passes without one;
-- `get_schema` with `sample_size: -1` (it reads the whole graph); call it with no arguments or a small sample.
+- `get_schema` with `sample_size: -1` (it reads the whole graph). Call it with `{"sample_size": 0}` (counts only)
+  or `{"sample_size": 5}`. The first line of `AGENT_NOTES.md` says exactly this, because in our test runs agents
+  tried `-1` first and lost a turn to the refusal.
 
 `CLAUDE.md` loads `AGENT_NOTES.md`, which tells agents these rules, the coverage (Seoul only; restaurants in five
 areas; event listings snapshot 2026-11-04; no opening hours, menus, prices or reservations in the graph), to pass
