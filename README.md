@@ -10,7 +10,7 @@ a visitor explores it in the browser.
 snapshot. Its receipt excludes the concert, so the SeMA → Gwanghwamun Market walk changes from **23 to 28 estimated
 minutes** via the Lantern Festival. The original facts stay unchanged.
 
-**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:53](https://youtu.be/p1m95K9J84w)** (v2; its MCP clip is superseded by the session below) · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
+**[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/hxMFouzZ7N0)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
 **Why Relate:** one committed `.rl` file holds the facts, their sources and the agents' re-check receipts, and the same
 Cypher runs on it in Python, the `relate` CLI, read-only `--safe` MCP and the browser (WASM).
