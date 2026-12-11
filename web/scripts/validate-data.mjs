@@ -23,7 +23,7 @@ const STORE = join(DIR, "..", "store", "golmok");
 const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 try {
   const lock = JSON.parse(readFileSync(join(STORE, "store.lock.json"), "utf8"));
-  const source = join(DIR, "..", "..", "..", "..", "data", "golmok.rl");
+  const source = join(DIR, "..", "..", "..", "data", "golmok.rl");
   if (sha(source) !== lock.rl_sha256) err("browser store is stale; run scripts/export_browser_store.sh (or .ps1)");
   if (lock.relate_version !== "1.6.0") err("browser store requires Relate 1.6.0");
   for (const f of [...lock.files, lock.query_export]) {
