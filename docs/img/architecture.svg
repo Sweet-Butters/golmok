@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="t d">
   <title id="t">Golmok architecture: two public datasets, one Relate file, four ways to query it, and a receipt write-back loop</title>
-  <desc id="d">Seoul Open Data event listings and LOCALDATA licensed-restaurant records are built into one Relate file, data/golmok.rl, holding Event, Restaurant, Source and Verification nodes. The same Cypher runs from Python, the relate CLI, a read-only --safe MCP server and the browser via WASM. An agent re-check writes a Verification node; the next query follows the latest receipt and the SeMA to Gwanghwamun Market walk reroutes from 23 to 28 estimated minutes.</desc>
+  <desc id="d">Seoul Open Data event listings and LOCALDATA licensed-restaurant records are built into one Relate file, data/golmok.rl, holding Event, Restaurant, Source and Verification nodes. The same Cypher runs from Python, the relate CLI, a read-only --safe MCP server and the browser via WASM. An official-page re-check (here a script; agents use the same guarded write) adds a Verification node; the next query follows the latest receipt and the SeMA to Gwanghwamun Market walk reroutes from 23 to 28 estimated minutes.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
     <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
@@ -30,8 +30,8 @@
     <text x="490" y="154" font-size="12" text-anchor="middle" fill="#fde68a">one portable Relate 1.6.0 file</text>
     <!-- mini graph -->
     <g font-size="12" font-weight="600" text-anchor="middle">
-      <rect x="360" y="182" width="82" height="30" rx="15" fill="#f59e0b"/><text x="401" y="202" fill="#0f172a">Event</text>
-      <rect x="538" y="182" width="88" height="30" rx="15" fill="#f87171"/><text x="582" y="202" fill="#0f172a">Restaurant</text>
+      <rect x="360" y="182" width="82" height="30" rx="15" fill="#fbbf24"/><text x="401" y="202" fill="#0f172a">Event</text>
+      <rect x="538" y="182" width="88" height="30" rx="15" fill="#fb7185"/><text x="582" y="202" fill="#0f172a">Restaurant</text>
       <rect x="448" y="262" width="76" height="30" rx="8" fill="#38bdf8"/><text x="486" y="282" fill="#0f172a">Source</text>
       <rect x="352" y="262" width="88" height="30" rx="8" fill="#34d399"/><text x="396" y="282" fill="#0f172a">Verification</text>
     </g>
@@ -70,7 +70,7 @@
     <text x="32" y="372" font-size="12" font-weight="700" fill="#facc15" letter-spacing="1.5">RECEIPT WRITE-BACK LOOP</text>
     <g font-size="14">
       <rect x="32" y="386" width="214" height="92" rx="12" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
-      <text x="48" y="412" font-weight="700">1 · Agent re-check</text>
+      <text x="48" y="412" font-weight="700">1 · Official-page re-check</text>
       <text x="48" y="434" font-size="13" fill="#cbd5e1">fetches the official page</text>
       <text x="48" y="453" font-size="13" fill="#cbd5e1">Seoul Plaza concert: dates</text>
       <text x="48" y="470" font-size="13" fill="#cbd5e1">disagree with the listing</text>
