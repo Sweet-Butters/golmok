@@ -19,7 +19,7 @@
   .logo i:nth-child(1) { background: #fbbf24; left: 0.22em; bottom: 0.22em; }
   .logo i:nth-child(2) { background: #a78bfa; left: 0.56em; top: 0.56em; }
   .logo i:nth-child(3) { background: #fb7185; right: 0.22em; top: 0.22em; }
-  h1 { font-weight: 900; letter-spacing: -0.035em; line-height: 0.98; }
+  h1 { font-weight: 900; letter-spacing: -0.045em; line-height: 1.04; white-space: nowrap; }
   h1 .amber { color: #fbbf24; }
   .chip { align-self: flex-start; border: 2px solid #334155; background: #111a2e; color: #cbd5e1; border-radius: 999px; padding: 0.3em 0.9em; font-weight: 700; }
   .sub { color: #94a3b8; font-weight: 600; line-height: 1.3; }
@@ -83,15 +83,14 @@
   labels.appendChild(walk);
   // right 40%
   const right = document.getElementById("right");
-  right.style.left = (leftW + 10 * s) + "px"; right.style.paddingRight = (56 * s) + "px"; right.style.gap = (22 * s) + "px";
+  right.style.left = (leftW + 8 * s) + "px"; right.style.paddingRight = (24 * s) + "px"; right.style.gap = (26 * s) + "px";
   right.querySelector(".brand").style.fontSize = (26 * s) + "px";
   const h1 = right.querySelector("h1");
-  h1.style.whiteSpace = "nowrap";
-  let f = 84 * s; h1.style.fontSize = f + "px";
-  const room = W - leftW - 10 * s - 56 * s;
-  while (h1.scrollWidth > room && f > 20) { f -= 1; h1.style.fontSize = f + "px"; }
-  right.querySelector(".sub").style.fontSize = (24 * s) + "px";
-  right.querySelector(".chip").style.fontSize = (20 * s) + "px";
+  // Fixed design size: scrollWidth rounds up, so fitting against a fractional
+  // container width could shrink the headline even when the text already fit.
+  h1.style.fontSize = (68 * s) + "px";
+  right.querySelector(".sub").style.fontSize = (21 * s) + "px";
+  right.querySelector(".chip").style.fontSize = (18 * s) + "px";
   document.body.dataset.ready = "1";
 </script>
 </body></html>
