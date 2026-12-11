@@ -7,10 +7,12 @@ and web/public/thumbnail_3x2.png (1200x800, Devpost gallery).
 Rendered at device scale 1 so the files have the exact pixel size; text is HTML, so it stays crisp.
 """
 import pathlib
+import sys
 from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
-PUBLIC = HERE.parent / "public"
+PUBLIC = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else HERE.parent / "public"
+PUBLIC.mkdir(parents=True, exist_ok=True)
 SIZES = [("og.png", 1200, 630), ("thumbnail_1280x720.png", 1280, 720), ("thumbnail_3x2.png", 1200, 800)]
 
 with sync_playwright() as p:

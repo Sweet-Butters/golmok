@@ -524,7 +524,7 @@ function renderBench() {
       </ul>
     </div>
     <div class="bench-verdict">
-      <p><b>What we measured.</b> The scorer checks the final JSON, not every prose claim. In b11, both graph runs and a flat run say “4 legs” for a two-leg event–restaurant–event chain; those JSON routes still score 1.0.  ${mhLine}On the ${qs.length} one-hop questions, structured-answer score is ${oneHop}${costOf("with") != null && costOf("flat") != null ? `, and there the graph cost ${(costOf("with")! > costOf("flat")!) ? "more" : "less"} (${usd2(costOf("with")!)} vs ${usd2(costOf("flat")!)} per answer)` : ""}. Both data arms are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining. The structured scores show no graph accuracy advantage, and it is not cheaper in general: its measured edge is cost and time on multi-hop questions only, from ${mhQs.length ? `${mRuns()}` : "one"} run${mhQs.length && mRuns() > 1 ? "s" : ""} per question. Read these as indications, not a ranking.</p>
+      <p><b>What we measured.</b> Historical snapshot score: the scorer ignores receipt eligibility and checks final JSON, not every prose claim. All four b11 answers say “4 legs” for a two-leg chain; the separate 46-answer semantic review flags this as a prose failure, while JSON routes still score 1.0. ${mhLine}On the ${qs.length} one-hop questions, structured-answer score is ${oneHop}${costOf("with") != null && costOf("flat") != null ? `, and there the graph cost ${(costOf("with")! > costOf("flat")!) ? "more" : "less"} (${usd2(costOf("with")!)} vs ${usd2(costOf("flat")!)} per answer)` : ""}. Claude alone (${na != null ? fmtScore(na) : "—"}) scores only by declining. Recorded query-time aggregate only: graph had precomputed distances and weekday fields; flat had raw files and no calculation tools. Preparation cost is excluded; tokens, cache and payload sizes were not recorded. b14 was cheaper with flat in both runs. Four questions × two repeats are not eight independent scenarios. These structured scores show no general graph accuracy or cost advantage.</p>
       ${honestTable()}
     </div>
     ${mhQs.length ? multihopHtml() : `<p class="bl-note">Multi-hop questions have not been benchmarked in this build; the ${qs.length} questions below are all one hop (event → restaurant).</p>`}
@@ -620,7 +620,7 @@ function answerLines(a: Answer): string {
     const mins = Array.isArray(A.legMinutes) ? (A.legMinutes as unknown[]).map(Number) : [];
     const total = mins.reduce((t, x) => t + (Number.isFinite(x) ? x : 0), 0);
     const sch = (A.schedule ?? {}) as Record<string, unknown>;
-    out.push(`<div class="al"><span class="kpill chain">evening walk</span><b>${A.legs} leg${A.legs === 1 ? "" : "s"}</b><span class="muted">· ${hops.length} stops · ${total} min on foot in all</span></div>`);
+    out.push(`<div class="al"><span class="kpill chain">evening walk</span><b>${A.legs} leg${A.legs === 1 ? "" : "s"}</b><span class="muted">· ${hops.length} stops · ${total} min estimated walk in all</span></div>`);
     hops.forEach((n, i) => {
       const m = i > 0 ? mins[i - 1] : null;
       const walk = i === 0 ? `<span class="walk start">start</span>` : `<span class="walk">${Number.isFinite(m) ? `${m} min walk` : "walk"}</span>`;
@@ -671,8 +671,9 @@ function renderQuestion() {
   app.querySelector(".qdetail")!.innerHTML = `
     <div class="qlabel">Question · <span class="mono">${esc(q.id)}</span></div>
     <p class="qbig">${esc(q.questionEn)}</p>
+    <details class="question-details"><summary>Question translation & snapshot details</summary>
     ${q.questionKo ? `<p class="qko">${esc(q.questionKo)}</p>` : ""}
-    ${typeof (q as unknown as Record<string, unknown>).dataNote === "string" ? `<p class="qnote">${esc((q as unknown as Record<string, unknown>).dataNote)}</p>` : ""}
+    ${typeof (q as unknown as Record<string, unknown>).dataNote === "string" ? `<p class="qnote">${esc((q as unknown as Record<string, unknown>).dataNote)}</p>` : ""}</details>
     ${q.id !== "trust_audit" ? exclusionNotice(D, String(q.params?.date ?? demoDate())) : `<p class="qnote">Confirmed refresh applies to event title and dates only. Other source fields retain their snapshot age. Changed/unreachable remain due; automatic retry starts the next calendar day.</p>`}
     <div class="stats">
       <div class="stat"><div class="v">${q.elapsedMs}<small> ms</small></div><div class="k">query time</div></div>

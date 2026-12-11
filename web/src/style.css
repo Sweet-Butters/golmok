@@ -675,6 +675,10 @@ ul.bl-list b { color: #fff; }
 .excluded-events { border: 1px solid #805d24; border-radius: 8px; padding: 8px 12px; margin: 10px 0; color: #ffe0a0; font-size: 13px; }
 .excluded-events summary { cursor: pointer; font-weight: 700; }
 .excluded-events p, .verification-scope { margin: 7px 0; font-size: 12px; line-height: 1.5; }
+.qpanel { overflow-y: auto; }
+.qdetail, .answers-head, ol.answers { flex-shrink: 0; }
+ol.answers { overflow-y: visible; }
+.question-details { margin: 6px 0; color: var(--muted); font-size: 12px; }
 .agent-says .verification { padding: 8px; font-size: 12px; }
 .agent-says .verification-meta { overflow-wrap: anywhere; }
 .agent-says h4 { font-size: 12px; margin: 8px 0; }

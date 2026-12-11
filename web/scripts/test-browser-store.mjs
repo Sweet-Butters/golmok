@@ -174,7 +174,7 @@ try {
     mkdirSync(shots, { recursive: true });
     await page.locator('.store-info summary').click();
     await page.locator('.hero').screenshot({ path: join(shots, '50_after_hero_parity.png') });
-    await page.locator('.qdetail .excluded-events summary').click();
+    await market.scrollIntoViewIfNeeded();
     await page.setViewportSize({ width: 1500, height: 1400 });
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('.explore-grid').getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' }));
     await page.locator('.explore-grid').screenshot({ path: join(shots, '50_after_receipt_route.png') });

@@ -31,8 +31,8 @@
 <div class="right" id="right">
   <div class="brand"><span class="logo"><i></i><i></i><i></i></span>Golmok</div>
   <h1>Seoul tonight,<br />with <span class="amber">receipts.</span></h1>
-  <p class="sub">Every hop has a public source.</p>
-  <span class="chip">Relate graph · MCP · WASM</span>
+  <p class="sub">A receipt changes the next route.</p>
+  <span class="chip">23 → 28 min · disputed stop excluded</span>
 </div>
 <script>
   const W = innerWidth, H = innerHeight;
@@ -75,9 +75,9 @@
   const lab = (p, html, size, dy) => { const e = document.createElement("div"); e.className = "lab"; e.style.left = p.x + "px"; e.style.top = (p.y + dy) + "px"; e.style.fontSize = size + "px"; e.innerHTML = html; if (dy < 0) e.style.transform = "translate(-50%, -100%)"; labels.appendChild(e); };
   const fs = 32 * s;
   lab(P.ev, `Free exhibition<small style="font-size:${19 * s}px">tonight · until 21:00</small>`, fs, -R * 1.3);
-  lab(P.pl, `Cheongsongok<br>· since 1973<small style="font-size:${19 * s}px">restaurant, licence record</small>`, fs, -R * 1.3);
+  lab(P.pl, `Cheongsongok<small style="font-size:${19 * s}px">licensed in 1973</small>`, fs, -R * 1.3);
   lab(P.src, `Seoul Open Data<small style="font-size:${19 * s}px">the source, one click away</small>`, fs, R * 1.2);
-  const walk = document.createElement("div"); walk.className = "walk"; walk.textContent = "2 min walk";
+  const walk = document.createElement("div"); walk.className = "walk"; walk.textContent = "2 min est.";
   walk.style.fontSize = (30 * s) + "px";
   walk.style.left = ((P.ev.x + P.pl.x) / 2) + "px"; walk.style.top = ((P.ev.y + P.pl.y) / 2 - 2 * s) + "px";
   labels.appendChild(walk);

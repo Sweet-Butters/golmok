@@ -89,6 +89,7 @@ const GRAPH_STYLE: any[] = [
             "z-index": 20,
           } as any,
         },
+        { selector: "node.hl[label = 'Event']", style: { "text-valign": "top", "text-margin-y": -12 } as any },
         { selector: "edge.hl.near", style: { "line-color": "#fde68a", "target-arrow-color": "#fde68a", width: 6 } as any },
         { selector: "edge.computed", style: { "line-style": "dashed", "line-dash-pattern": [6, 6], "line-color": "#93c5fd", "target-arrow-shape": "none" } as any },
         { selector: "edge.hl.computed", style: { "line-color": "#93c5fd", "text-background-color": "#bfdbfe", width: 4 } as any },

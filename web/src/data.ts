@@ -204,11 +204,11 @@ export function hopText(e: GEdge): string {
   const p = e.props ?? {};
   switch (e.type) {
     case "NEAR":
-      if (typeof p.walkMin === "number") return `${p.walkMin} min walk`;
-      if (typeof p.meters === "number") return `${p.meters} m walk`;
+      if (typeof p.walkMin === "number") return `${p.walkMin} min est. walk`;
+      if (typeof p.meters === "number") return `${p.meters} m straight-line`;
       return "nearby";
     case "HELD_AT": return "held at";
-    case "WALK": return typeof p.walkMin === "number" ? `${p.walkMin} min walk (computed)` : "walk (computed)";
+    case "WALK": return typeof p.walkMin === "number" ? `${p.walkMin} min est. walk (computed)` : "walk (computed)";
     case "SOURCED_FROM": return "sourced from";
     case "HAS_STOP": return typeof p.order === "number" ? `stop ${p.order}` : "has stop";
     case "HAS_HERITAGE": return "heritage";
