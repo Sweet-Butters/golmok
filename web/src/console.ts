@@ -27,8 +27,8 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
   ];
   root.innerHTML = `
     <div class="phead">
-      <h2>Try your own Cypher <span class="muted">· Relate WASM in your browser, read-only</span></h2>
-      <span class="hint">Relate-native clone of data/golmok.rl · opened from OPFS · indexes and embeddings preserved</span>
+      <h2>Try a query yourself <span class="muted">· read-only Cypher in your browser</span></h2>
+      <span class="hint">Uses the same Demo graph, including its sources and re-check receipts. Technical store details appear above.</span>
     </div>
     <div class="cx-chips" role="group" aria-label="Example queries">
       ${examples.map((e) => `<button class="cx-chip" data-ex="${esc(e.id)}" title="${esc(e.hint)}">${esc(e.label)}</button>`).join("")}

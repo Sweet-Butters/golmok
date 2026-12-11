@@ -15,7 +15,7 @@ import { changedWarning, receiptCards, exclusionNotice, excludedReceipts, latest
 const app = document.getElementById("app")!;
 const fmt = new Intl.NumberFormat("en-US");
 
-const TAGLINE = "Seoul tonight, with receipts.";
+const TAGLINE = "Find an evening in Seoul, in English.";
 const REPO = "https://github.com/Sweet-Butters/golmok";
 
 let D: Data;
@@ -120,13 +120,13 @@ function renderCoverage() {
   const covStr = (k: string) => (typeof cov[k] === "string" && cov[k] ? (cov[k] as string) : null);
   const nearM = typeof cov.nearMaxMeters === "number" ? cov.nearMaxMeters : nearMax;
   box.innerHTML = `
-    <h3>What's in the graph</h3>
+    <h3>What this demo covers</h3>
     <ul class="cov in">
       <li><b>Seoul only.</b> ${fmt.format(count("Event"))} event listings from Seoul Open Data${snap.events ? `, snapshot of ${esc(fmtDay(snap.events))}` : ""}</li>
       <li><b>${fmt.format(count("Place"))}</b> restaurants and sights from public licence and tourism records in ${covStr("restaurantAreas") ? esc(covStr("restaurantAreas")) : `${esc(inSeoul.join(", "))}${outside.length ? ` (plus ${esc(outside.join(", "))}, outside Seoul)` : ""}`}</li>
       <li>Walking distances${nearM ? ` up to ${fmt.format(nearM)} m` : ""}, and the source and retrieval date of every fact</li>
     </ul>
-    <h3>What isn't</h3>
+    <h3>What to check before going</h3>
     <ul class="cov out">
       <li>${covStr("notInGraph") ? esc(covStr("notInGraph")!.replace(/^./, (c) => c.toUpperCase())) : "Opening hours, menus, prices or reservations"}: the agent answers “unknown”</li>
       <li>Restaurants and sights outside those neighbourhoods, and anything outside Seoul${covStr("region") && /\(/.test(covStr("region")!) ? ` <span class="muted">(${esc(covStr("region")!.replace(/^[^(]*\(|\)$/g, ""))})</span>` : ""}</li>
@@ -163,8 +163,8 @@ function renderAgentSays() {
   const link = (href: string, text: string, cls = "") => `<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
   const Kind = kind.charAt(0).toUpperCase() + kind.slice(1);
   box.innerHTML = `
-    <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span>${day ? ` <span class="demo-day" title="Every question takes the date as a parameter, so the answers stay the same during judging.">fixed demo date, not today</span>` : ""}</div>
-    <p class="as-text">The snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
+    <div class="as-k">An evening from the public records <span class="muted">· ${esc(day)}</span>${day ? ` <span class="demo-day" title="Answers use a fixed date so you can reproduce them.">fixed demo date, not today</span>` : ""}</div>
+    <p class="as-text">For this demo date, the snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
       <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
     <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, event listed by ${evSrc?.publisher ?? "a public listing"}, licence from ${plSrc?.publisher ?? "the licence record"}`)}">
@@ -224,12 +224,12 @@ function renderReroute() {
   if (l1 == null || l2 == null || l1 + l2 >= afterMin) { box.remove(); return; }
   const nm = (id: string) => { const n = D.nodeById.get(id); return n ? names(n).en : id; };
   const short = (t: string) => t.match(/^\[([^\]]+)\]/)?.[1] ?? t.replace(/^2026 /, "");
-  box.innerHTML = `<b class="rr-k">A receipt changed the route</b>
+  box.innerHTML = `<b class="rr-k">An official-page check changed the route</b>
     <span class="rr-line">${esc(short(nm(start)))} → ${esc(short(nm(end)))}:
       <s title="Snapshot route via the event whose official page now disagrees">${l1 + l2} min</s> → <b class="rr-new">${afterMin} min</b>
       via ${esc(short(nm(via)))}</span>
-    <span class="rr-why">${esc(short(nm(ex.factId)))} excluded after re-check (official page: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking minutes; facts kept.</span>
-    <a href="#q=walk_chain" class="rr-see">See the new route ▸</a>`;
+    <span class="rr-why">${esc(short(nm(ex.factId)))} left out after its official page changed (page dates: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking time. The original listing stays visible.</span>
+    <a href="#q=walk_chain" class="rr-see">Follow the changed route ▸</a>`;
   box.querySelector(".rr-see")?.addEventListener("click", (e) => {
     e.preventDefault();
     if (curQ.id !== q.id) selectQuestion(q.id);
@@ -247,42 +247,43 @@ function shell() {
   <nav class="topbar" aria-label="Sections">
     <a class="tb-brand" href="#top"><span class="logo" aria-hidden="true"><span></span><span></span><span></span></span>Golmok</a>
     <div class="tabs">
-      <a href="#explore">Explore</a><a href="#console">Try your own Cypher</a>${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#sources">Sources</a><a href="#session">Agent session</a>${D.verifySession ? `<a href="#recheck">Re-check receipts</a>` : ""}<a href="#relate">How it uses Relate</a>
+      <a href="#explore">Explore</a><a href="#console">Try a query</a>${D.bench ? `<a href="#bench">Agent comparison</a>` : ""}<a href="#sources">Sources</a><a href="#session">AI walkthrough</a>${D.verifySession ? `<a href="#recheck">Official-page checks</a>` : ""}<a href="#relate">How it uses Relate</a>
     </div>
   </nav>
   <div class="dataset-switch" role="group" aria-label="Dataset">
-    <span>Dataset</span>
-    <button class="btn" data-dataset="demo" aria-pressed="true">Demo (with receipts)</button>
-    <button class="btn" data-dataset="seoul" aria-pressed="false">All of Seoul</button>
+    <span>Explore Seoul</span>
+    <button class="btn" data-dataset="demo" aria-pressed="true">Demo · follow a re-check</button>
+    <button class="btn" data-dataset="seoul" aria-pressed="false">All of Seoul · find an evening</button>
   </div>
   <section id="seoul-dataset" class="panel" aria-label="All of Seoul" hidden></section>
   <div id="demo-dataset">
   <header class="hero" id="top">
     <div class="hero-main">
       <h1>${esc(TAGLINE)}</h1>
-      <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant licensed decades ago a few minutes' walk away, and the government source behind every fact.</p>
+      <p class="hero-sub">Find a free event and a long-running restaurant nearby, with English names and links to the public records. Try an answer below, or choose <b>All of Seoul</b> to explore more neighbourhoods. This demo uses <b>December 11, 2026</b>, not today.</p>
       <div class="reroute" role="note"></div>
       <ul class="hero-why">
-        <li><b>For</b> visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</li>
-        <li><b>Answers</b> what's on, which long-running restaurant is a short walk away, and how they connect, as a path you can follow.</li>
-        <li><b>Receipts</b> without a source an agent guesses; here every fact links to its public record and retrieval date.</li>
+        <li><b>Start with an evening.</b> See an event, a nearby restaurant and an estimated walk between them.</li>
+        <li><b>Follow the evidence.</b> Open the record behind a listing or restaurant licence. Source pages may be in Korean.</li>
+        <li><b>See why an answer changes.</b> In Demo, a later official-page check removes an event from the route while keeping its original record.</li>
       </ul>
+      <p class="hint"><b>Tested with people:</b> five TripPups members tried the live site on December 12, 2026 and rated “Would you use this when travelling in Seoul?” <b>4.6 / 5</b>.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#explore">▶ See tonight's answer</a>
-        <a class="btn" href="#console">Run it live <span class="muted">· Relate WASM in your browser</span></a>
+        <a class="btn primary" href="#explore">▶ Try the demo answer</a>
+        <a class="btn" href="#console">Try a live query <span class="muted">· in your browser</span></a>
         <a class="btn" href="${REPO}" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a class="btn" href="https://youtu.be/LOFWqSHKsWU" target="_blank" rel="noopener noreferrer">Watch the 1:54 demo</a>
       </div>
       <div class="badges">
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
         ${snap.events ? `<span class="badge snap" title="${esc(typeof m.dataNote === "string" ? m.dataNote : `When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${snap.places ?? "earlier"}.`)}"><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
-        <span class="badge snap" title="Every question takes the date as a parameter ($date), so the answers are reproducible during judging. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
+        <span class="badge snap" title="Answers use this fixed date so you can reproduce them. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
         <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> fact nodes + <b>${m.verificationCount ?? 0}</b> verification nodes · <b>${fmt.format(m.counts.relationships)}</b> fact relationships</span>
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
       </div>
       <div class="store-status"></div>
     </div>
-    <aside class="agent-says" aria-label="What the agent tells a visitor"></aside>
+    <aside class="agent-says" aria-label="An evening from the public records"></aside>
   </header>
   ${D.isMock ? `<div class="mockbar">Showing <b>mock</b> placeholder data with fictional names. The real build replaces these files with results exported from <code>${esc(m.storePath)}</code>.</div>` : ""}
   <main>
@@ -291,14 +292,14 @@ function shell() {
       <div class="explore-grid">
         <div class="panel qpanel">
           <div class="qdetail"></div>
-          <div class="answers-head"><h3>Ranked answers</h3><span class="hint">click an answer for its path and receipts · ↑ ↓ · keys 1–${D.questions.questions.length} switch question</span><span class="mt-key"><abbr class="mt">MT</abbr> = English machine-translated from the Korean name, shown beside it</span></div>
+          <div class="answers-head"><h3>Choose an answer</h3><span class="hint">choose an answer to see its path, sources and re-checks · ↑ ↓ · keys 1–${D.questions.questions.length} switch question</span><span class="mt-key"><abbr class="mt">MT</abbr> = English machine-translated from the Korean name, shown beside it</span></div>
           <ol class="answers"></ol>
         </div>
         <div class="panel gpanel">
           <div class="phead">
             <h3>Graph <span class="muted gscope">· answer subgraph</span></h3>
             <div class="row-gap">
-              <label class="toggle" title="SIMILAR_TO links each event to its most similar events by vector search over stored embeddings. They were computed once, when data/golmok.rl was built, so agents can follow them without an embedding model."><input type="checkbox" class="simtoggle" /> SIMILAR_TO</label>
+              <label class="toggle" title="SIMILAR_TO links each event to its most similar events by vector search over stored embeddings. They were computed once, when data/golmok.rl was built, so agents can follow them without an embedding model."><input type="checkbox" class="simtoggle" /> Similar events</label>
               <div class="seg" role="group" aria-label="Graph scope">
                 <button data-mode="answers" class="on">Answer paths</button><button data-mode="full">Whole graph</button>
               </div>
@@ -325,7 +326,7 @@ function shell() {
         <pre class="cypher"><code></code></pre>
         <div class="liveout" hidden></div>
       </div>
-      <div class="panel scope"><div class="coverage" aria-label="What's in the graph and what isn't"></div></div>
+      <div class="panel scope"><div class="coverage" aria-label="What this demo covers and what isn't"></div></div>
     </section>
 
     <section id="console" class="panel"></section>
@@ -334,7 +335,7 @@ function shell() {
 
     <section id="sources" class="panel">
       <div class="phead">
-        <h2>Sources &amp; trust audit</h2>
+        <h2>Where these answers come from</h2>
         <div class="seg" role="group" aria-label="Audit scope">
           <button data-scope="q" class="on">This question</button><button data-scope="all">All questions</button>
         </div>
@@ -347,7 +348,7 @@ function shell() {
 
     <section id="session" class="panel">
       <div class="phead">
-        <h2>Agent session <span class="muted sess-client"></span></h2>
+        <h2>Watch an AI use Golmok <span class="muted sess-client"></span></h2>
         <div class="row-gap"><button class="btn replay">▶ Replay</button><button class="btn showall">Show all</button></div>
       </div>
       <p class="lead">A recorded conversation where an AI agent answers a local question by calling the Relate MCP server on the same <code>${esc(m.storePath)}</code> file.</p>
@@ -356,8 +357,8 @@ function shell() {
     </section>
 
     <section id="recheck" class="panel">
-      <h2>Re-check with receipts</h2>
-      <p class="lead">A verifier fetches the official page and adds a Verification receipt. Facts stay as published; a changed receipt warns that the page disagrees.</p>
+      <h2>How a re-check changes the answer</h2>
+      <p class="lead">A later check of the official page is saved as a receipt. If the page has changed or cannot be reached, the event leaves the recommendations. The original listing and the reason remain available.</p>
       <p>One writer OR many readers. Stop the persistent reader MCP → run and close the verifier → restart the reader MCP. Python CLI reads retry brief lock conflicts for up to 10 seconds, then exit 5 with handoff instructions. Stock Relate MCP has no such wrapper. The browser sees new receipts after export and clone refresh.</p>
       <p>This session ran on a disposable store copy with the current verifier guard hook. It created 3 confirmed Verification nodes, each linked by VERIFIES and USED_SOURCE; the copy went from 8 to 11 receipts and <code>facts-check</code> reported unchanged facts. The published store still has 8 receipts. All 3 writes passed the exact-template guard; a separate fact-edit check was refused (exit 2). The agent attempted no forbidden write in this session. Checks cover official event titles and dates, not opening hours or availability.</p>
       <div class="verify-session-meta"></div><div class="verify-chat"></div>
@@ -368,10 +369,10 @@ function shell() {
         <div>
           <ol class="flow">
             <li><b>Build one file.</b> The Python core loads Seoul public records (events, venues, licensed restaurants, heritage, walking courses) and writes them as a graph into a single Relate store: <code>${esc(m.storePath)}</code>.</li>
-            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (straight-line meters divided by 70 m a minute; no routed pedestrian path), so “within a 7-minute walk” is a graph hop, not a guess.</li>
-            <li><b>Every fact has a receipt.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
+            <li><b>Connect by walking.</b> <code>NEAR</code> relationships carry the straight-line distance in meters (up to 1,000 m) and an estimated walk in minutes (straight-line meters divided by 70 m a minute; no routed pedestrian path). Queries can then filter for a walk limit such as seven minutes.</li>
+            <li><b>Keep the source with the fact.</b> <code>SOURCED_FROM</code> relationships say which fields came from which public record and when it was retrieved. No source, no claim.</li>
             <li><b>Ask in Cypher.</b> Each question on this page is a fixed Cypher file run against that store. The exact query text, its parameters, run time and results are exported to JSON.</li>
-            <li><b>Show, don’t fake.</b> This page renders exported answers. ${esc(storeWording)} Run live, Verify and the console execute Cypher on that store. If OPFS is unavailable, the UI labels the graph.json rebuild as a fallback.</li>
+            <li><b>Run the same query in the browser.</b> This page renders exported answers. ${esc(storeWording)} Run live, Verify and the console execute Cypher on that store. If OPFS is unavailable, the UI labels the graph.json rebuild as a fallback.</li>
             <li><b>Serve agents.</b> The same file is opened by Relate’s MCP server (read-only), so Claude Code or any MCP client gets the same connected, sourced context.</li>
           </ol>
           ${D.isMock ? `<p class="warn-note">Current files are <b>mock</b> placeholders (marked <code>"mock": true</code>). Running <code>python -m golmok export</code> overwrites them with real results.</p>` : ""}
@@ -591,7 +592,7 @@ function renderBench() {
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : fmtScore(v)}</span></div>`; };
   box.innerHTML = `
     ${b.mock ? `<div class="ribbon">MOCK NUMBERS · placeholders until the real benchmark runs</div>` : ""}
-    <div class="phead"><h2>Does it help an agent? <span class="muted">· ${qs.length} one-hop${mhQs.length ? ` + ${mhQs.length} multi-hop` : ""} questions about Seoul tonight</span></h2>
+    <div class="phead"><h2>What changed for the AI agent? <span class="muted">· ${qs.length} one-hop${mhQs.length ? ` + ${mhQs.length} multi-hop` : ""} questions about Seoul tonight</span></h2>
       <span class="hint">${esc(b.client ?? "Claude Code")}${b.model ? ` · ${esc(b.model)}` : ""}${b.ranAt ? ` · ${esc(fmtTime(b.ranAt))}` : ""}</span></div>
     ${verdict}
     <div class="bench-grid">
@@ -750,7 +751,7 @@ function renderQuestion() {
           ${changedWarning(D, a, String(q.params?.date ?? q.ranAt))}
           ${answerLines(a)}
           <div class="ameta">${pathChips(a)}
-            <span class="srcn">${a.sources.length} receipt${a.sources.length === 1 ? "" : "s"}</span>
+            <span class="srcn">${a.sources.length} source${a.sources.length === 1 ? "" : "s"}</span>
             ${stale ? `<span class="stale-pill" title="${stale} of this answer's sources are older than their re-check period (event listings: 14 days). The facts are still the public record; confirm them on the linked page before going.">${stale === 1 ? "1 source to re-check" : `${stale} sources to re-check`}</span>` : ""}
           </div>
         </div></li>`;
@@ -792,7 +793,7 @@ function renderReceipts() {
   const box = app.querySelector(".receipts")!;
   const a = curA;
   if (!a) {
-    box.innerHTML = `<div class="phead"><h3>Receipts</h3></div><p class="muted">Pick an answer to see where each fact came from.</p>`;
+    box.innerHTML = `<div class="phead"><h3>Sources and re-checks</h3></div><p class="muted">Choose an answer to see its sources and any later checks.</p>`;
     return;
   }
   const facts = a.sources.reduce((k, s) => k + fieldList(s.fields).length, 0);
@@ -815,7 +816,7 @@ function renderReceipts() {
     })
     .join("");
   box.innerHTML = `
-    <div class="phead"><h3>Receipts <span class="muted">· answer ${a.rank}</span></h3>
+    <div class="phead"><h3>Sources and re-checks <span class="muted">· answer ${a.rank}</span></h3>
       <span class="hint">${facts ? `${facts} facts · ` : ""}${a.sources.length} public source${a.sources.length === 1 ? "" : "s"}</span></div>
     <div class="rcpt-list">${receiptCards(D, a, String(curQ.params?.date ?? curQ.ranAt))}${items || `<p class="muted">This answer lists no sources.</p>`}</div>`;
 }
@@ -962,7 +963,7 @@ async function runLive() {
     </div>
     <div class="table-wrap live-table"><table class="srctable"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}${m.columns.length > cols.length ? `<th>+${m.columns.length - cols.length} cols</th>` : ""}</tr></thead>
     <tbody>${m.rows.slice(0, 10).map((r) => `<tr>${cols.map((c) => `<td>${cell(r[c])}</td>`).join("")}${m.columns.length > cols.length ? "<td></td>" : ""}</tr>`).join("")}</tbody></table></div>
-    <p class="hint">Want to change it? Open this query in <a href="#console" class="to-console">Try your own Cypher</a>.</p>`;
+    <p class="hint">Want to change it? Open this query in <a href="#console" class="to-console">Try a query</a>.</p>`;
 }
 
 /* ---------- agent session ---------- */

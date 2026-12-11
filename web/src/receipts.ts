@@ -30,7 +30,7 @@ export function excludedReceipts(D: Data, date: string): Verification[] {
 export function exclusionNotice(D: Data, date: string): string {
   const excluded = excludedReceipts(D, date);
   return `<details class="excluded-events"><summary>Excluded after re-check: ${excluded.length} event${excluded.length === 1 ? "" : "s"} · see stored facts</summary>
-    <p>Latest changed or unreachable receipts exclude events from Tonight, course extensions and every evening-walk stop, including the start. Unchecked listings remain candidates; check official sources before going.</p>
+    <p>Latest changed or unreachable receipts exclude events from Tonight, course extensions and every evening-walk stop, including the start. Listings without a later check can still appear; confirm them at the official source before going.</p>
     ${excluded.map(v => {
       const fact = D.nodeById.get(v.factId);
       return `<article class="verification ${esc(v.outcome)}"><b>${esc(fact ? names(fact).en : v.factId)}</b>
@@ -46,11 +46,11 @@ export function changedWarning(D: Data, answer: Answer, date: string) {
 export function receiptCards(D: Data, answer: Answer, date: string) {
   const receipts = latestReceipts(D, answer, date);
   if (!receipts.length) return "";
-  return `<h4>Latest re-check per fact</h4>${receipts.map(v => {
+  return `<h4>Latest official-page checks</h4>${receipts.map(v => {
     const fact = D.nodeById.get(v.factId);
     return `<article class="verification ${esc(v.outcome)}"><div><b>${esc(v.outcome)}${v.outcome === "confirmed" ? " · title & dates only" : ""}</b> · ${esc(fact ? names(fact).en : v.factId)}</div>
       <div class="verification-meta">${esc(v.checkedAt)} · checker: ${esc(v.checker)} · ${esc(v.method ?? "")}</div>
-      <div class="verification-scope">Fields checked: ${esc(v.fieldsChecked || "scope not recorded")}. Schedule, fee, location and opening hours were not re-checked; source retrieval dates remain unchanged.</div>
+      <div class="verification-scope">Fields checked: ${esc(v.fieldsChecked || "scope not recorded")}. This check does not cover the schedule, fee, location or opening hours. The original source retrieval date stays unchanged.</div>
       <p>${esc(v.note)}</p><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">Official source ↗</a>${linkNote(v.url)}</article>`;
   }).join("")}`;
 }

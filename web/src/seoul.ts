@@ -13,22 +13,22 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
   const panel = root.querySelector<HTMLElement>("#seoul-dataset")!;
   const demo = root.querySelector<HTMLElement>("#demo-dataset")!;
   const tabs = root.querySelector<HTMLElement>(".topbar .tabs")!;
-  panel.innerHTML = `<h1>All of Seoul</h1>
+  panel.innerHTML = `<h1>Find an evening across Seoul</h1>
     <p class="seoul-banner" role="status">Loading Seoul public data…</p>
     <div class="seoul-controls">
-      <button class="btn seoul-query" data-query="0">Tonight</button>
-      <button class="btn seoul-query" data-query="1">Around Hongdae</button>
-      <button class="btn" disabled>Re-check receipts · Demo only</button>
-      <label>Date <input class="seoul-date" type="date" value="2026-12-11" max="2026-12-11" required></label>
-      <button class="btn seoul-verify">Verify Seoul query parity</button>
+      <button class="btn seoul-query" data-query="0">Find a free evening</button>
+      <button class="btn seoul-query" data-query="1">Explore around Hongdae</button>
+      <button class="btn" disabled>Official-page re-checks · Demo only</button>
+      <label>Listing date <input class="seoul-date" type="date" value="2026-12-11" max="2026-12-11" required></label>
+      <button class="btn seoul-verify">Compare browser and saved results</button>
     </div>
-    <p class="hint">Free evening listings and restaurants licensed 30+ years ago, within 10 estimated walking minutes.
-    Hongdae searches within 2 km of the station. This subset supports dates through 2026-12-11.
-    Distances are straight-line estimates; opening hours and continuous operation are unknown.</p>
+    <p class="hint">Choose a date to find free evening listings paired with restaurants licensed at least 30 years ago, within a 10-minute estimated walk.
+    Hongdae covers a 2 km radius around the station. Dates are supported through December 11, 2026.
+    Walks use straight-line distances. Check opening hours before visiting; an old licence does not establish continuous operation.</p>
     <div class="seoul-verdict" role="status" aria-live="polite"></div>
     <div class="seoul-status" role="status" aria-live="polite"></div>
     <ol class="seoul-answers"></ol>
-    <details class="seoul-cypher"><summary>Cypher and parameters</summary><pre class="cypher"><code></code></pre><pre class="seoul-params"></pre></details>`;
+    <details class="seoul-cypher"><summary>See the query and its parameters</summary><pre class="cypher"><code></code></pre><pre class="seoul-params"></pre></details>`;
   const banner = panel.querySelector<HTMLElement>(".seoul-banner")!;
   const status = panel.querySelector<HTMLElement>(".seoul-status")!;
   const answers = panel.querySelector<HTMLElement>(".seoul-answers")!;
@@ -45,7 +45,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       const [response, queries] = await Promise.all([fetch("./data/seoul/subset.manifest.json"), queryExports("seoul")]);
       if (!response.ok) throw new Error(`Seoul manifest unavailable (HTTP ${response.status})`);
       const manifest: SubsetManifest = await response.json();
-      banner.textContent = `All of Seoul: ${manifest.counts.byLabel.Event} events, ${manifest.counts.byLabel.Restaurant} long-running restaurants near them (public data, 2026-12-12). No re-check receipts here.`;
+      banner.textContent = `Explore ${manifest.counts.byLabel.Event} event listings and ${manifest.counts.byLabel.Restaurant} nearby restaurants from Seoul public data, prepared December 12, 2026. This browser subset has no later official-page checks; use Demo to see those receipts.`;
       date.max = manifest.rules.exactForDatesUpTo;
       return queries;
     })();
@@ -69,8 +69,8 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       <p class="seoul-pair">→ <b>${esc(r.restaurantKo)}</b> · ${esc(r.restaurant)} <abbr class="mt" title="Romanized from Korean by Golmok">ROM</abbr><br>
       <b>${esc(r.meters)} m</b> · ${esc(r.walkMin)} min estimated walk · licensed ${esc(r.licensedSince)} (${esc(r.years)} years)</p>
       <p class="hint">${source(r.eventSource, "Event public record", r.eventRetrievedOn)}<br>${source(r.placeSource, "Restaurant licence record", r.placeRetrievedOn)}</p>
-      <p class="hint">Public listing only. No re-check receipts; confirm the listing and opening hours before visiting.</p>
-    </li>`).join("") : '<li>No matching listings for this date within the walk and licence limits.</li>';
+      <p class="hint">Check the linked listing and restaurant hours before visiting. Source pages may be in Korean.</p>
+    </li>`).join("") : '<li>No event-and-restaurant pairs match this date, walk limit and restaurant licence age. Try another date or the other search.</li>';
   };
   async function run(index: number) {
     if (busy) return;
@@ -95,7 +95,7 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
       status.textContent = `${index === 1 ? "Around Hongdae" : "Tonight"}: ${result.totalRows} rows · ${date.value} · ${((performance.now() - start) / 1000).toFixed(2)} s including load · ${(result.engineMs ?? result.wallMs).toFixed(1)} ms in Relate WASM`;
     } catch (e) {
       status.dataset.state = "failed";
-      status.textContent = `Could not run All of Seoul: ${(e as Error).message}`;
+      status.textContent = `Could not load these Seoul results: ${(e as Error).message}`;
     } finally { lock(false); }
   }
   verify.onclick = async () => {
@@ -113,10 +113,10 @@ export function mountDatasets(root: HTMLElement, resizeDemo: () => void) {
         results.push(`${q.file}: ${result.totalRows} identical rows`);
       }
       verdict.dataset.state = "passed";
-      verdict.textContent = `Verified All of Seoul: ${results.join("; ")}. Query parity only; this does not verify current availability.`;
+      verdict.textContent = `Browser results match the saved export: ${results.join("; ")}. This checks matching query results, not whether a place is open or an event is available.`;
     } catch (e) {
       verdict.dataset.state = "failed";
-      verdict.textContent = `Seoul verification failed: ${(e as Error).message}`;
+      verdict.textContent = `Could not confirm matching query results: ${(e as Error).message}`;
     } finally { lock(false); }
   };
   queryButtons.forEach((b, i) => b.onclick = () => void run(i));
