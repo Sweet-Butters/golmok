@@ -17,7 +17,8 @@ interface Ex { id: string; label: string; hint: string; query: string; params?: 
 export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameHtml: (n: GNode) => string) {
   const examples: Ex[] = [
     ...D.questions.questions.map((q, i) => ({
-      id: q.id, label: `${i + 1}. ${q.title}`, hint: `fixed question: ${q.questionEn}`, query: q.cypher.trim(), params: q.params as Record<string, unknown>,
+      // the exact exported query text (questions[].cypher), so a chip and its question card can never drift apart
+      id: q.id, label: `${i + 1}. ${q.title}`, hint: `the same query as question ${i + 1}: ${q.questionEn}`, query: q.cypher.trim(), params: q.params as Record<string, unknown>,
     })),
     ...EXAMPLES.filter((e) => (!e.needsVectors || D.hasVectors) && !D.questions.questions.some((q) => q.id === e.id)),
   ];
@@ -53,7 +54,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
   const out = root.querySelector<HTMLElement>(".cx-out")!;
   const runBtn = root.querySelector<HTMLButtonElement>(".cx-run")!;
   const dateIn = root.querySelector<HTMLInputElement>(".cx-date")!;
-  let cur: Ex = examples.find((e) => e.id === "multihop") ?? examples[0];
+  let cur: Ex = examples[0];
   let rg: ResultGraph | null = null;
 
   const paint = () => {
@@ -145,6 +146,39 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     return { nodes: [...nodes.values()], edges: [...edges.values()], paths: [...paths.values()] };
   };
 
+  /** Before the first run: the exported result of a fixed question (from data/golmok.rl via the CLI), so the panel is never empty. */
+  function showExported(e: Ex) {
+    const q = D.questions.questions.find((x) => x.id === e.id);
+    if (!q) return;
+    status.hidden = false;
+    status.className = "cx-status ok";
+    status.innerHTML = `<b>${q.answers.length}</b> row${q.answers.length === 1 ? "" : "s"} · <b>${q.elapsedMs}</b> ms <span class="muted">· exported result of this query on <span class="mono">${esc(D.meta.storePath)}</span> (Relate CLI). Press <b>▶ Run</b> to run it live in your browser, or edit it first.</span>`;
+    out.hidden = false;
+    const pathCell = (ids: string[]) => `<span class="cx-path">${ids.map((id) => D.nodeById.get(id)).filter((n): n is GNode => !!n && n.label !== "Source")
+      .map((n) => `<span class="cx-node" style="--c:${colorOf(n.label)}"><i>${esc(n.label)}</i>${nameHtml(n)}</span>`).join(`<span class="arrow">→</span>`)}</span>`;
+    root.querySelector(".cx-table")!.innerHTML = q.answers.length
+      ? `<table class="srctable"><thead><tr><th>#</th><th>path</th><th>receipts</th></tr></thead><tbody>${q.answers
+          .map((a) => `<tr><td class="num">${a.rank}</td><td>${pathCell(a.path.nodeIds)}</td><td class="num">${a.sources.length}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="muted cx-empty">No rows for this question on the demo date.</p>`;
+    const nodes = new Map<string, ResultEls["nodes"][number]>();
+    const edges = new Map<string, ResultEls["edges"][number]>();
+    const paths: string[][] = [];
+    for (const a of q.answers) {
+      for (const id of a.path.nodeIds) { const n = D.nodeById.get(id); if (n && !nodes.has(id)) { const nm = names(n); nodes.set(id, { id, label: n.label, name: nm.en, ko: nm.ko }); } }
+      for (const id of a.path.edgeIds) { const x = D.edgeById.get(id); if (x && nodes.has(x.source) && nodes.has(x.target)) edges.set(id, { id, type: x.type, source: x.source, target: x.target, hop: hopText(x) }); }
+      paths.push(a.path.nodeIds.filter((id) => nodes.has(id)));
+    }
+    const gb = root.querySelector<HTMLElement>(".cx-graphbox")!;
+    gb.hidden = !nodes.size;
+    out.classList.toggle("nograph", !nodes.size);
+    if (nodes.size) {
+      rg ??= new ResultGraph(root.querySelector<HTMLElement>(".cx-graph")!);
+      rg.show({ nodes: [...nodes.values()], edges: [...edges.values()], paths });
+      root.querySelector(".cx-ghead")!.textContent = `Exported answer paths · ${nodes.size} nodes, ${edges.size} relationships`;
+    }
+  }
+  showExported(cur);
+
   let seq = 0;
   async function run() {
     const my = ++seq;
@@ -166,7 +200,8 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     if (m.type === "error" || m.error) {
       const msg = m.type === "error" ? m.message : m.error!;
       status.className = "cx-status err";
-      status.innerHTML = `<b>Query failed.</b> <span class="muted">Relate's message:</span><pre class="json">${esc(msg)}</pre>${/read access mode|read-only/i.test(msg) ? "" : `<span class="muted">Tip: labels are Event, Venue, Place (also :Restaurant / :Attraction), Source, Course, Area, District, Kind, Heritage. Dates are Cypher dates: compare with <code>date($date)</code>.</span>`}`;
+      const ours = /^This console is read-only|^vectors\.json is not available/.test(msg);
+      status.innerHTML = `<b>Query failed.</b> <span class="muted">${ours ? "Console:" : "Relate's message:"}</span><pre class="json">${esc(msg)}</pre>${/read access mode|read-only/i.test(msg) ? "" : `<span class="muted">Tip: labels are Event, Venue, Place (also :Restaurant / :Attraction), Source, Course, Area, District, Kind, Heritage. Dates are Cypher dates: compare with <code>date($date)</code>.</span>`}`;
       out.hidden = true;
       return;
     }

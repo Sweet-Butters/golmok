@@ -14,22 +14,25 @@ export interface Example {
 
 export const EXAMPLES: Example[] = [
   {
-    id: "multihop",
-    label: "Multi-hop path",
-    hint: "variable-length path: course stop → past event → 1–2 SIMILAR_TO hops → event on $date → old restaurant",
-    query: `// Variable-length path (Cypher 25 quantified path pattern).
-// Start at a walking-course stop, go back to an event once held next to it,
-// follow 1-2 SIMILAR_TO hops to an event that is on $date, then walk to a
-// restaurant open 30+ years next to that event. One pattern, up to 6 hops.
-MATCH p = (c:Course)-[:HAS_STOP]->(:Place)<-[:NEAR]-(:Event)
-          (()-[:SIMILAR_TO]->()){1,2}
-          (e:Event)-[n:NEAR]->(r:Restaurant)
-WHERE e.startDate <= date($date) AND e.endDate >= date($date)
-  AND r.yearsInBusiness >= 30 AND n.walkMin <= 10
-WITH c, e, r, n, collect(p)[0] AS p   // one path per (course, event, restaurant)
-RETURN p, c.name AS course, e.name AS event, r.name AS restaurant, n.walkMin AS walkMin
-ORDER BY walkMin
-LIMIT 5`,
+    id: "walk_between",
+    label: "Walk A → B (shortest)",
+    hint: "SHORTEST path over NEAR walks: from one old restaurant to another, only through events that are on the evening of $date, each walk 10 minutes or less, with the receipts of every stop",
+    params: { from: "cheongsongok-namdaemun", to: "nampo-myeonok-euljiro" },
+    query: `// Shortest walk between two decades-old restaurants ($from → $to), stepping only through
+// events that are on that evening ($date, by their own weekly schedule) and walks of 10 min or less.
+// Cypher 25 SHORTEST + quantified path pattern: the per-hop rule sits inside the pattern.
+// Try other ids, e.g. $to = 'myeongdonggyoja-myeongdong' or 'hadongkwan-myeongdong'.
+WITH date($date) AS day
+MATCH p = SHORTEST 1 (a:Place {id: $from})
+      ((x)-[n:NEAR]-(y) WHERE n.walkMin <= 10
+         AND (y:Place OR (y.startDate <= day AND day <= y.endDate
+                          AND split(y.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'))){1,4}
+      (b:Place {id: $to})
+RETURN p, [x IN nodes(p) | x.name] AS stops,
+       [r IN relationships(p) | r.walkMin] AS legMinutes,
+       reduce(m = 0, r IN relationships(p) | m + r.walkMin) AS walkMin,
+       [x IN nodes(p) | COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)
+                                  RETURN s.publisher + ' · ' + toString(sf.retrievedOn) }] AS receipts`,
   },
   {
     id: "keyword",
