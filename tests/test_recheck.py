@@ -317,6 +317,43 @@ FACTS_BASELINE_REV = "052f5bc"
 
 
 class CommittedStoreTests(unittest.TestCase):
+    def test_receipts_change_routes_without_changing_facts(self):
+        from golmok.db import default_params, read_query, rows, statement
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "routing.rl"
+            shutil.copyfile(DB, path)
+            c = relate.connect(str(path))
+            try:
+                before = fact_fingerprint(c)
+                def query(name, **params):
+                    return rows(c, statement(read_query(name)), {**default_params(name), **params})
+                walk = query("05_walk_chain.cypher")
+                market = next(r for r in walk if r["eventId"] == "seoul-159960")
+                self.assertEqual((market["legs"], market["walkMin"]), (2, 28))
+                self.assertIn("seoul-159958", market["nodeIds"])
+                self.assertFalse(any("seoul-157652" in r["nodeIds"] for r in walk))
+                self.assertNotIn("seoul-157652", [r["eventId"] for r in query("01_tonight.cypher")])
+                # A later confirmed receipt restores eligibility; a future receipt is invisible.
+                fact = {**EVENT, "id": "seoul-157652"}
+                for outcome, stamp, minutes in [("confirmed", "2026-12-11T20:00:00+09:00", 23),
+                                                ("unreachable", "2026-12-12T20:00:00+09:00", 23),
+                                                ("unreachable", "2026-12-11T21:00:00+09:00", 28)]:
+                    write_verification(c, make_record(fact, Fetched("https://example.org", 200), outcome,
+                                                     "offline eligibility regression", checked_at=stamp))
+                    market = next(r for r in query("05_walk_chain.cypher") if r["eventId"] == "seoul-159960")
+                    self.assertEqual(market["walkMin"], minutes)
+                self.assertEqual(query("05_walk_chain.cypher", eventId="seoul-157652"), [])
+                # Course extensions apply the same policy, even when the excluded event is not the concert.
+                extended = query("02_extend_course.cypher")
+                event_id = extended[0]["eventId"]
+                write_verification(c, make_record({**EVENT, "id": event_id}, Fetched("https://example.org", 503),
+                                                 "unreachable", "offline course regression",
+                                                 checked_at="2026-12-11T22:00:00+09:00"))
+                self.assertNotIn(event_id, [r["eventId"] for r in query("02_extend_course.cypher")])
+                self.assertEqual(fact_fingerprint(c), before)
+            finally:
+                c.close()
+
     def test_committed_receipts_never_changed_a_fact(self):
         """The facts in the working store equal the facts in the last built store: receipts only added nodes."""
         from golmok.recheck import facts_check

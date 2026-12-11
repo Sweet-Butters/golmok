@@ -5,12 +5,14 @@ import re
 
 from .common import AS_OF
 from .db import open_read_only, rows
+from .eligibility import EXCLUDED_EVENTS
 
-ASK_CYPHER = """
+ASK_CYPHER = "WITH date($d) AS day\nWITH day, " + EXCLUDED_EVENTS + " AS excluded\n" + """
 MATCH (e:Event)
   SEARCH e IN (VECTOR INDEX event_embedding FOR $q
                WHERE e.startDate <= date($d) AND e.endDate >= date($d) %s
                LIMIT $k) SCORE AS score
+WITH e, score, excluded WHERE NOT e.id IN excluded
 MATCH (e)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(dist:District)
 MATCH (e)-[esf:SOURCED_FROM]->(es:Source)
 OPTIONAL CALL (e) {

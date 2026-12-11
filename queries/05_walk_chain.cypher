@@ -1,3 +1,4 @@
+// Recommendation policy: latest changed/unreachable receipts exclude events; original facts stay unchanged.
 // queries/05_walk_chain.cypher
 // Evening walk: from one event ($eventId), hop on foot through restaurants licensed 30+ years before $date
 // to other events that are still on in the evening of $date. One leg = Event -NEAR-> Restaurant <-NEAR- Event,
@@ -10,11 +11,21 @@
 // event-place-event table with a visited list, a depth bound and a schedule check on every step, then a join
 // to sources for every hop.
 WITH date($date) AS day
+WITH day, COLLECT {
+  MATCH (cv:Verification)-[:VERIFIES]->(fact:Event)
+  WHERE cv.checkedOn <= day
+  WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
+  WITH fact, collect(cv)[0] AS latest
+  WHERE latest.outcome IN ['changed', 'unreachable']
+  RETURN fact.id
+} AS excluded
 MATCH (start:Event {id: $eventId})
+WHERE NOT start.id IN excluded
 MATCH p = (start)
       ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)
          WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin
            AND duration.between(r.licensedSince, day).years >= 30
+           AND NOT b.id IN excluded
            AND b.startDate <= day AND day <= b.endDate
            AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'
            AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'
@@ -37,7 +48,7 @@ RETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedu
                               ORDER BY s.id LIMIT 5 },
           lastCheck: COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(x) WHERE cv.checkedOn <= day
                                RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt),
-                                       checker: cv.checker, note: cv.note, url: cv.url}
-                               ORDER BY cv.checkedAt DESC LIMIT 1 }}] AS hops
+                                       checker: cv.checker, note: cv.note, url: cv.url, fieldsChecked: cv.fieldsChecked}
+                               ORDER BY cv.checkedAt DESC, cv.id DESC LIMIT 1 }}] AS hops
 ORDER BY legs, walkMin, eventId
 LIMIT 8;

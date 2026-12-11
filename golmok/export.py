@@ -103,7 +103,7 @@ def _src(url, publisher, retrieved, fields=None, **extra):
 def _check(c: dict, fact_node: str) -> dict:
     """One re-check receipt (a Verification) in the shape of questions.json `verifications[]`."""
     out = {"id": c.get("id") or c.get("verificationId"), "factId": fact_node, "outcome": c["outcome"],
-           "checkedAt": c["checkedAt"], "checker": c.get("checker"), "note": c.get("note"), "url": c.get("url")}
+           "fieldsChecked": c.get("fieldsChecked"), "checkedAt": c["checkedAt"], "checker": c.get("checker"), "note": c.get("note"), "url": c.get("url")}
     if c.get("httpStatus") is not None:
         out["httpStatus"] = c["httpStatus"]
     return out
@@ -164,6 +164,8 @@ def q_extend(res: list[dict]) -> list[dict]:
                              "computed": "point.distance at query time (no stored edge)"},
                     "score": round(1 - r["meters"] / EXTEND_MAX_METERS, 3), "path": {"nodeIds": nodes, "edgeIds": edges},
                     "sources": [_src(r["source"], r["publisher"], r["retrievedOn"], r["fields"], forNode=now)]})
+        if r.get("eventCheck"):
+            out[-1]["verifications"] = [_check(c, now) for c in r["eventCheck"]]
     return out
 
 

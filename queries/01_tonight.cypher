@@ -1,3 +1,4 @@
+// Recommendation policy: latest changed/unreachable receipts exclude events; original facts stay unchanged.
 // queries/01_tonight.cypher
 // Tonight: free events on the evening of $date (e.g. "2026-12-11"), checked against each event's own
 // weekly schedule, plus the nearest restaurants licensed 30+ years before $date within a 10-minute walk,
@@ -7,8 +8,16 @@
 // eventCheck: the latest re-check receipt of the event on or before $date (a Verification written by
 // `python -m golmok recheck` or the verifier agent), or [] when it was never re-checked.
 WITH date($date) AS day
+WITH day, COLLECT {
+  MATCH (cv:Verification)-[:VERIFIES]->(fact:Event)
+  WHERE cv.checkedOn <= day
+  WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
+  WITH fact, collect(cv)[0] AS latest
+  WHERE latest.outcome IN ['changed', 'unreachable']
+  RETURN fact.id
+} AS excluded
 MATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)
-WHERE e.free AND e.startDate <= day AND day <= e.endDate
+WHERE NOT e.id IN excluded AND e.free AND e.startDate <= day AND day <= e.endDate
 WITH day, k, e, v, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime
 WHERE lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')
 MATCH (e)-[n:NEAR]->(p:Restaurant)
@@ -33,7 +42,7 @@ RETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,
        toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields,
        COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(e) WHERE cv.checkedOn <= day
                  RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt), checker: cv.checker,
-                         httpStatus: cv.httpStatus, note: cv.note, url: cv.url}
-                 ORDER BY cv.checkedAt DESC LIMIT 1 } AS eventCheck
+                         httpStatus: cv.httpStatus, note: cv.note, url: cv.url, fieldsChecked: cv.fieldsChecked}
+                 ORDER BY cv.checkedAt DESC, cv.id DESC LIMIT 1 } AS eventCheck
 ORDER BY closest, eventId, meters
 LIMIT 10;

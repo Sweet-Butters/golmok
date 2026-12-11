@@ -9,9 +9,9 @@ WHERE v.checkedOn <= day
 MATCH (v)-[u:USED_SOURCE]->(s:Source)
 OPTIONAL MATCH (f)-[sf:SOURCED_FROM]->(s)
 RETURN v.id AS verificationId, toString(v.checkedAt) AS checkedAt, v.checker AS checker, v.outcome AS outcome,
-       v.httpStatus AS httpStatus, v.method AS method, v.note AS note,
+       v.httpStatus AS httpStatus, v.method AS method, v.note AS note, v.fieldsChecked AS fieldsChecked,
        labels(f)[0] AS factLabel, f.id AS factId, f.name AS factName, f.nameKo AS factNameKo,
        toString(f.startDate) + '~' + toString(f.endDate) AS storedDates,
        u.url AS checkedUrl, s.id AS sourceId, s.publisher AS source, toString(sf.retrievedOn) AS retrievedOn
-ORDER BY checkedAt DESC, factId
+ORDER BY checkedAt DESC, verificationId DESC, factId
 LIMIT 20;
