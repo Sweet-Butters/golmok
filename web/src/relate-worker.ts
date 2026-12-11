@@ -31,7 +31,7 @@ interface Ready {
 let ready: Promise<Ready> | null = null;
 const post = (m: WorkerOut) => (self as unknown as Worker).postMessage(m);
 
-function boot(id: number, graphUrl: string, vectorsUrl?: string | null) {
+function boot(id: number, graphUrl: string) {
   ready ??= (async () => {
     post({ type: "progress", id, text: "Loading the Relate WASM engine…" });
     let t = performance.now();
@@ -43,23 +43,30 @@ function boot(id: number, graphUrl: string, vectorsUrl?: string | null) {
     t = performance.now();
     const counts = loadGraph(db, g);
     addSearchIndexes(db);
-    let vectors: Ready["vectors"] = null;
-    if (vectorsUrl) {
-      try {
-        const res = await fetch(vectorsUrl);
-        if (res.ok) {
-          post({ type: "progress", id, text: "Loading stored embeddings (vectors.json)…" });
-          vectors = loadVectors(db, (await res.json()) as VectorFile);
-        }
-      } catch { /* vectors are optional: the vector example stays hidden */ }
-    }
     const loadMs = performance.now() - t;
     const env = JSON.parse(db.execute("MATCH (n) RETURN id(n) AS i, n.gid AS g"));
     const gidOf = new Map<number, string>((env.rows ?? []).map((r: { i: number; g: string }) => [r.i, r.g]));
-    return { db, initMs, loadMs, counts, gidOf, vectors };
+    return { db, initMs, loadMs, counts, gidOf, vectors: null };
   })();
   ready.catch(() => (ready = null));
   return ready;
+}
+
+/** Stored embeddings (vectors.json), fetched once and only for the first query that uses vector SEARCH. */
+let vecReady: Promise<Ready["vectors"]> | null = null;
+function bootVectors(id: number, R: Ready, vectorsUrl: string) {
+  vecReady ??= (async () => {
+    post({ type: "progress", id, text: "Loading stored embeddings (vectors.json)…" });
+    const res = await fetch(vectorsUrl);
+    if (!res.ok) throw new Error(`vectors.json is not available (HTTP ${res.status}), so vector SEARCH cannot run in the browser`);
+    const t = performance.now();
+    const v = loadVectors(R.db, (await res.json()) as VectorFile);
+    R.loadMs += performance.now() - t;
+    R.vectors = v;
+    return v;
+  })();
+  vecReady.catch(() => (vecReady = null));
+  return vecReady;
 }
 
 /** Strip comments and string literals, then look for clauses that write. The engine's read mode is the real guard. */
@@ -105,7 +112,8 @@ self.onmessage = async (ev: MessageEvent<WorkerIn>) => {
         return;
       }
     }
-    const R = await boot(m.id, m.graphUrl, m.vectorsUrl);
+    const R = await boot(m.id, m.graphUrl);
+    if (m.vectorsUrl) await bootVectors(m.id, R, m.vectorsUrl);
     post({ type: "progress", id: m.id, text: "Running the Cypher…" });
     R.db.setStatementTimeout(m.console ? 10_000 : 0);
     const t = performance.now();

@@ -114,7 +114,7 @@ export interface Data {
   meta: Meta;
   session: Session | null;
   bench: Bench | null;
-  /** web/public/data/vectors.json is present (optional; enables the vector SEARCH example) */
+  /** the store has a vector index (meta.indexes), so the vector SEARCH example is offered; vectors.json loads lazily */
   hasVectors: boolean;
   nodeById: Map<string, GNode>;
   edgeById: Map<string, GEdge>;
@@ -139,9 +139,9 @@ export async function loadData(): Promise<Data> {
     getJson<Bench>("bench.json", true).catch(() => null),
   ]);
   const g = graph!;
-  const hasVectors = await fetch("./data/vectors.json", { method: "HEAD", cache: "no-cache" })
-    .then((r) => r.ok && /json/.test(r.headers.get("content-type") ?? ""))
-    .catch(() => false);
+  // No request for vectors.json at load time (it is ~0.9 MB): the core's meta.json says whether the store has a
+  // vector index, and the worker fetches the stored embeddings only when a query uses vector SEARCH.
+  const hasVectors = (meta!.indexes ?? []).some((i) => i.kind === "vector");
   return {
     hasVectors,
     graph: g,

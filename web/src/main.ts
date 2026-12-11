@@ -6,7 +6,7 @@ import {
 import { highlightCypher } from "./cypher";
 import { GraphView } from "./graph";
 import { MapView } from "./map";
-import { runRelate, setVectors } from "./engine";
+import { runRelate } from "./engine";
 import { mountConsole } from "./console";
 
 const app = document.getElementById("app")!;
@@ -905,7 +905,6 @@ async function main() {
   }
   const hp = new URLSearchParams(location.hash.slice(1));
   curQ = D.questions.questions.find((q) => q.id === hp.get("q")) ?? D.questions.questions[0];
-  setVectors(D.hasVectors);
   shell();
   renderCoverage();
   renderBench();

@@ -8,11 +8,10 @@ type Req = Omit<WorkerIn, "type" | "id" | "graphUrl" | "vectorsUrl">;
 
 let worker: Worker | null = null;
 let seq = 0;
-let withVectors = false;
 const pending = new Map<number, { progress: (t: string) => void; done: (m: RunResult | RunError) => void }>();
 
-/** Call once at start-up: whether web/public/data/vectors.json exists. */
-export function setVectors(on: boolean) { withVectors = on; }
+/** Only queries that use the stored embeddings need vectors.json (~0.9 MB); everything else never fetches it. */
+export const needsVectors = (query: string) => /\bVECTOR\s+INDEX\b|\.embedding\b|_embedding\b/i.test(query.replace(/\/\/[^\n]*/g, ""));
 
 export function runRelate(req: Req, progress: (t: string) => void = () => {}): Promise<RunResult | RunError> {
   if (!worker) {
@@ -39,7 +38,7 @@ export function runRelate(req: Req, progress: (t: string) => void = () => {}): P
     worker!.postMessage({
       type: "run", id, ...req,
       graphUrl: new URL("./data/graph.json", base).href,
-      vectorsUrl: withVectors ? new URL("./data/vectors.json", base).href : null,
+      vectorsUrl: needsVectors(req.query) ? new URL("./data/vectors.json", base).href : null,
     } satisfies WorkerIn);
   });
 }
