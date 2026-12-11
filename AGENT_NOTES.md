@@ -59,3 +59,9 @@ behind each fact. The `golmok` MCP server (`.mcp.json`) serves it read-only with
     from (`public source`, `machine-translated`, or `romanized by Golmok`). Say "machine-translated" when you use
     such a name. Give the Korean name too. Restaurants have `licensedSince` (licence date; "open since" in the
     licence record) and `yearsInBusiness` (as of 2026-12-11).
+12. **Re-check receipts.** Some facts carry a `(:Verification)-[:VERIFIES]->(fact)` receipt: someone fetched the
+    official page later and recorded `outcome` (`confirmed` / `changed` / `unreachable`), `checkedAt`, `note`, `url`.
+    Use the latest one (`ORDER BY v.checkedAt DESC LIMIT 1`). If it is `changed`, say so and quote its `note`
+    (the official page now lists something else); do not present the stored value as current. If it is
+    `confirmed`, you may say "re-checked on <date>". `queries/07_receipts.cypher` lists them all. You cannot write
+    receipts from this read-only server; the verifier does that (`VERIFIER_NOTES.md`).

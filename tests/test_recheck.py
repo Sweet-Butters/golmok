@@ -67,9 +67,15 @@ class FakeFetcher(Fetcher):
         return Fetched(url, 200, page(f["nameKo"], dates))
 
 
-def store_copy(tmp: str) -> Path:
-    p = Path(tmp) / "golmok.rl"
+def store_copy(tmp: str, name: str = "golmok.rl") -> Path:
+    """A temporary copy of the committed store with its receipts removed (the tests count receipts from zero)."""
+    p = Path(tmp) / name
     shutil.copyfile(DB, p)
+    c = relate.connect(str(p))
+    try:
+        c.execute("MATCH (v:Verification) DETACH DELETE v")
+    finally:
+        c.close()
     return p
 
 
@@ -227,8 +233,7 @@ class RecheckTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             old = store_copy(d)
             self.run_recheck(old, {}, ids=["seoul-159756"])
-            new = Path(d) / "new.rl"
-            shutil.copyfile(DB, new)
+            new = store_copy(d, "new.rl")
             c = relate.connect(str(new))
             try:
                 self.assertEqual(copy_receipts(old, c), {"copied": 1, "skipped": 0})

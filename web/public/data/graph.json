@@ -33811,5 +33811,267 @@
     "retrievedOn": "2026-09-12"
    }
   }
- ]
+ ],
+ "verifications": {
+  "nodes": [
+   {
+    "id": "Verification:ver_f95c20ef178b",
+    "label": "Verification",
+    "name": "ver_f95c20ef178b",
+    "props": {
+     "checkedAt": "2026-12-11T15:20:54+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "script",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "http-get official page (robots.txt honoured)",
+     "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+     "outcome": "changed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+    }
+   },
+   {
+    "id": "Verification:ver_7c54b4e42ec7",
+    "label": "Verification",
+    "name": "ver_7c54b4e42ec7",
+    "props": {
+     "checkedAt": "2026-12-11T15:20:56+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "script",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "http-get official page (robots.txt honoured)",
+     "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+    }
+   },
+   {
+    "id": "Verification:ver_a8465f030367",
+    "label": "Verification",
+    "name": "ver_a8465f030367",
+    "props": {
+     "checkedAt": "2026-12-11T15:20:58+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "script",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "http-get official page (robots.txt honoured)",
+     "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+    }
+   },
+   {
+    "id": "Verification:ver_8fc81fc0c0e8",
+    "label": "Verification",
+    "name": "ver_8fc81fc0c0e8",
+    "props": {
+     "checkedAt": "2026-12-11T15:21:02+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "script",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "http-get official page (robots.txt honoured)",
+     "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009"
+    }
+   },
+   {
+    "id": "Verification:ver_398233bd3aee",
+    "label": "Verification",
+    "name": "ver_398233bd3aee",
+    "props": {
+     "checkedAt": "2026-12-11T15:21:04+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "script",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "http-get official page (robots.txt honoured)",
+     "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+    }
+   },
+   {
+    "id": "Verification:ver_agent_seoul-156491",
+    "label": "Verification",
+    "name": "ver_agent_seoul-156491",
+    "props": {
+     "checkedAt": "2026-12-11T15:22:38+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "agent",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "golmok probe (http-get, robots.txt honoured)",
+     "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009"
+    }
+   },
+   {
+    "id": "Verification:ver_agent_seoul-158568",
+    "label": "Verification",
+    "name": "ver_agent_seoul-158568",
+    "props": {
+     "checkedAt": "2026-12-11T15:22:40+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "agent",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "golmok probe (http-get, robots.txt honoured)",
+     "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010"
+    }
+   },
+   {
+    "id": "Verification:ver_agent_seoul-159624",
+    "label": "Verification",
+    "name": "ver_agent_seoul-159624",
+    "props": {
+     "checkedAt": "2026-12-11T15:22:43+09:00",
+     "checkedOn": "2026-12-11",
+     "checker": "agent",
+     "fieldsChecked": "nameKo, startDate, endDate",
+     "httpStatus": 200,
+     "method": "golmok probe (http-get, robots.txt honoured)",
+     "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+     "outcome": "confirmed",
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009"
+    }
+   }
+  ],
+  "edges": [
+   {
+    "id": "USED_SOURCE:Verification:ver_398233bd3aee->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_398233bd3aee",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_7c54b4e42ec7->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_7c54b4e42ec7",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_8fc81fc0c0e8->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_8fc81fc0c0e8",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_a8465f030367->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_a8465f030367",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_agent_seoul-156491->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_agent_seoul-156491",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_agent_seoul-158568->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_agent_seoul-158568",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_agent_seoul-159624->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_agent_seoul-159624",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009"
+    }
+   },
+   {
+    "id": "USED_SOURCE:Verification:ver_f95c20ef178b->Source:s_5b784e0d",
+    "type": "USED_SOURCE",
+    "source": "Verification:ver_f95c20ef178b",
+    "target": "Source:s_5b784e0d",
+    "props": {
+     "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+    }
+   },
+   {
+    "id": "VERIFIES:Verification:ver_398233bd3aee->Event:seoul-159960",
+    "type": "VERIFIES",
+    "source": "Verification:ver_398233bd3aee",
+    "target": "Event:seoul-159960",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_7c54b4e42ec7->Event:seoul-159756",
+    "type": "VERIFIES",
+    "source": "Verification:ver_7c54b4e42ec7",
+    "target": "Event:seoul-159756",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_8fc81fc0c0e8->Event:seoul-158657",
+    "type": "VERIFIES",
+    "source": "Verification:ver_8fc81fc0c0e8",
+    "target": "Event:seoul-158657",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_a8465f030367->Event:seoul-159958",
+    "type": "VERIFIES",
+    "source": "Verification:ver_a8465f030367",
+    "target": "Event:seoul-159958",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_agent_seoul-156491->Event:seoul-156491",
+    "type": "VERIFIES",
+    "source": "Verification:ver_agent_seoul-156491",
+    "target": "Event:seoul-156491",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_agent_seoul-158568->Event:seoul-158568",
+    "type": "VERIFIES",
+    "source": "Verification:ver_agent_seoul-158568",
+    "target": "Event:seoul-158568",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_agent_seoul-159624->Event:seoul-159624",
+    "type": "VERIFIES",
+    "source": "Verification:ver_agent_seoul-159624",
+    "target": "Event:seoul-159624",
+    "props": {}
+   },
+   {
+    "id": "VERIFIES:Verification:ver_f95c20ef178b->Event:seoul-157652",
+    "type": "VERIFIES",
+    "source": "Verification:ver_f95c20ef178b",
+    "target": "Event:seoul-157652",
+    "props": {}
+   }
+  ]
+ }
 }

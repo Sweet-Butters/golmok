@@ -4,7 +4,7 @@
  "mode": "single file",
  "storePath": "data/golmok.rl",
  "storeBytes": 2068480,
- "builtAt": "2026-12-11T14:04:22+09:00",
+ "builtAt": "2026-12-11T15:22:58+09:00",
  "asOfDate": "2026-12-11",
  "snapshotDate": "2026-11-04",
  "demoDate": "2026-12-11",
@@ -72,5 +72,7 @@
  ],
  "embeddingModel": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
  "embeddingDims": 384,
- "mcp": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe"
+ "mcp": "relate serve --mcp stdio --database data/golmok.rl --read-only --safe",
+ "verifierMcp": "relate serve --mcp stdio --database data/golmok.rl --safe  (.mcp.verifier.json: writes, but only CREATE of Verification receipts is allowed by its guard hook)",
+ "verificationCount": 8
 }

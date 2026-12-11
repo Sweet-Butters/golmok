@@ -213,6 +213,14 @@ class DataTests(unittest.TestCase):
             self.assertTrue(all(not isinstance(v, (list, dict)) for v in n["props"].values()), n["id"])
         for q in questions["questions"]:
             self.assertEqual(q["cypher"], read_query(Path(q["queryFile"]).name))
+        # receipts stay out of the fact graph; they ride along under the optional "verifications" keys
+        self.assertNotIn("Verification", {n["label"] for n in graph["nodes"]})
+        self.assertFalse({e["type"] for e in graph["edges"]} & {"VERIFIES", "USED_SOURCE"})
+        v_ids = {n["id"] for n in graph.get("verifications", {}).get("nodes", [])}
+        self.assertEqual(meta["verificationCount"], len(v_ids))
+        for v in questions.get("verifications", []):
+            self.assertIn(f"Verification:{v['id']}", v_ids)
+            self.assertIn(v["outcome"], ("confirmed", "changed", "unreachable"))
 
 
 if __name__ == "__main__":

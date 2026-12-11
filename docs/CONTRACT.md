@@ -17,6 +17,7 @@ contractVersion: 1
 | `web/public/data/mcp_session.json` | Optional: a recorded Claude Code ↔ Relate MCP session |
 | `web/public/data/bench.json` | Optional: without / with / flat benchmark results (see below) |
 | `web/public/data/vectors.json` | Optional: stored Event and Place embeddings, for vector `SEARCH` in WASM (see below) |
+| `web/public/data/verify_session.json` | Optional: a recorded verifier-agent session that writes re-check receipts (same shape as `mcp_session.json`, see below) |
 
 ## IDs
 - Node id: `"<Label>:<sourceId>"`, e.g. `"Event:evt_0123"`, `"Place:p_045"`, `"District:Jongno-gu"`.
@@ -257,3 +258,51 @@ all reachable events are listed / the pair is right / the agent declines when no
   {"role": "assistant", "text": "..."}
 ]}
 ```
+
+## Re-check receipts (optional, round 4)
+
+`python -m golmok recheck` and the verifier agent (`.mcp.verifier.json`) add **receipts** to `data/golmok.rl`; they
+never change a fact. In the store:
+`(:Verification {id, checkedAt, checkedOn, method, httpStatus, outcome, checker, note, url, fieldsChecked})`
+`-[:VERIFIES]->(fact)` and `-[:USED_SOURCE {url}]->(:Source)`. `outcome` is `"confirmed" | "changed" | "unreachable"`,
+`checker` is `"script" | "agent"`. All additions below are optional; contractVersion stays 1 and a UI that ignores them
+shows exactly what it showed before.
+
+**graph.json `verifications`** (present when the store holds receipts). `nodes` and `edges` are **not** mixed into the
+top-level `nodes` / `edges`, so the fact graph is unchanged. Same node and edge shapes:
+```json
+"verifications": {
+  "nodes": [{"id": "Verification:ver_f95c20ef178b", "label": "Verification", "name": "ver_f95c20ef178b",
+             "props": {"checkedAt": "2026-12-11T15:20:54+09:00", "checkedOn": "2026-12-11", "checker": "script",
+                       "outcome": "changed", "httpStatus": 200, "method": "...", "fieldsChecked": "nameKo, startDate, endDate",
+                       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+                       "url": "https://culture.seoul.go.kr/..."}}],
+  "edges": [{"id": "VERIFIES:Verification:ver_f95c20ef178b->Event:seoul-157652", "type": "VERIFIES", ...},
+            {"id": "USED_SOURCE:Verification:ver_f95c20ef178b->Source:s_5b784e0d", "type": "USED_SOURCE",
+             "props": {"url": "https://culture.seoul.go.kr/..."}, ...}]
+}
+```
+To get the same rows as the CLI from `03_trust_audit`, `01_tonight`, `05_walk_chain` and `07_receipts` in WASM, append
+`verifications.nodes` / `.edges` to `nodes` / `edges` before loading (the generic loader handles them: `checkedOn` is a
+date, `checkedAt` stays an ISO string, which sorts correctly). Without them those queries still run and report no receipts.
+
+**questions.json**
+- top-level `verifications[]`: every receipt on or before the demo date, newest first (from `queries/07_receipts.cypher`):
+  `{id, factId, outcome, checkedAt, checker, note, url, httpStatus?, method, factName, factNameKo, storedDates,
+  sourceId, retrievedOn}`. `factId` and `sourceId` are graph.json node ids; `id` is the Verification's own id.
+- per answer `verifications[]` (same item shape, without the last six keys): `tonight` the latest receipt of the event;
+  `walk_chain` the latest receipt of each hop that has one (`factId` = that hop's node id); `trust_audit` the receipts
+  of that source's facts (up to 10).
+- `trust_audit` `audit` gains `checkedFacts`, `confirmedFacts`, `changedFacts`, `unreachableFacts`, `lastCheckedAt`.
+  `staleFacts` now counts a fact as fresh again only after a **confirmed** receipt; `changed` and `unreachable` facts
+  stay due, and `needsRecheck` is also true when `changedFacts > 0`.
+- Show `outcome: "changed"` as a warning next to the fact ("the official page now lists …", from `note`): the stored
+  value is kept as published, the receipt says it no longer matches.
+
+**meta.json**: `verificationCount` (number of receipts), `verifierMcp` (the verifier server command, a string).
+
+## verify_session.json (optional, round 4)
+Same shape as `mcp_session.json`. `tool` can also be `write_cypher` (input `{query, parameters}`, the statement that
+created one receipt) and `Bash` (input `{command}`: a `python -m golmok probe ...` fetch of the official page; output
+is the probe's JSON). Extra top-level keys: `server` (the verifier command line), `costUsd`, `durationMs`, `numTurns`.
+`mcp_session.json` may carry `costUsd` / `durationMs` / `numTurns` too when re-recorded.

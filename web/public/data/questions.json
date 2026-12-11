@@ -6,13 +6,13 @@
    "title": "Tonight",
    "questionEn": "Which free events are on this evening (by their own weekly schedule), and which restaurants licensed 30+ years ago are within a 10-minute walk? At most two restaurants per event, with sources",
    "questionKo": "오늘 저녁(행사 자체 요일·시간 기준) 무료 행사 + 걸어서 10분 안의 30년 넘은 식당(행사당 최대 2곳), 출처 포함",
-   "cypher": "// queries/01_tonight.cypher\n// Tonight: free events on the evening of $date (e.g. \"2026-12-11\"), checked against each event's own\n// weekly schedule, plus the nearest restaurants licensed 30+ years before $date within a 10-minute walk,\n// with the source of every fact. At most 2 restaurants per event, so each answer is a different pairing\n// and events stay distinct. Data: Seoul Open Data event listing retrieved 2026-11-04 (a snapshot).\n// latestTimeByDay = latest time the schedule lists per weekday (Mon..Sun), \"-\" not listed/closed, \"?\" no time.\nWITH date($date) AS day\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.free AND e.startDate <= day AND day <= e.endDate\nWITH day, k, e, v, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime\nWHERE lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30\nWITH day, k, e, v, lastTime, n, p ORDER BY n.meters\nWITH day, k, e, v, lastTime, collect({n: n, p: p})[0..2] AS nearest\nWITH day, k, e, v, lastTime, nearest, nearest[0].n.meters AS closest\nUNWIND nearest AS x\nWITH day, k, e, v, lastTime, closest, x.n AS n, x.p AS p\nMATCH (e)-[esf:SOURCED_FROM]->(es:Source)\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,\n       e.schedule AS schedule, lastTime AS runsUntil,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue,\n       p.id AS placeId, p.name AS restaurant, p.nameKo AS restaurantKo, p.nameEnSource AS restaurantNameSource,\n       duration.between(p.licensedSince, day).years AS years,\n       toString(p.licensedSince) AS licensedSince, n.meters AS meters, n.walkMin AS walkMin,\n       es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,\n       toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,\n       ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,\n       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields\nORDER BY closest, eventId, meters\nLIMIT 10;\n",
+   "cypher": "// queries/01_tonight.cypher\n// Tonight: free events on the evening of $date (e.g. \"2026-12-11\"), checked against each event's own\n// weekly schedule, plus the nearest restaurants licensed 30+ years before $date within a 10-minute walk,\n// with the source of every fact. At most 2 restaurants per event, so each answer is a different pairing\n// and events stay distinct. Data: Seoul Open Data event listing retrieved 2026-11-04 (a snapshot).\n// latestTimeByDay = latest time the schedule lists per weekday (Mon..Sun), \"-\" not listed/closed, \"?\" no time.\n// eventCheck: the latest re-check receipt of the event on or before $date (a Verification written by\n// `python -m golmok recheck` or the verifier agent), or [] when it was never re-checked.\nWITH date($date) AS day\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.free AND e.startDate <= day AND day <= e.endDate\nWITH day, k, e, v, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime\nWHERE lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30\nWITH day, k, e, v, lastTime, n, p ORDER BY n.meters\nWITH day, k, e, v, lastTime, collect({n: n, p: p})[0..2] AS nearest\nWITH day, k, e, v, lastTime, nearest, nearest[0].n.meters AS closest\nUNWIND nearest AS x\nWITH day, k, e, v, lastTime, closest, x.n AS n, x.p AS p\nMATCH (e)-[esf:SOURCED_FROM]->(es:Source)\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,\n       e.schedule AS schedule, lastTime AS runsUntil,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue,\n       p.id AS placeId, p.name AS restaurant, p.nameKo AS restaurantKo, p.nameEnSource AS restaurantNameSource,\n       duration.between(p.licensedSince, day).years AS years,\n       toString(p.licensedSince) AS licensedSince, n.meters AS meters, n.walkMin AS walkMin,\n       es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,\n       toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,\n       ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,\n       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields,\n       COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(e) WHERE cv.checkedOn <= day\n                 RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt), checker: cv.checker,\n                         httpStatus: cv.httpStatus, note: cv.note, url: cv.url}\n                 ORDER BY cv.checkedAt DESC LIMIT 1 } AS eventCheck\nORDER BY closest, eventId, meters\nLIMIT 10;\n",
    "queryFile": "queries/01_tonight.cypher",
    "params": {
     "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T14:42:20+09:00",
-   "elapsedMs": 3.01,
+   "ranAt": "2026-12-11T15:23:41+09:00",
+   "elapsedMs": 3.22,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -63,6 +63,18 @@
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:cheongsongok-namdaemun"
+      }
+     ],
+     "verifications": [
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009",
+       "httpStatus": 200
       }
      ]
     },
@@ -115,6 +127,18 @@
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:goryeo-samgyetang-namdaemun"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009",
+       "httpStatus": 200
+      }
      ]
     },
     {
@@ -165,6 +189,18 @@
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:yurim-myeon-namdaemun"
+      }
+     ],
+     "verifications": [
+      {
+       "id": "ver_f95c20ef178b",
+       "factId": "Event:seoul-157652",
+       "outcome": "changed",
+       "checkedAt": "2026-12-11T15:20:54+09:00",
+       "checker": "script",
+       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008",
+       "httpStatus": 200
       }
      ]
     },
@@ -217,6 +253,18 @@
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:la-cantina-euljiro"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_f95c20ef178b",
+       "factId": "Event:seoul-157652",
+       "outcome": "changed",
+       "checkedAt": "2026-12-11T15:20:54+09:00",
+       "checker": "script",
+       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008",
+       "httpStatus": 200
+      }
      ]
     },
     {
@@ -267,6 +315,18 @@
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:la-cantina-euljiro"
+      }
+     ],
+     "verifications": [
+      {
+       "id": "ver_a8465f030367",
+       "factId": "Event:seoul-159958",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:58+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010",
+       "httpStatus": 200
       }
      ]
     },
@@ -319,6 +379,18 @@
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:daewonjip-euljiro"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_a8465f030367",
+       "factId": "Event:seoul-159958",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:58+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010",
+       "httpStatus": 200
+      }
      ]
     },
     {
@@ -369,6 +441,18 @@
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:daewonjip-euljiro"
+      }
+     ],
+     "verifications": [
+      {
+       "id": "ver_398233bd3aee",
+       "factId": "Event:seoul-159960",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:04+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010",
+       "httpStatus": 200
       }
      ]
     },
@@ -421,6 +505,18 @@
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
        "forNode": "Place:nampo-myeonok-euljiro"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_398233bd3aee",
+       "factId": "Event:seoul-159960",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:04+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010",
+       "httpStatus": 200
+      }
      ]
     }
    ]
@@ -436,8 +532,8 @@
     "date": "2026-12-11",
     "until": "2026-12-17"
    },
-   "ranAt": "2026-12-11T14:42:20+09:00",
-   "elapsedMs": 4.69,
+   "ranAt": "2026-12-11T15:23:41+09:00",
+   "elapsedMs": 4.06,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -579,27 +675,32 @@
    "title": "Trust audit",
    "questionEn": "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180, course curation 365)",
    "questionKo": "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
-   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH s, o, r, duration.inDays(r.retrievedOn, day).days AS ageDays\nORDER BY ageDays DESC\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 AS needsRecheck, kinds, examples\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
+   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
    "queryFile": "queries/03_trust_audit.cypher",
    "params": {
     "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T14:42:20+09:00",
-   "elapsedMs": 3.59,
+   "ranAt": "2026-12-11T15:23:41+09:00",
+   "elapsedMs": 9.81,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
      "rank": 1,
-     "summaryEn": "Seoul Open Data Plaza (event listing, re-check every 14 days): 209 facts on Event, 37 days old; 209 of 209 are due for a re-check",
-     "score": 1.0,
+     "summaryEn": "Seoul Open Data Plaza (event listing, re-check every 14 days): 209 facts on Event, 37 days old; 202 of 209 are due for a re-check (8 re-checked: 7 confirmed, 1 changed, 0 unreachable)",
+     "score": 0.967,
      "audit": {
       "facts": 209,
-      "staleFacts": 209,
+      "staleFacts": 202,
       "oldestDays": 37,
-      "newestDays": 37,
+      "newestDays": 0,
       "recheckDays": 14,
       "sourceKind": "event listing",
-      "needsRecheck": true
+      "needsRecheck": true,
+      "checkedFacts": 8,
+      "confirmedFacts": 7,
+      "changedFacts": 1,
+      "unreachableFacts": 0,
+      "lastCheckedAt": "2026-12-11T15:22:43+09:00"
      },
      "path": {
       "nodeIds": [
@@ -622,6 +723,80 @@
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
        "recheckDays": 14
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_f95c20ef178b",
+       "factId": "Event:seoul-157652",
+       "outcome": "changed",
+       "checkedAt": "2026-12-11T15:20:54+09:00",
+       "checker": "script",
+       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+      },
+      {
+       "id": "ver_398233bd3aee",
+       "factId": "Event:seoul-159960",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:04+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+      },
+      {
+       "id": "ver_a8465f030367",
+       "factId": "Event:seoul-159958",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:58+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
+      },
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+      },
+      {
+       "id": "ver_agent_seoul-159624",
+       "factId": "Event:seoul-159624",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:22:43+09:00",
+       "checker": "agent",
+       "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009"
+      },
+      {
+       "id": "ver_8fc81fc0c0e8",
+       "factId": "Event:seoul-158657",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:02+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009"
+      },
+      {
+       "id": "ver_agent_seoul-158568",
+       "factId": "Event:seoul-158568",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:22:40+09:00",
+       "checker": "agent",
+       "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010"
+      },
+      {
+       "id": "ver_agent_seoul-156491",
+       "factId": "Event:seoul-156491",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:22:38+09:00",
+       "checker": "agent",
+       "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009"
+      }
      ]
     },
     {
@@ -635,7 +810,12 @@
       "newestDays": 90,
       "recheckDays": 365,
       "sourceKind": "licence record",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -671,7 +851,12 @@
       "newestDays": 86,
       "recheckDays": 180,
       "sourceKind": "tourism database",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -707,7 +892,12 @@
       "newestDays": 86,
       "recheckDays": 180,
       "sourceKind": "tourism database",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -743,7 +933,12 @@
       "newestDays": 89,
       "recheckDays": 365,
       "sourceKind": "licence record",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -779,7 +974,12 @@
       "newestDays": 89,
       "recheckDays": 365,
       "sourceKind": "licence record",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -815,7 +1015,12 @@
       "newestDays": 90,
       "recheckDays": 365,
       "sourceKind": "designation list",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -851,7 +1056,12 @@
       "newestDays": 89,
       "recheckDays": 180,
       "sourceKind": "official web page",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -885,7 +1095,12 @@
       "newestDays": 86,
       "recheckDays": 365,
       "sourceKind": "author curation",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -919,7 +1134,12 @@
       "newestDays": 89,
       "recheckDays": 180,
       "sourceKind": "official web page",
-      "needsRecheck": false
+      "needsRecheck": false,
+      "checkedFacts": 0,
+      "confirmedFacts": 0,
+      "changedFacts": 0,
+      "unreachableFacts": 0,
+      "lastCheckedAt": null
      },
      "path": {
       "nodeIds": [
@@ -947,15 +1167,15 @@
    "title": "Evening walk (multi-hop)",
    "questionEn": "Starting from the SeMA Seosomun exhibition, which other events still on that evening (their own schedule lists that weekday until after 18:00) can I reach on foot through restaurants licensed 30+ years ago, one leg at a time (1-3 legs, each walk 10 minutes or less), with the source of every stop?",
    "questionKo": "서울시립미술관 서소문본관 전시에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 10분 이하, 1~3구간) 갈 수 있는 그날 저녁 행사(행사 자체 일정상 그 요일 18시 이후까지), 경로 전체 출처 포함",
-   "cypher": "// queries/05_walk_chain.cypher\n// Evening walk: from one event ($eventId), hop on foot through restaurants licensed 30+ years before $date\n// to other events that are still on in the evening of $date. One leg = Event -NEAR-> Restaurant <-NEAR- Event,\n// each walk <= $maxWalkMin minutes; 1 to 3 legs, found by a Cypher 25 quantified path pattern (variable length).\n// \"On in the evening\" uses the same rule as 01_tonight: $date is within the event's dates, and the latest time\n// its own schedule lists for that weekday (latestTimeByDay, Mon..Sun) is after 18:00, or \"?\" (listed, no time).\n// Every node on the path carries its own receipts: the sources it is SOURCED_FROM, with the retrieval date and\n// the fields. Shortest chain per destination; ties are broken by the node ids on the path, so the CLI, MCP and\n// the browser (WASM) return the same rows in the same order. In SQL this is a recursive CTE over an\n// event-place-event table with a visited list, a depth bound and a schedule check on every step, then a join\n// to sources for every hop.\nWITH date($date) AS day\nMATCH (start:Event {id: $eventId})\nMATCH p = (start)\n      ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)\n         WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin\n           AND duration.between(r.licensedSince, day).years >= 30\n           AND b.startDate <= day AND day <= b.endDate\n           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\n           AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'\n                OR split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00')\n           AND point.distance(a.location, b.location) > 150){1,3}\n      (end:Event)\nWHERE none(i IN range(0, size(b) - 1) WHERE b[i] = start OR b[i] IN b[i + 1..])\nWITH day, end, p, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS total, [x IN nodes(p) | x.id] AS ids\nORDER BY length(p), total, ids\nWITH day, end, collect(p)[0] AS p\nRETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedule AS schedule,\n       split(end.latestTimeByDay, ',')[day.dayOfWeek - 1] AS runsUntil,\n       length(p) / 2 AS legs, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS walkMin,\n       [x IN nodes(p) | x.id] AS nodeIds,\n       [x IN relationships(p) | x.walkMin] AS legMinutes,\n       [x IN nodes(p) | {id: x.id, label: labels(x)[0], name: x.name, nameKo: x.nameKo,\n          receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)\n                              RETURN {sourceId: s.id, url: s.url, publisher: s.publisher,\n                                      retrievedOn: toString(sf.retrievedOn), fields: sf.fields}\n                              ORDER BY s.id LIMIT 5 }}] AS hops\nORDER BY legs, walkMin, eventId\nLIMIT 8;\n",
+   "cypher": "// queries/05_walk_chain.cypher\n// Evening walk: from one event ($eventId), hop on foot through restaurants licensed 30+ years before $date\n// to other events that are still on in the evening of $date. One leg = Event -NEAR-> Restaurant <-NEAR- Event,\n// each walk <= $maxWalkMin minutes; 1 to 3 legs, found by a Cypher 25 quantified path pattern (variable length).\n// \"On in the evening\" uses the same rule as 01_tonight: $date is within the event's dates, and the latest time\n// its own schedule lists for that weekday (latestTimeByDay, Mon..Sun) is after 18:00, or \"?\" (listed, no time).\n// Every node on the path carries its own receipts: the sources it is SOURCED_FROM, with the retrieval date and\n// the fields, plus lastCheck: its latest re-check receipt (Verification) on or before $date, if any. Shortest chain per destination; ties are broken by the node ids on the path, so the CLI, MCP and\n// the browser (WASM) return the same rows in the same order. In SQL this is a recursive CTE over an\n// event-place-event table with a visited list, a depth bound and a schedule check on every step, then a join\n// to sources for every hop.\nWITH date($date) AS day\nMATCH (start:Event {id: $eventId})\nMATCH p = (start)\n      ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)\n         WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin\n           AND duration.between(r.licensedSince, day).years >= 30\n           AND b.startDate <= day AND day <= b.endDate\n           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\n           AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'\n                OR split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00')\n           AND point.distance(a.location, b.location) > 150){1,3}\n      (end:Event)\nWHERE none(i IN range(0, size(b) - 1) WHERE b[i] = start OR b[i] IN b[i + 1..])\nWITH day, end, p, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS total, [x IN nodes(p) | x.id] AS ids\nORDER BY length(p), total, ids\nWITH day, end, collect(p)[0] AS p\nRETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedule AS schedule,\n       split(end.latestTimeByDay, ',')[day.dayOfWeek - 1] AS runsUntil,\n       length(p) / 2 AS legs, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS walkMin,\n       [x IN nodes(p) | x.id] AS nodeIds,\n       [x IN relationships(p) | x.walkMin] AS legMinutes,\n       [x IN nodes(p) | {id: x.id, label: labels(x)[0], name: x.name, nameKo: x.nameKo,\n          receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)\n                              RETURN {sourceId: s.id, url: s.url, publisher: s.publisher,\n                                      retrievedOn: toString(sf.retrievedOn), fields: sf.fields}\n                              ORDER BY s.id LIMIT 5 },\n          lastCheck: COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(x) WHERE cv.checkedOn <= day\n                               RETURN {id: cv.id, outcome: cv.outcome, checkedAt: toString(cv.checkedAt),\n                                       checker: cv.checker, note: cv.note, url: cv.url}\n                               ORDER BY cv.checkedAt DESC LIMIT 1 }}] AS hops\nORDER BY legs, walkMin, eventId\nLIMIT 8;\n",
    "queryFile": "queries/05_walk_chain.cypher",
    "params": {
     "date": "2026-12-11",
     "eventId": "seoul-159756",
     "maxWalkMin": 10
    },
-   "ranAt": "2026-12-11T14:42:20+09:00",
-   "elapsedMs": 191.44,
+   "ranAt": "2026-12-11T15:23:41+09:00",
+   "elapsedMs": 177.78,
    "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
@@ -1007,6 +1227,26 @@
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
        "forNode": "Event:seoul-157652"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+      },
+      {
+       "id": "ver_f95c20ef178b",
+       "factId": "Event:seoul-157652",
+       "outcome": "changed",
+       "checkedAt": "2026-12-11T15:20:54+09:00",
+       "checker": "script",
+       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+      }
      ]
     },
     {
@@ -1057,6 +1297,26 @@
        "retrievedOn": "2026-11-04",
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
        "forNode": "Event:seoul-159958"
+      }
+     ],
+     "verifications": [
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+      },
+      {
+       "id": "ver_a8465f030367",
+       "factId": "Event:seoul-159958",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:58+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010"
       }
      ]
     },
@@ -1129,9 +1389,168 @@
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
        "forNode": "Event:seoul-159960"
       }
+     ],
+     "verifications": [
+      {
+       "id": "ver_7c54b4e42ec7",
+       "factId": "Event:seoul-159756",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:20:56+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009"
+      },
+      {
+       "id": "ver_f95c20ef178b",
+       "factId": "Event:seoul-157652",
+       "outcome": "changed",
+       "checkedAt": "2026-12-11T15:20:54+09:00",
+       "checker": "script",
+       "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008"
+      },
+      {
+       "id": "ver_398233bd3aee",
+       "factId": "Event:seoul-159960",
+       "outcome": "confirmed",
+       "checkedAt": "2026-12-11T15:21:04+09:00",
+       "checker": "script",
+       "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+       "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010"
+      }
      ]
     }
    ]
+  }
+ ],
+ "verifications": [
+  {
+   "id": "ver_agent_seoul-159624",
+   "factId": "Event:seoul-159624",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:22:43+09:00",
+   "checker": "agent",
+   "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159624&menuNo=200009",
+   "httpStatus": 200,
+   "method": "golmok probe (http-get, robots.txt honoured)",
+   "factName": "[Seoul Design Foundation] Hyundai Card Culture Project 31: Wayne Thiebaud Exhibition [The Order of Things]",
+   "factNameKo": "[서울디자인재단] 현대카드 컬처프로젝트 31 웨인 티보 전 [The Order of Things]",
+   "storedDates": "2026-09-19~2027-02-21",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_agent_seoul-158568",
+   "factId": "Event:seoul-158568",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:22:40+09:00",
+   "checker": "agent",
+   "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010",
+   "httpStatus": 200,
+   "method": "golmok probe (http-get, robots.txt honoured)",
+   "factName": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+   "factNameKo": "[마포문화재단] 제11회 마포 M 클래식 축제",
+   "storedDates": "2026-06-04~2026-12-23",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_agent_seoul-156491",
+   "factId": "Event:seoul-156491",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:22:38+09:00",
+   "checker": "agent",
+   "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156491&menuNo=200009",
+   "httpStatus": 200,
+   "method": "golmok probe (http-get, robots.txt honoured)",
+   "factName": "[DDP] Dream in Light",
+   "factNameKo": "[DDP] Dream in Light",
+   "storedDates": "2026-01-09~2026-12-31",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_398233bd3aee",
+   "factId": "Event:seoul-159960",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:21:04+09:00",
+   "checker": "script",
+   "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159960&menuNo=200010",
+   "httpStatus": 200,
+   "method": "http-get official page (robots.txt honoured)",
+   "factName": "2026 Gwanghwamun Market",
+   "factNameKo": "2026 광화문마켓",
+   "storedDates": "2026-12-11~2027-01-10",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_8fc81fc0c0e8",
+   "factId": "Event:seoul-158657",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:21:02+09:00",
+   "checker": "script",
+   "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158657&menuNo=200009",
+   "httpStatus": 200,
+   "method": "http-get official page (robots.txt honoured)",
+   "factName": "[Seoul Museum of History] Taehwagwan: A Space Connecting Time",
+   "factNameKo": "[서울역사박물관] 태화관_시간을 잇는 공간",
+   "storedDates": "2026-06-26~2027-03-07",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_a8465f030367",
+   "factId": "Event:seoul-159958",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:20:58+09:00",
+   "checker": "script",
+   "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010",
+   "httpStatus": 200,
+   "method": "http-get official page (robots.txt honoured)",
+   "factName": "2026 Seoul Lantern Festival",
+   "factNameKo": "2026 서울빛초롱축제",
+   "storedDates": "2026-12-11~2027-01-31",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_7c54b4e42ec7",
+   "factId": "Event:seoul-159756",
+   "outcome": "confirmed",
+   "checkedAt": "2026-12-11T15:20:56+09:00",
+   "checker": "script",
+   "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009",
+   "httpStatus": 200,
+   "method": "http-get official page (robots.txt honoured)",
+   "factName": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+   "factNameKo": "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들",
+   "storedDates": "2026-10-21~2027-02-21",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
+  },
+  {
+   "id": "ver_f95c20ef178b",
+   "factId": "Event:seoul-157652",
+   "outcome": "changed",
+   "checkedAt": "2026-12-11T15:20:54+09:00",
+   "checker": "script",
+   "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
+   "url": "https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008",
+   "httpStatus": 200,
+   "method": "http-get official page (robots.txt honoured)",
+   "factName": "2026 Culture Flows at Seoul Plaza",
+   "factNameKo": "2026 문화가 흐르는 서울광장",
+   "storedDates": "2026-05-06~2026-12-31",
+   "sourceId": "Source:s_5b784e0d",
+   "retrievedOn": "2026-11-04"
   }
  ]
 }
