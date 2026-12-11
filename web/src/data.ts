@@ -29,6 +29,25 @@ export interface SourceRef {
   url: string;
   publisher: string;
   retrievedOn: string;
+  /** Optional: which facts came from this source, "a, b" or ["a", "b"]. */
+  fields?: string | string[];
+}
+export interface BenchMetric {
+  id: string;
+  label: string;
+  without: number;
+  with: number;
+}
+export interface Bench {
+  contractVersion: number;
+  mock?: boolean;
+  title?: string;
+  ranAt?: string;
+  client?: string;
+  questions: number;
+  conditions: { without: string; with: string };
+  metrics: BenchMetric[];
+  example?: { question: string; without: string; with: string; withSources?: SourceRef[] };
 }
 export interface Answer {
   rank: number;
@@ -83,6 +102,7 @@ export interface Data {
   questions: Questions;
   meta: Meta;
   session: Session | null;
+  bench: Bench | null;
   nodeById: Map<string, GNode>;
   edgeById: Map<string, GEdge>;
   isMock: boolean;
@@ -98,11 +118,12 @@ async function getJson<T>(name: string, optional = false): Promise<T | null> {
 }
 
 export async function loadData(): Promise<Data> {
-  const [graph, questions, meta, session] = await Promise.all([
+  const [graph, questions, meta, session, bench] = await Promise.all([
     getJson<Graph>("graph.json"),
     getJson<Questions>("questions.json"),
     getJson<Meta>("meta.json"),
     getJson<Session>("mcp_session.json", true).catch(() => null),
+    getJson<Bench>("bench.json", true).catch(() => null),
   ]);
   const g = graph!;
   return {
@@ -110,6 +131,7 @@ export async function loadData(): Promise<Data> {
     questions: questions!,
     meta: meta!,
     session,
+    bench,
     nodeById: new Map(g.nodes.map((n) => [n.id, n])),
     edgeById: new Map(g.edges.map((e) => [e.id, e])),
     isMock: !!(g.mock || questions!.mock || meta!.mock || session?.mock),
@@ -171,3 +193,33 @@ export function hopText(e: GEdge): string {
 
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** "license_date, name_ko" | ["license_date"] → ["license date", "name ko"]; [] when absent. */
+export function fieldList(f: SourceRef["fields"]): string[] {
+  if (f == null) return [];
+  const arr = Array.isArray(f) ? f : String(f).split(",");
+  return arr.map((x) => x.trim()).filter(Boolean);
+}
+export const prettyField = (f: string) => f.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+
+/** English-first display name, plus the Korean original when it differs. */
+export function names(n: GNode): { en: string; ko: string | null } {
+  const p = n.props ?? {};
+  // strip a trailing "[한국어]" some exports append to the English name
+  const en = (str(p.nameEn) ?? n.name).replace(/\s*\[[^\]]*[\uac00-\ud7a3][^\]]*\]\s*$/, "") || n.name;
+  const ko = str(n.nameKo);
+  return { en, ko: ko && ko !== en ? ko : null };
+}
+
+/** Years in business if the node carries it (optional, display only). */
+export function yearsOf(n: GNode): number | null {
+  const p = n.props ?? {};
+  for (const k of ["yearsInBusiness", "yearsOpen"]) if (typeof p[k] === "number") return p[k] as number;
+  return null;
+}
+export function sinceOf(n: GNode): string | null {
+  const p = n.props ?? {};
+  return str(p.licensedSince) ?? (typeof p.since === "number" ? String(p.since) : null);
+}

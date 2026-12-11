@@ -11,6 +11,7 @@
     "preview": "vite preview --port 4173"
   },
   "dependencies": {
+    "@relate/relate-wasm": "1.6.0",
     "cytoscape": "^3.35.1",
     "leaflet": "^1.9.4"
   },

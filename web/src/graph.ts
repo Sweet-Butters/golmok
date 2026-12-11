@@ -21,6 +21,9 @@ export class GraphView {
   private offset = 0;
   private fullPositions: Record<string, { x: number; y: number }> | null = null;
   mode: GraphMode = "answers";
+  /** SIMILAR_TO edges are hidden by default so the event → venue → place → source path stands out. */
+  showSimilar = false;
+  private pathEdges = new Set<string>();
   onNodeClick: (id: string) => void = () => {};
 
   constructor(private el: HTMLElement, private d: Data) {
@@ -74,6 +77,8 @@ export class GraphView {
           } as any,
         },
         { selector: ".faded", style: { opacity: 0.12 } as any },
+        { selector: "edge.simhide", style: { display: "none" } as any },
+        { selector: "edge[type = 'SIMILAR_TO']", style: { "line-style": "dotted", "line-color": "#64748b", "target-arrow-shape": "none" } as any },
         { selector: "edge.faded", style: { opacity: 0.08 } as any },
         {
           selector: "node.hl",
@@ -157,7 +162,7 @@ export class GraphView {
     }
     const pos: Record<string, { x: number; y: number }> = {};
     // odd columns are staggered so an edge that skips a column never runs through a node
-    const dx = perCol.size >= 5 ? 175 : 200;
+    const dx = perCol.size >= 6 ? 150 : perCol.size >= 5 ? 175 : 200;
     for (const [c, ids] of perCol) ids.forEach((id, i) => (pos[id] = { x: c * dx, y: (i - (ids.length - 1) / 2) * 115 + (c % 2 ? 80 : 0) }));
 
     this.cy.elements().remove();
@@ -175,7 +180,7 @@ export class GraphView {
       if (this.fullPositions) {
         this.cy.layout({ name: "preset", positions: (n: any) => this.fullPositions![n.id()], fit: true, padding: 30 } as any).run();
       } else {
-        const l = this.cy.layout({ name: "cose", animate: false, nodeRepulsion: () => 60000, idealEdgeLength: () => 110, nodeOverlap: 40, gravity: 0.6, numIter: 2500, padding: 30, randomize: true } as any);
+        const l = this.cy.elements().not("edge[type = 'SIMILAR_TO']").layout({ name: "cose", animate: false, nodeRepulsion: () => 60000, idealEdgeLength: () => 110, nodeOverlap: 40, gravity: 0.6, numIter: 2500, padding: 30, randomize: true } as any);
         l.run();
         this.fullPositions = {};
         this.cy.nodes().forEach((n) => { this.fullPositions![n.id()] = { ...n.position() }; });
@@ -188,8 +193,22 @@ export class GraphView {
     });
   }
 
+  /** Hide SIMILAR_TO edges unless the toggle is on or the edge is on the selected path. */
+  applySimilar() {
+    this.cy.edges("[type = 'SIMILAR_TO']").forEach((e) => {
+      e.toggleClass("simhide", !this.showSimilar && !this.pathEdges.has(e.id()));
+    });
+  }
+
+  setShowSimilar(on: boolean) {
+    this.showSimilar = on;
+    this.applySimilar();
+  }
+
   highlight(a: Answer | null) {
     const cy = this.cy;
+    this.pathEdges = new Set(a?.path.edgeIds ?? []);
+    this.applySimilar();
     cy.elements().removeClass("hl faded");
     cy.edges().forEach((e) => { e.data("hop", hopText(this.d.edgeById.get(e.id())!)); });
     window.clearInterval(this.dashTimer);
