@@ -36,7 +36,17 @@
 - **Without Golmok, the whole score is abstention credit.** Claude declined to recommend in 10/10 questions (no web access). Its passes are b06, b07, b08: 100% of its score.
 - **With Golmok, Claude over-answered 2 of the 3 unanswerable questions** (b06, b07): it recommended something the graph cannot back within the question's limits instead of declining.
 - **Flat files:** declined 1/10, over-answered 2 unanswerable question(s) (b06, b07); abstention credit is 9% of its score. The flat arm has the same records but no `NEAR` edges, so it must work out walking distance from coordinates by itself, with no shell to compute.
-- Effort per answer (mean): without: 0.0 tool calls, 16 s, $0.20; with: 5.2 tool calls, 25 s, $0.30; flat: 4.9 tool calls, 28 s, $0.37.
+
+## Cost and time (totals over the 10 questions, from `bench/runs/*.json`)
+
+| Arm | Score | Cost (USD) | Seconds | Turns |
+|---|---:|---:|---:|---:|
+| Without Golmok (no tools) | 0.225 | $1.99 | 157.5 | 37 |
+| With Golmok (graph over MCP) | 0.9 | $2.95 | 253.1 | 72 |
+| Flat files (same data, Read/Grep) | 0.875 | $3.68 | 281.2 | 59 |
+
+Caveats: one run per question per arm; the arms ran at different times (with and without in the morning, flat in the afternoon of 2026-12-11), so latency and cost include load differences; the graph arm took more turns than the flat arm (schema lookup and several small `LIMIT`ed queries) yet cost less in these runs; we did not measure tokens. Treat these as indicative, not a benchmark result.
+
 - "Fits in graph" is how many event–restaurant pairs in the graph satisfy the question.
 - One run per question per arm; answers vary between runs. n = 10 is small.
 - The without and with runs were recorded earlier on 2026-12-11 against the first build of the graph (same events and restaurants; NEAR then stopped at 700 m, which covers every walk limit in these questions). They are re-scored here with the weekday-aware check.

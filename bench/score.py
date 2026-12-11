@@ -159,7 +159,7 @@ def score_answer(run: dict, q: dict, g: dict, day: str) -> dict:
     return {"answerText": run["answerText"], "score": round(sum(checks[k] for k in CHECKS) / len(CHECKS), 2),
             "checks": checks, "matched": {"event": e and e["id"], "restaurant": p and p["id"]},
             "feasibleInGraph": len(possible), "mcpCalls": len(run.get("toolCalls") or []),
-            "costUsd": run.get("costUsd"), "seconds": run.get("seconds")}
+            "costUsd": run.get("costUsd"), "seconds": run.get("seconds"), "turns": run.get("numTurns")}
 
 
 def main() -> int:
@@ -189,6 +189,14 @@ def main() -> int:
     if "flat" in arms:
         summary["flatAvg"] = avg("flat")
     summary["notes"] = notes(out_q, arms)
+    summary["perArm"] = {}
+    for arm in arms:
+        tot = lambda k: sum(x[arm][k] or 0 for x in out_q)  # noqa: E731
+        summary["perArm"][arm] = {"costUsd": round(tot("costUsd"), 2), "seconds": round(tot("seconds"), 1),
+                                  "turns": tot("turns"), "n": len(out_q),
+                                  "costUsdPerAnswer": round(tot("costUsd") / len(out_q), 3),
+                                  "secondsPerAnswer": round(tot("seconds") / len(out_q), 1),
+                                  "turnsPerAnswer": round(tot("turns") / len(out_q), 1)}
     bench = {"contractVersion": 1, "ranAt": max(r for r in ran if r), "model": model, "date": day,
              "client": "Claude Code (claude -p)", "checks": CHECKS, "arms": arms, "armNames": ARM_NAMES,
              "questions": out_q, "summary": summary, "notes": summary["notes"]}
@@ -274,11 +282,15 @@ def write_md(b: dict) -> None:
                      f"{round(100 * n['flat']['abstentionShareOfScore'])}% of its score. The flat arm has the same "
                      "records but no `NEAR` edges, so it must work out walking distance from coordinates by itself, "
                      "with no shell to compute.")
-    cost = {a: [q[a] for q in b["questions"]] for a in arms}
-    lines.append("- Effort per answer (mean): " + "; ".join(
-        f"{a}: {sum(x['mcpCalls'] for x in cost[a]) / s['n']:.1f} tool calls, "
-        f"{sum(x['seconds'] or 0 for x in cost[a]) / s['n']:.0f} s, ${sum(x['costUsd'] or 0 for x in cost[a]) / s['n']:.2f}"
-        for a in arms) + ".")
+    pa = s["perArm"]
+    lines += ["", "## Cost and time (totals over the 10 questions, from `bench/runs/*.json`)", "",
+              "| Arm | Score | Cost (USD) | Seconds | Turns |", "|---|---:|---:|---:|---:|"]
+    for a in arms:
+        lines.append(f"| {ARM_NAMES[a]} | {avg[a]} | ${pa[a]['costUsd']:.2f} | {pa[a]['seconds']} | {pa[a]['turns']} |")
+    lines += ["", "Caveats: one run per question per arm; the arms ran at different times (with and without in the "
+              "morning, flat in the afternoon of 2026-12-11), so latency and cost include load differences; the "
+              "graph arm took more turns than the flat arm (schema lookup and several small `LIMIT`ed queries) yet "
+              "cost less in these runs; we did not measure tokens. Treat these as indicative, not a benchmark result.", ""]
     lines += ["- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question.",
               "- One run per question per arm; answers vary between runs. n = 10 is small.",
               "- The without and with runs were recorded earlier on 2026-12-11 against the first build of the graph "

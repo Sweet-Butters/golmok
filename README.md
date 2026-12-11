@@ -10,11 +10,22 @@ Relate WASM and runs the same Cypher). If the site is down: `cd web && npm ci &&
 > `queries/params.json`), so you can ask about another day, but the listings will not be newer than the snapshot.
 
 Ask an AI agent what's on in Seoul tonight and where locals eat nearby, and it either guesses or declines.
-Golmok joins 209 Seoul Open Data event listings, 90 Seoul places from government licence and tourism records,
-walking distances, and the source of every field into one committed Relate file, so Claude Code answers over
-Relate's built-in MCP with a path: event, venue, a restaurant licensed in 1973 two minutes' walk away, and the
-public record each fact came from. If a fact has no open source, it is not in the graph and the agent says it
-doesn't know. Results of our 10-question test, including where the graph did not help, are [below](#does-it-help-a-10-question-bench).
+Golmok puts 209 Seoul Open Data event listings, 90 Seoul places from government licence and tourism records,
+walking distances, and the source of every field into one committed Relate file. What the graph gives an agent:
+
+- **A path with a public source on every hop.** Event → venue → a restaurant licensed in 1973, two minutes' walk
+  away → the government file each fact came from (`SOURCED_FROM {retrievedOn, fields}`).
+- **Multi-hop walks in one Cypher pattern.** "From this exhibition, which other events tonight can I reach on
+  foot through decades-old restaurants?" is one quantified path pattern; with flat files it needs hand-written
+  recursion.
+- **One `.rl` file, same answers everywhere:** the relate CLI, Relate's MCP server in `--read-only --safe` mode,
+  and the browser (Relate WASM) return the same rows for the same query.
+- **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
+  over MCP can still follow "more like this".
+- **About the same accuracy as the same data in flat files, at lower cost in our runs** (0.9 vs 0.875 on 10
+  questions; $2.95 vs $3.68 in total). We do not claim the graph is more accurate.
+
+If a fact has no open source, it is not in the graph and the agent says it doesn't know.
 
 "Golmok" (골목) means alley, where these places are.
 
@@ -36,9 +47,10 @@ A flat search can find the exhibition or the restaurant. Only the joins tell you
 restaurant has a 53-year-old licence, and which government file says so. Our flat-file bench arm (same records,
 no graph) tests how much that matters; see the bench.
 
-### Why a graph, not SQL
+### Why a graph, not SQL (or flat files)
 
-One query is genuinely awkward in SQL: an **evening walk** (`queries/05_walk_chain.cypher`). From one event, hop on
+Our bench shows the graph is not more *accurate* than the same records as flat files. What it changes is the shape
+of the work. The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
 foot through decades-old restaurants to other events that are on that evening, 1 to 3 legs, each walk at most
 10 minutes, and return every hop's source:
 
@@ -57,18 +69,18 @@ RETURN [x IN nodes(p) | {id: x.id, receipts: COLLECT { MATCH (x)-[sf:SOURCED_FRO
 The quantified path pattern `( … ){1,3}` repeats a two-relationship leg with its own per-leg filters. In SQL the
 same thing is a `WITH RECURSIVE` CTE over a `near(event_id, place_id, walk_min)` table joined to itself through the
 place, with a depth counter, an array of visited events to stop cycles, the weekday check repeated on every step,
-then a second pass that unnests the path array and joins `sourced_from` per hop. That is doable (about 40 lines in
-Postgres), not impossible. What the graph buys is that the leg is written once, as the shape you mean, and the
-receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is two legs from the
-Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot) and no single leg
-reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in `--safe` mode
-(`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (4 rows each; about
-0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are 1–2 hops, and `NEAR` is a
-precomputed straight-line join (up to 1,000 m), which a SQL table could hold just as well.
+then a second pass that unnests the path and joins `sourced_from` per hop. That is doable, not impossible; with
+flat files and no code, an agent would have to do it by hand. In the graph the leg is written once, as the shape
+you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
+two legs from the Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot); no
+single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
+`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (4 rows
+each; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
+1–2 hops, and `NEAR` is a precomputed straight-line join (up to 1,000 m) that a SQL table could hold just as well.
 
 ## Why we built this
 
-We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant next door are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is a 13-minute walk from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968) and three other Ojang-dong naengmyeon and galbi restaurants licensed 1967–1990. Nothing older than 30 years in our public licence subset is closer than 881 m to DDP.
+We run TripPups, small in-person meetups for foreign visitors in Seoul. In November 2026 we hosted eight visitors across two meetups, and the same problem kept coming up: the event, the venue and the restaurant around the corner are listed separately, mostly in Korean, and nobody can tell which listing is current. One participant found a Korean-only local walking tour only because ChatGPT surfaced it, which showed us that AI agents are already how visitors look for these places. In December we entered the 2026 Seoul Night Economy Hackathon with GolmokCall, a concept that sends people from night events at DDP to nearby alley shops. Golmok is the data layer that concept was missing: a graph from event to venue to walkable long-running restaurants, where every hop carries the public source it came from, so an agent can answer "Seoul tonight" and show its receipts. For DDP itself the graph holds a real but longer path: the nightly [DDP] Dream in Light show (18:00–22:00) is a 13-minute walk from 오장동흥남집 (Ojangdong Heungnamjip, licensed 1968) and three other Ojang-dong naengmyeon and galbi restaurants licensed 1967–1990. Nothing older than 30 years in our public licence subset is closer than 881 m to DDP.
 
 | | |
 |---|---|
@@ -111,22 +123,25 @@ as JSON and CSV files the agent can Read and Grep (no graph, no shell, no precom
 "cite sources, say unknown" rules. Web search and fetch are off in all three. `bench/score.py` checks each answer
 against `data/golmok.rl`. Full table and caveats in [bench/results.md](bench/results.md), raw answers in `bench/runs/`.
 
-| Check (10 questions) | Without (no tools) | With Golmok (graph, MCP) | Flat files (same data) |
+| Check (10 questions) | Without (no tools) | Flat files (same data) | With Golmok (graph, MCP) |
 |---|---:|---:|---:|
-| Event is on that day (date range and weekday in its schedule) | 3/10 | 9/10 | 10/10 |
+| Event is on that day (date range and weekday in its schedule) | 3/10 | 10/10 | 9/10 |
 | Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
 | Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 8/10 | 6/10 |
-| Average score (0–1) | 0.225 | 0.9 | 0.875 |
-| Mean tool calls / seconds / cost per answer | 0 / 16 s / $0.20 | 5.2 / 25 s / $0.30 | 4.9 / 28 s / $0.37 |
+| Every claim checks out against the graph | 3/10 | 6/10 | 8/10 |
+| Average score (0–1) | 0.225 | 0.875 | 0.9 |
+| Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.68 / 281 s / 59 | $2.95 / 253 s / 72 |
 
-What this does and does not show:
-- **Data, not the graph, is most of the gain.** Given the same records as flat files, Claude scored 0.875 against
-  0.9 with the graph. On 10 questions with one run each, that difference is noise. The graph's measurable edge
-  here is small: 2 more answers fully verified and somewhat cheaper answers. The flat arm's two misses: in b05 it
-  paired a Myeongdong restaurant with an exhibition more than 10 minutes' walk away (it estimated distance from
-  coordinates by hand), and in b08 it declined correctly but also pointed to the bare culture.seoul.go.kr home
-  page, which the strict URL check counts as an uncheckable citation. We report it as measured.
+What this shows:
+- **Accuracy is about the same with the same data.** Flat files 0.875, graph 0.9: within noise at n = 10 with one
+  run each. The public data is what turns "I can't check that" into a cited answer; the graph is not more accurate.
+  The flat arm's two extra misses: in b05 it paired a Myeongdong restaurant with an exhibition more than 10 minutes'
+  walk away (it estimated distance from coordinates by hand), and in b08 it declined correctly but also pointed to
+  the bare culture.seoul.go.kr home page, which the strict URL check counts as an uncheckable citation.
+- **Lower cost in our runs.** The graph arm cost $2.95 against $3.68 for the flat files and took 253 s against
+  281 s, although it used more turns (72 against 59: a schema lookup and several small `LIMIT`ed queries).
+  Caveats: one run per question, and the arms ran at different times (with and without in the morning, flat in
+  the afternoon), so treat this as indicative.
 - **The without arm's 0.225 is all abstention credit.** It declined all 10; its passes are the 3 questions
   (b06–b08) that the graph cannot answer either, where declining is scored as correct.
 - **Both data arms over-answered.** With Golmok, Claude declined only 1 of those 3 unanswerable questions (b08);

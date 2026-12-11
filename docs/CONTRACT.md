@@ -191,6 +191,15 @@ where declining was scored as correct; `overAnswered` lists unanswerable questio
 something anyway; `abstentionShareOfScore` is the share of that arm's total score that came from abstention credit.
 `ongoing` is now weekday-aware (the day must be listed in the event's schedule).
 
+Optional `summary.perArm` (efficiency, totals over all questions, from `bench/runs/*.json`):
+```json
+"perArm": {"without": {"costUsd": 1.99, "seconds": 157.5, "turns": 37, "n": 10,
+                       "costUsdPerAnswer": 0.199, "secondsPerAnswer": 15.8, "turnsPerAnswer": 3.7},
+           "with": {...}, "flat": {...}}
+```
+Each arm entry in `questions[]` also carries `turns`. Caveats to show with it: one run per question, the arms ran at
+different times, the with arm took more turns.
+
 ## mcp_session.json (optional)
 ```json
 {"contractVersion": 1, "client": "Claude Code", "steps": [
