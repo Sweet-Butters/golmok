@@ -44,8 +44,8 @@ ARMS = ["without", "with", "flat"]
 NOTES_VERSIONS = {"without": "none (no tools, empty folder)",
                   "with": "AGENT_NOTES.md at f673314 (round 3: weekday and evening rules, coverage, stop when nothing "
                           "fits, get_schema on line 1)",
-                  "flat": "bench/flat_notes.md at 07abbea (round 2: weekday rule and citation rules; no coverage or "
-                          "\"stop when nothing fits\" rule)"}
+                  "flat": "bench/flat_notes.md at 470d3c5 (round 3: the same coverage, date, evening and answer rules as AGENT_NOTES.md, "
+                          "worded for files)"}
 ARM_NAMES = {"without": "Without Golmok (no tools)", "with": "With Golmok (graph over MCP)",
              "flat": "Flat files (same data, Read/Grep)"}
 
@@ -510,19 +510,17 @@ def write_md(b: dict) -> None:
               ""]
     lines += ["- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question.",
               "- One run per question per arm; answers vary between runs. n = 10 is small.",
-              "- The without arm was recorded on the morning of 2026-12-11 against the first build of the graph "
-              "(same events and restaurants) and is re-scored here with the weekday-aware check. The with arm was "
-              "re-run in round 3 against the current graph and `AGENT_NOTES.md`; its first run (morning, first "
-              "build, the round-1 notes without the weekday rule) scored 0.9 and is in git history "
-              "(`bench/runs/*_with.json` before round 3), at $2.95 / 253 s / 72 turns. The re-run cost more ($3.86 / 339 s / "
-              "83 turns) and ran alongside the multi-hop runs (up to 13 `claude -p` processes at once), so its time "
-              "includes that load. We no longer claim the graph arm is cheaper on these 10 questions.",
+              "- The with and flat arms both ran in round 3 (2026-12-11 afternoon) against the current graph, under "
+              "notes with the same rules (`AGENT_NOTES.md` and `bench/flat_notes.md`, which differ only in tools and "
+              "wording). The with arm ran alongside the multi-hop runs, so its time includes that load. The without "
+              "arm has no notes; it was recorded in the morning against the first build (same records) and is "
+              "re-scored with the weekday-aware check. Earlier runs of both data arms are in git history.",
               "- \"Event is on that day\": flat 10/10 vs graph 9/10 is one question, b07, which the graph cannot "
               "answer (no event near a Sinchon restaurant within 10 minutes). The graph arm said no Sinchon event fits "
               "but still named a restaurant; a half-answer fails the event check. The flat arm named an event that is "
               "on that day but more than 10 minutes from its restaurant, so it passes the event check and fails "
-              "\"every claim checks out\". Both arms ran the same way in round 2 and round 3: neither is better at "
-              "dates; the check rewards naming any on-day event on an unanswerable question.",
+              "\"every claim checks out\". Neither arm is better at dates; on an unanswerable question this check "
+              "rewards naming any event that is on.",
               "- All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
               "skills and instructions). Some without-arm answers mention a browser skill they could not start; "
               "with no shell or web tools allowed, it could not run in any arm.", ""]

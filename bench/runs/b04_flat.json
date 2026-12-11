@@ -3,41 +3,25 @@
  "arm": "flat",
  "question": "I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). I want to see an art exhibition at the Seoul Museum of Art (Seosomun main building) on 2026-12-11 and then eat at a restaurant that is at least 50 years old nearby. What is on, and where should I eat? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "I recommend the **Lynn Hershman Leeson** exhibition, then lunch or dinner at **청송옥 (Cheongsongok)** about 90 m away.\n\n**What's on:** 《[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들》 is an exhibition at 서울시립미술관 서소문본관. It runs 2026-10-21 to 2027-02-21, so it's on today. The schedule lists Fridays as 10:00–21:00 and says to check the homepage for exact hours. It's marked free. The other Seosomun exhibition in the files, the Gana Art Collection show 《기술의 저변》, ended on 2026-11-22. (Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04; official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009)\n\n**Where to eat:** 청송옥 (Cheongsongok) is a Korean restaurant at 서울특별시 중구 서소文로11길 14, 1층. Its licence dates from 1973-03-03, which makes it 53 years old. It's about 90 m in a straight line from the museum, roughly a 1–2 minute walk. Another option is 진주회관 (Jinjuhoegwan) at 세종대로11길 26, about 200 m away (≈3 min). It was licensed 1976-10-20, so it turned 50 this year, and it's listed under the \"baeknyeon\" heritage label. (Source: LOCALDATA, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12; heritage label: https://www.data.go.kr/data/15132695/fileData.do, retrieved 2026-09-12)\n\n**Not in the files:** the exhibition's official English title, the restaurants' opening hours, menus, prices and reservations, and whether either restaurant is open today. The licence records were last checked on 2026-09-12.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"official English title of the exhibition\", \"exact museum hours for 2026-12-11 (schedule says to check the homepage)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"whether the restaurant is still operating today (licence data last checked 2026-09-12)\"]}\n```",
+ "answerText": "On Friday 2026-12-11, the exhibition at the Seosomun main building is **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들**. It runs 2026-10-21 to 2027-02-21 and is listed as free. Its schedule includes Fridays, 10:00–21:00, and says to check the official page for detailed hours (Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). The other exhibition listed there, the 가나아트컬렉션 show 《기술의 저변》, ended on 2026-11-22.\n\nFor dinner, I recommend **청송옥** at 서울특별시 중구 서소문로11길 14. It has been licensed since 1973-03-03, so it is 53 years old, and it is about a 2-minute walk from the museum (roughly 90 m in a straight line). Other places within a 4-minute walk that are also over 50 years old are 진주회관 (1976-10-20), 주식회사 유림면 (1973-12-10) and 태산 1970 서울시청본점 (1972-03-31). The restaurant facts come from LOCALDATA general restaurants (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12).\n\nThe data has no English exhibition title. It also has no restaurant opening hours, menus or prices. Check the exhibition's official page (https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009) and the restaurant's source link above.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"English title of the exhibition\", \"Detailed exhibition hours on the day (listing says to check the homepage)\", \"Restaurant opening hours on 2026-12-11\", \"Restaurant menu and prices\", \"Reservations\"]}\n```",
  "toolCalls": [
   {
    "tool": "Grep",
-   "query": "서울시립미술관|Seoul Museum of Art|서소문"
+   "query": "서소문|서울시립미술관"
   },
   {
    "tool": "Read",
-   "query": ".\\events.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
+   "query": ".\\places.csv"
   },
   {
    "tool": "Grep",
-   "query": "\"licensedSince\": \"(19[0-6]\\d|197[0-6])"
-  },
-  {
-   "tool": "Grep",
-   "query": "\"(id|lat|lon|licensedSince|type|status|closed\\w*)\":"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\places.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\places.json"
+   "query": "seoul-159756"
   }
  ],
  "model": "claude-opus-5-5",
- "numTurns": 8,
- "costUsd": 0.327544,
- "seconds": 30.8,
+ "numTurns": 4,
+ "costUsd": 0.3118102,
+ "seconds": 18.6,
  "exitCode": 0,
- "ranAt": "2026-12-11T14:06:52+0900"
+ "ranAt": "2026-12-11T14:53:12+0900"
 }

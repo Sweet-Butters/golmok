@@ -24,10 +24,10 @@ walking distances, and the source of every field into one committed Relate file.
   and the browser (Relate WASM) return the same rows for the same query.
 - **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
   over MCP can still follow "more like this".
-- **The same accuracy as the same data in flat files.** 0.9 vs 0.875 on 10 one-hop questions, and 1.0 vs 1.0
-  on 4 multi-hop questions (2 runs each). We do not claim the graph is more accurate. On the multi-hop questions
+- **The same accuracy as the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
+  and 1.0 vs 1.0 on 4 multi-hop questions (2 runs each). We do not claim the graph is more accurate. On the multi-hop questions
   the graph arm was cheaper and faster ($0.37 vs $0.61 and 35 s vs 52 s per answer, both arms run side by side);
-  on the 10 one-hop questions it was not ($3.86 vs $3.68 in total).
+  on the 10 one-hop questions it was not ($3.86 vs $3.69 in total).
 
 If a fact has no open source, it is not in the graph and the agent says it doesn't know.
 
@@ -155,30 +155,27 @@ against `data/golmok.rl`. Full table and caveats in [bench/results.md](bench/res
 | Event is on that day (date range and weekday in its schedule) | 3/10 | 10/10 | 9/10 |
 | Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
 | Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 6/10 | 8/10 |
-| Average score (0–1) | 0.225 | 0.875 | 0.9 |
-| Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.68 / 281 s / 59 | $3.86 / 339 s / 83 |
+| Every claim checks out against the graph | 3/10 | 8/10 | 8/10 |
+| Average score (0–1) | 0.225 | 0.925 | 0.9 |
+| Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.69 / 267 s / 54 | $3.86 / 339 s / 83 |
 
 What this shows:
-- **Accuracy is about the same with the same data.** Flat files 0.875, graph 0.9: within noise at n = 10 with one
-  run each. The public data is what turns "I can't check that" into a cited answer; the graph is not more accurate.
-  The flat arm's two extra misses: in b05 it paired a Myeongdong restaurant with an exhibition more than 10 minutes'
-  walk away (it estimated distance from coordinates by hand), and in b08 it declined correctly but also pointed to
-  the bare culture.seoul.go.kr home page, which the strict URL check counts as an uncheckable citation.
+- **Accuracy is about the same with the same data.** Flat files 0.925, graph 0.9: one check apart, within
+  noise at n = 10 with one run each. The public data is what turns "I can't check that" into a cited answer; the
+  graph is not more accurate. Both data arms ran in round 3 under notes with the same rules (`AGENT_NOTES.md` and
+  `bench/flat_notes.md`); the earlier flat run under round-2 notes scored 0.875 and is in git history.
 - **Why flat scores 10/10 and the graph 9/10 on "event is on that day".** It is one question, b07, which neither arm
   can answer (no event within 10 minutes of a Sinchon restaurant). The graph arm said no Sinchon event fits but still
   named a restaurant, and a half-answer fails the event check. The flat arm named an event that is on that day but
   too far from its restaurant, so it passes the event check and fails "every claim checks out". Neither arm is
   better at dates; on an unanswerable question this check rewards naming any event that is on.
-- **No cost advantage here.** The with arm was re-run in round 3 under the current `AGENT_NOTES.md` and graph (the
-  first run, in the morning under the round-1 notes, also scored 0.9 and cost $2.95). The re-run cost $3.86 against
-  $3.68 for flat files and used more turns (83 against 59). It ran alongside the multi-hop runs, so its time
-  includes that load. The flat arm ran at 14:06 under `bench/flat_notes.md` of round 2 (weekday and citation rules,
-  but not yet the coverage and "stop when nothing fits" rules); results.md lists each arm's time and notes version.
+- **No cost advantage here.** The graph arm cost $3.86 against $3.69 for flat files and used more turns (83
+  against 54). It ran alongside the multi-hop runs, so its time includes that load; [bench/results.md](bench/results.md)
+  lists when each arm ran.
 - **The without arm's 0.225 is all abstention credit.** It declined all 10; its passes are the 3 questions
   (b06–b08) that the graph cannot answer either, where declining is scored as correct.
 - **Both data arms over-answered.** On b06 and b07, which nothing in the graph fits, both the graph arm and the flat
-  arm still recommended something, even with "stop when nothing fits" in `AGENT_NOTES.md`.
+  arm still recommended something, even with "stop when nothing fits" in their notes.
 - The checks measure whether a claim traces to a public record in this graph, so they favour the data arms by
   design. Re-score: `python bench/score.py`. Re-run (paid Claude usage, about $4 per arm):
   `python bench/run_bench.py --arms without,with,flat`.

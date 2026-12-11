@@ -3,45 +3,29 @@
  "arm": "flat",
  "question": "Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). Is there a Korean traditional music (gugak) performance anywhere in Seoul on 2026-12-11? If so, name it and a restaurant licensed 30+ years ago within a 10-minute walk of the venue. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "I couldn't find a gugak (Korean traditional music) performance in Seoul on Friday, 2026-12-11, so I'm not recommending a restaurant either.\n\n- **Ten listings are tagged \"Korean traditional music,\" but none plays that day.** Nine had already ended by early December. For example, 허익수 거문고 독주회 was on 2026-11-18 and [서울남산국악당] 불세출 [일상풍류방] was on 2026-11-21.\n- **The only one whose dates include 12-11 doesn't run on Fridays.** [삼청각] 수요 상설 공연 [삼청일화예술단] at 삼청각 일화당 (Seongbuk-gu) runs 2026-02-25 to 2026-12-30, but its schedule is \"매주 수요일 18:30 ~ 20:35\" (Wednesdays only). The nearest dates are Wed 12-09 and Wed 12-16.\n- **Searching by name for other traditional genres turned up one other match, and it isn't a performance.** It's an exhibition: [서울우리소리박물관] 기획전 [다시, 아리랑].\n\nAll of this comes from the Seoul Open Data Plaza event data (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). That copy is five weeks old, so events added later wouldn't show up. You can check current listings at https://culture.seoul.go.kr.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Whether any gugak performance on 2026-12-11 was added or announced after the 2026-11-04 snapshot\", \"Whether the Wednesday-only Samcheonggak series has any extra dates (not stated in the files)\"]}\n```",
+ "answerText": "The files list no Korean traditional music (gugak) performance in Seoul on Friday, 2026-12-11, so I can't recommend a restaurant either.\n\nThe events listing has 12 gugak events. Eleven ended by 2026-11-21. Only one, \"[삼청각] 수요 상설 공연 [삼청일화예술단]\" at 삼청각 일화당 in Seongbuk-gu, runs through 12-11 (2026-02-25 to 2026-12-30). But its schedule says it plays only on Wednesdays (\"매주 수요일 18:30 ~ 20:35\"), and 12-11 is a Friday. The nearest Wednesday shows are 2026-12-09 and 2026-12-16, which are outside the date you asked about. All of this comes from the Seoul Open Data listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). The listing was taken five weeks before 12-11, so a show added after that date wouldn't be in it. You can check the Seoul culture portal: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Whether any gugak performance on 2026-12-11 was added after the 2026-11-04 snapshot\", \"Whether 삼청각 holds any extra non-Wednesday performance in December 2026\"]}\n```",
  "toolCalls": [
   {
    "tool": "Grep",
-   "query": "국악|gugak|판소리|가야금|traditional"
+   "query": "국악|gugak|판소리|가야금|전통음악"
   },
   {
    "tool": "Grep",
-   "query": "\"kind\": \"Korean traditional music\""
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
-  },
-  {
-   "tool": "Read",
-   "query": ".\\events.json"
+   "query": "Korean traditional music|2026-12-1[0-9]|2026-12-[2-3]|2027"
   },
   {
    "tool": "Grep",
-   "query": "\"nameKo\": \".*(정가|거문고|해금|풍류|사물|대금|창극|민요|아리랑|시조|농악|굿|산조|가곡).*\""
+   "query": "Korean traditional music"
+  },
+  {
+   "tool": "Grep",
+   "query": "풍류|사물놀이|창극|민요|정가|아리랑|대금|해금|거문고|굿|탈춤|traditional"
   }
  ],
  "model": "claude-opus-5-5",
- "numTurns": 9,
- "costUsd": 0.2307132,
- "seconds": 23.0,
+ "numTurns": 5,
+ "costUsd": 0.22724,
+ "seconds": 18.9,
  "exitCode": 0,
- "ranAt": "2026-12-11T14:07:32+0900"
+ "ranAt": "2026-12-11T14:53:34+0900"
 }
