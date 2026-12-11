@@ -16,13 +16,14 @@ Real public records → one Relate file (`data/golmok.rl`) → wherever the agen
 
 ### Why a graph
 
-The first answer to "tonight" is four hops, all real records:
+The first answer to "tonight" joins four relationships around one event, all real records:
 
 ```
 (Event "[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들", exhibition, free, on 2026-12-11)
-  -[:HELD_AT]->     (Venue 서울시립미술관 서소문본관, Jung-gu)
-  -[:NEAR {meters: 89, walkMin: 2}]->  (Restaurant Cheongsongok 청송옥, licensed 1973-03-03)
+  -[:HELD_AT]->     (Venue 서울시립미술관 서소문본관)
+(Event)-[:NEAR {meters: 89, walkMin: 2}]->  (Restaurant Cheongsongok 청송옥, licensed 1973-03-03)
   -[:SOURCED_FROM {retrievedOn: 2026-09-12, fields: "license_date, …"}]-> (Source LOCALDATA, Ministry of the Interior and Safety)
+(Event)-[:SOURCED_FROM {retrievedOn: 2026-11-04}]-> (Source Seoul Open Data Plaza, OA-23041)
 ```
 
 A flat search can find the exhibition or the restaurant. Only the joins tell you they are 89 m apart, that the
@@ -42,8 +43,8 @@ Three fixed questions show it (all in `queries/`, all run without an embedding m
 | Question | Graph path |
 |---|---|
 | **Tonight:** a free exhibition or traditional-music event on 2026-12-11, plus a restaurant licensed 30+ years ago within a 7-minute walk, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
-| **Extend a course:** what is on this week that fits the Sinchon walking course? | `Course -HAS_STOP-> Place <-NEAR- past Event -SIMILAR_TO-> Event (this week) -HELD_AT-> Venue -IN_DISTRICT-> District` |
-| **Trust audit:** which facts have not been re-checked in 30 days, and which source do they rest on? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source)` |
+| **Extend a course:** what is on this week that fits one of the two walking courses? | `Course -HAS_STOP-> Place -IN_AREA-> Area -PART_OF-> District <-IN_DISTRICT- Venue <-HELD_AT- Event`, or `Course -HAS_STOP-> Place <-NEAR- past Event -SIMILAR_TO-> Event (this week)` |
+| **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
 
 ## Does it help? A 10-question bench
 
@@ -62,7 +63,8 @@ checks each answer against `data/golmok.rl`. Measured on 2026-12-11; full table 
 
 Without Golmok, Claude declined all 10; its 3 passes are the questions the graph cannot answer either, where
 declining counts as correct. The checks measure whether a claim traces to a public record in this graph, so
-they favour Golmok by design. Rerun: `python bench/run_bench.py && python bench/score.py`.
+they favour Golmok by design. Re-score the committed answers: `python bench/score.py`. Re-run the questions
+(needs a signed-in `claude` CLI and the `relate` CLI; uses paid Claude usage): `python bench/run_bench.py`.
 
 ## How it uses Relate
 
@@ -124,8 +126,8 @@ Prerequisites: Python 3.11+ (tested on 3.13), git. Optional: the `relate` CLI 1.
 
 ```bash
 git clone https://github.com/Sweet-Butters/golmok && cd golmok
-python -m venv .venv
-. .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
+python3 -m venv .venv             # Windows: python -m venv .venv
+. .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1 (if blocked: Set-ExecutionPolicy -Scope Process Bypass)
 pip install -r requirements.txt   # relate-db only; no model download
 python -m golmok stats            # opens data/golmok.rl read-only
 python -m golmok query queries/01_tonight.cypher
@@ -139,7 +141,7 @@ relate query --database data/golmok.rl --read-only < queries/01_tonight.cypher
 ```
 
 (`relate query` matters: plain `relate --database … < file` prints help and exits 0.)
-Expected output (first rows, trimmed):
+`python -m golmok query` returns the same 7 rows, one field per line. Expected `relate` output (first rows, trimmed):
 
 ```
 rows[7]{eventId,eventName,event,kind,venueId,venueName,venue,placeId,restaurant,restaurantKo,years,licensedSince,meters,walkMin,eventSourceId,eventSource,eventPublisher,eventRetrievedOn,eventFields,placeSourceId,placeSource,placeP,...
