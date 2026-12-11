@@ -118,7 +118,7 @@ A flat-file agent can answer these small questions too. Our benchmarks do not sh
 
 ![Redacted TripPups messages about Korean booking, language and phone-number barriers](docs/real_world/whatsapp_foreign_visitors_problems_202611.jpg)
 
-Our November 2026 TripPups community conversations describe Korean-only booking pages, language barriers and services requiring Korean phone numbers. Golmok starts with one part of that problem: finding something to do and somewhere to eat.
+In our TripPups community conversations in November 2026, visitors described Korean-only booking pages, language barriers and services that require a Korean phone number. Golmok starts with one part of that problem: finding something to do and somewhere to eat.
 
 | | |
 |---|---|
