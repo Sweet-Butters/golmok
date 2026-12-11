@@ -6,6 +6,12 @@
 
 ![Live site at 1440x900: switching to All of Seoul and choosing Explore around Hongdae pairs Jang Bo-yun's solo exhibition at Gallery Jiha with Janggane Gamjatang, 171 m and 3 estimated walking minutes away, with the event and restaurant licence source links under the pair](docs/img/hero-all-of-seoul-hongdae.gif)
 
+**294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · 1 Relate file · Python / CLI / MCP / browser**
+
+![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun, NEAR Cheongsongok restaurant at a 2-minute estimated walk, and both are SOURCED_FROM Seoul Open Data Plaza and LOCALDATA; below, the Verification receipt that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
+
+*The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source, plus the Verification receipt attached to the event.*
+
 We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ## Try an evening in Seoul
@@ -50,10 +56,6 @@ These are **AI-run simulations, not 100 users or visitor reviews**. They ran acr
 ## Why Relate (not flat files, not a Neo4j server)
 
 The event, its venue, nearby restaurants, source records and verification receipts live in **one portable `.rl` file**. An evening walk follows those relationships across several stops and brings each stop's sources with it. A receipt can change the eligible route without replacing the underlying facts.
-
-![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun, NEAR Cheongsongok restaurant at a 2-minute estimated walk, and both are SOURCED_FROM Seoul Open Data Plaza and LOCALDATA; below, the Verification receipt that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
-
-*The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source, plus the Verification receipt attached to the event.*
 
 The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and browser WASM**. The browser executes queries against a native store; it is not just displaying precomputed answers. This makes the graph both a traveller-facing tool and a data layer another agent can use.
 
