@@ -4,8 +4,9 @@
 
 Each answer ends with a JSON block (event, restaurant, sourceUrls, unknown). Four checks, each pass/fail:
 
-- ongoing:        the recommended event is in the graph (Seoul Open Data OA-23041 snapshot), runs on the date,
-                  and fits the question (free / kind / district / venue).
+- ongoing:        the recommended event is in the graph (Seoul Open Data OA-23041 snapshot), runs on the date
+                  (date range, and the weekday is listed in its own schedule), and fits the question
+                  (free / kind / district / venue).
 - oldRestaurant:  the recommended restaurant is in the graph's licence records and was licensed before the
                   question's cut-off.
 - publicSource:   the answer cites at least one URL on a public-sector domain.
@@ -18,6 +19,9 @@ If the graph holds no answer that fits a question, declining to recommend (event
 ongoing, oldRestaurant and verified. Limits: an event or restaurant that is real but not in this subset counts
 as unverified. That is the point being measured (can the claim be checked against a public record?), but it
 favours the Golmok arm by construction. results.md says so next to the numbers.
+
+Arms: "without" and "with" are required; "flat" (same records as plain files, Read/Grep/Glob, no graph) is
+scored when bench/runs/<id>_flat.json exists.
 """
 from __future__ import annotations
 
@@ -35,6 +39,9 @@ from golmok.db import open_read_only, rows  # noqa: E402
 
 PUBLIC = ("go.kr", "seoul.go.kr", "visitseoul.net", "visitkorea.or.kr")
 CHECKS = ["ongoing", "oldRestaurant", "publicSource", "verified"]
+ARMS = ["without", "with", "flat"]
+ARM_NAMES = {"without": "Without Golmok (no tools)", "with": "With Golmok (graph over MCP)",
+             "flat": "Flat files (same data, Read/Grep)"}
 
 
 def norm(s: str | None) -> str:
@@ -46,6 +53,7 @@ def load_graph() -> dict:
         events = rows(conn, """MATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)
             RETURN e.id AS id, e.nameKo AS nameKo, e.name AS name, e.kind AS kind, e.free AS free,
                    toString(e.startDate) AS start, toString(e.endDate) AS end, e.officialUrl AS url,
+                   e.latestTimeByDay AS byDay,
                    v.nameKo AS venue, d.name AS district LIMIT 1000""")
         places = rows(conn, """MATCH (p:Restaurant)-[:IN_AREA]->(a:Area)
             RETURN p.id AS id, p.name AS name, p.nameKo AS nameKo, p.nameEn AS nameEn,
@@ -84,8 +92,14 @@ def match_place(ans: dict | None, places: list[dict]) -> dict | None:
     return None
 
 
+def listed_on(e: dict, day: str) -> bool:
+    """The weekday of `day` is listed in the event's own schedule (or the schedule names no days)."""
+    dow = dt.date.fromisoformat(day).weekday()
+    return (e.get("byDay") or "?,?,?,?,?,?,?").split(",")[dow] != "-"
+
+
 def fits_event(e: dict, c: dict, day: str) -> bool:
-    return (e["start"] <= day <= e["end"]
+    return (e["start"] <= day <= e["end"] and listed_on(e, day)
             and (not c.get("free") or e["free"])
             and (not c.get("kinds") or e["kind"] in c["kinds"])
             and (not c.get("districts") or e["district"] in c["districts"])
@@ -153,9 +167,11 @@ def main() -> int:
     day = spec["date"]
     g = load_graph()
     out_q, model, ran = [], None, []
+    arms = [a for a in ARMS if a != "flat" or all((ROOT / "bench" / "runs" / f"{q['id']}_flat.json").exists()
+                                                  for q in spec["questions"])]
     for q in spec["questions"]:
         item = {"id": q["id"], "questionEn": q["questionEn"]}
-        for arm in ("without", "with"):
+        for arm in arms:
             f = ROOT / "bench" / "runs" / f"{q['id']}_{arm}.json"
             if not f.exists():
                 raise SystemExit(f"missing {f}; run bench/run_bench.py first")
@@ -163,14 +179,19 @@ def main() -> int:
             model = run.get("model") or model
             ran.append(run.get("ranAt"))
             item[arm] = score_answer(run, q, g, day)
+        item["feasibleInGraph"] = item["with"]["feasibleInGraph"] > 0  # per question: does the graph hold an answer?
         out_q.append(item)
     avg = lambda arm: round(sum(x[arm]["score"] for x in out_q) / len(out_q), 3)  # noqa: E731
     count = lambda arm, k: sum(1 for x in out_q if x[arm]["checks"][k])  # noqa: E731
     summary = {"withoutAvg": avg("without"), "withAvg": avg("with"),
-               "passCounts": {arm: {k: count(arm, k) for k in CHECKS} for arm in ("without", "with")},
+               "passCounts": {arm: {k: count(arm, k) for k in CHECKS} for arm in arms},
                "n": len(out_q)}
+    if "flat" in arms:
+        summary["flatAvg"] = avg("flat")
+    summary["notes"] = notes(out_q, arms)
     bench = {"contractVersion": 1, "ranAt": max(r for r in ran if r), "model": model, "date": day,
-             "client": "Claude Code (claude -p)", "checks": CHECKS, "questions": out_q, "summary": summary}
+             "client": "Claude Code (claude -p)", "checks": CHECKS, "arms": arms, "armNames": ARM_NAMES,
+             "questions": out_q, "summary": summary, "notes": summary["notes"]}
     (ROOT / "web" / "public" / "data" / "bench.json").write_text(
         json.dumps(bench, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     write_md(bench)
@@ -178,48 +199,96 @@ def main() -> int:
     return 0
 
 
+def notes(out_q: list[dict], arms: list[str]) -> dict:
+    """Plain statements a skeptical reader needs next to the averages."""
+    unanswerable = [q["id"] for q in out_q if not q["feasibleInGraph"]]
+    out = {"unanswerableInGraph": unanswerable}
+    for arm in arms:
+        credit = [q["id"] for q in out_q if q[arm]["feasibleInGraph"] == 0
+                  and q[arm]["checks"]["ongoing"] and q[arm]["checks"]["oldRestaurant"]
+                  and q[arm]["matched"] == {"event": None, "restaurant": None}]
+        over = [q["id"] for q in out_q if q[arm]["feasibleInGraph"] == 0
+                and q[arm]["matched"] != {"event": None, "restaurant": None}]
+        declined = [q["id"] for q in out_q if not parse_block(q[arm]["answerText"] or "") or
+                    (not (parse_block(q[arm]["answerText"]) or {}).get("event")
+                     and not (parse_block(q[arm]["answerText"]) or {}).get("restaurant"))]
+        out[arm] = {"declined": declined, "abstentionCredit": credit, "overAnswered": over,
+                    "abstentionShareOfScore": round(sum(q[arm]["score"] for q in out_q if q["id"] in credit) /
+                                                    max(sum(q[arm]["score"] for q in out_q), 1e-9), 3)}
+    return out
+
+
 def write_md(b: dict) -> None:
-    s = b["summary"]
+    s, arms = b["summary"], b["arms"]
     yn = lambda v: "yes" if v else "no"  # noqa: E731
+    avg = {"without": s["withoutAvg"], "with": s["withAvg"], "flat": s.get("flatAvg")}
     lines = [
-        "# Bench: Claude Code without vs with Golmok",
+        "# Bench: Claude Code without Golmok, with Golmok, and with the same data as flat files",
         "",
-        f"- Ran: {b['ranAt']} · model `{b['model']}` via `claude -p` · question date {b['date']} · {s['n']} questions "
-        "(`bench/questions.json`).",
+        f"- Ran: up to {b['ranAt']} · model `{b['model']}` via `claude -p` · question date {b['date']} · {s['n']} "
+        "questions (`bench/questions.json`) · one run per question per arm.",
         "- **Without:** no MCP servers, web search and fetch disabled, no file or shell tools, empty working folder.",
         "- **With:** the same, plus the `golmok` MCP server from `.mcp.json` (read-only, `--safe`) and `AGENT_NOTES.md`.",
+        "- **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), "
+        "Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` "
+        "(the same citation and \"say unknown\" rules as `AGENT_NOTES.md`)." if "flat" in arms else "",
         "- Scored by `bench/score.py` against `data/golmok.rl`. Raw answers: `bench/runs/`.",
         "",
-        "| Check | Without Golmok | With Golmok |",
-        "|---|---:|---:|",
+        "| Check | " + " | ".join(ARM_NAMES[a] for a in arms) + " |",
+        "|---|" + "---:|" * len(arms),
     ]
-    names = {"ongoing": "Event is on that day (in the Seoul Open Data listing)",
+    names = {"ongoing": "Event is on that day (in the Seoul Open Data listing, weekday listed in its schedule)",
              "oldRestaurant": "Restaurant licence date meets the cut-off (in the licence records)",
              "publicSource": "Cites a public-sector URL",
              "verified": "Every claim checks out against the graph"}
     for k in CHECKS:
-        lines.append(f"| {names[k]} | {s['passCounts']['without'][k]}/{s['n']} | {s['passCounts']['with'][k]}/{s['n']} |")
-    lines += [f"| **Average score (0–1)** | **{s['withoutAvg']}** | **{s['withAvg']}** |", "",
-              "## Per question", "", "| # | Fits in graph | Without: on / old / public / verified | With: on / old / public / verified |",
-              "|---|---:|---|---|"]
+        lines.append(f"| {names[k]} | " + " | ".join(f"{s['passCounts'][a][k]}/{s['n']}" for a in arms) + " |")
+    lines += ["| **Average score (0–1)** | " + " | ".join(f"**{avg[a]}**" for a in arms) + " |", "",
+              "## Per question", "",
+              "| # | Fits in graph | " + " | ".join(f"{a.capitalize()}: on / old / public / verified" for a in arms) + " |",
+              "|---|---:|" + "---|" * len(arms)]
     for q in b["questions"]:
-        w, g = q["without"], q["with"]
-        fmt = lambda a: " / ".join(yn(a["checks"][k]) for k in CHECKS)  # noqa: E731
-        lines.append(f"| {q['id']} | {g['feasibleInGraph']} | {fmt(w)} | {fmt(g)} |")
+        fmt = lambda x: " / ".join(yn(x["checks"][k]) for k in CHECKS)  # noqa: E731
+        lines.append(f"| {q['id']} | {q['with']['feasibleInGraph']} | " + " | ".join(fmt(q[a]) for a in arms) + " |")
+    n = s["notes"]
     lines += ["", "## How to read this", "",
               "- The checks ask whether a claim can be traced to a public record held in Golmok. A real event or a "
               "genuinely old restaurant that is not in this subset counts as unverified, so the measure favours the "
               "Golmok arm by design. It measures checkability, not general knowledge.",
-              f"- Without Golmok, Claude declined to recommend in {sum(1 for q in b['questions'] if q['without']['matched'] == {'event': None, 'restaurant': None})}"
-              f"/{s['n']} questions (no web access). That is honest; its passes come only from questions the graph "
-              "cannot answer either, where declining is scored as correct.",
-              "- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question. When it is 0, "
-              "declining to recommend is scored as correct.",
-              "- One run per question per arm; answers vary between runs.",
-              "- Both arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
+              f"- {len(n['unanswerableInGraph'])} questions ({', '.join(n['unanswerableInGraph'])}) have no fitting "
+              "event-restaurant pair in the graph. On those, declining to recommend is scored as correct "
+              "(\"abstention credit\").",
+              f"- **Without Golmok, the whole score is abstention credit.** Claude declined to recommend in "
+              f"{len(n['without']['declined'])}/{s['n']} questions (no web access). Its passes are "
+              f"{', '.join(n['without']['abstentionCredit']) or 'none'}: "
+              f"{round(100 * n['without']['abstentionShareOfScore'])}% of its score.",
+              f"- **With Golmok, Claude over-answered {len(n['with']['overAnswered'])} of the "
+              f"{len(n['unanswerableInGraph'])} unanswerable questions** "
+              f"({', '.join(n['with']['overAnswered']) or 'none'}): it recommended something the graph cannot back "
+              "within the question's limits instead of declining.",
+              ]
+    if "flat" in arms:
+        lines.append(f"- **Flat files:** declined {len(n['flat']['declined'])}/{s['n']}, over-answered "
+                     f"{len(n['flat']['overAnswered'])} unanswerable question(s) "
+                     f"({', '.join(n['flat']['overAnswered']) or 'none'}); abstention credit is "
+                     f"{round(100 * n['flat']['abstentionShareOfScore'])}% of its score. The flat arm has the same "
+                     "records but no `NEAR` edges, so it must work out walking distance from coordinates by itself, "
+                     "with no shell to compute.")
+    cost = {a: [q[a] for q in b["questions"]] for a in arms}
+    lines.append("- Effort per answer (mean): " + "; ".join(
+        f"{a}: {sum(x['mcpCalls'] for x in cost[a]) / s['n']:.1f} tool calls, "
+        f"{sum(x['seconds'] or 0 for x in cost[a]) / s['n']:.0f} s, ${sum(x['costUsd'] or 0 for x in cost[a]) / s['n']:.2f}"
+        for a in arms) + ".")
+    lines += ["- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question.",
+              "- One run per question per arm; answers vary between runs. n = 10 is small.",
+              "- The without and with runs were recorded earlier on 2026-12-11 against the first build of the graph "
+              "(same events and restaurants; NEAR then stopped at 700 m, which covers every walk limit in these "
+              "questions). They are re-scored here with the weekday-aware check.",
+              "- All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
               "skills and instructions). Some without-arm answers mention a browser skill they could not start; "
-              "with no shell or web tools allowed, it could not run in either arm.", ""]
-    (ROOT / "bench" / "results.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+              "with no shell or web tools allowed, it could not run in any arm.", ""]
+    (ROOT / "bench" / "results.md").write_text("\n".join(x for x in lines if x is not None), encoding="utf-8",
+                                               newline="\n")
 
 
 if __name__ == "__main__":

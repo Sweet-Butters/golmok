@@ -1,7 +1,8 @@
 """Golmok command line.
 
     python -m golmok stats                      # counts, opens data/golmok.rl read-only
-    python -m golmok query queries/01_tonight.cypher
+    python -m golmok query queries/01_tonight.cypher                 # default params from queries/params.json
+    python -m golmok query queries/01_tonight.cypher --param date=2026-12-12
     python -m golmok ask "quiet free traditional music tonight" --date 2026-12-11   # needs requirements-embed.txt
     python -m golmok build                      # rebuild data/golmok.rl from data/source (needs requirements-embed.txt)
     python -m golmok export                     # write web/public/data/{graph,questions,meta}.json
@@ -39,6 +40,8 @@ def main(argv=None) -> int:
     sub.add_parser("stats", help="node and relationship counts")
     q = sub.add_parser("query", help="run a .cypher file read-only")
     q.add_argument("file")
+    q.add_argument("--param", action="append", default=[], metavar="NAME=VALUE",
+                   help="Cypher parameter (repeatable); numbers are parsed, anything else is a string")
     a = sub.add_parser("ask", help="natural-language question -> vector SEARCH + traversal")
     a.add_argument("question")
     a.add_argument("--date", default=AS_OF)
@@ -58,10 +61,14 @@ def main(argv=None) -> int:
         with open_read_only() as conn:
             print(json.dumps(graph_counts(conn), indent=1, ensure_ascii=False))
     elif args.cmd == "query":
-        from .db import open_read_only, rows, statement
+        from .db import default_params, open_read_only, rows, statement
         text = Path(args.file).read_text(encoding="utf-8")
+        params = default_params(args.file)
+        for kv in args.param:
+            k, _, v = kv.partition("=")
+            params[k] = int(v) if v.lstrip("-").isdigit() else v
         with open_read_only() as conn:
-            _print_table(rows(conn, statement(text)))
+            _print_table(rows(conn, statement(text), params))
     elif args.cmd == "ask":
         from .ask import ask, format_answers
         res = ask(args.question, date=args.date, k=args.k, free=args.free)

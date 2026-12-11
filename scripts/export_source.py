@@ -47,7 +47,8 @@ PUBLISHERS = {
     "www.chuncheon.go.kr": "Chuncheon City",
 }
 AS_OF = date(2026, 12, 11)
-HERITAGE_PUBLIC = {"baeknyeon"}  # 'orae' comes from oraegage.co.kr, not on the allowlist
+HERITAGE_PUBLIC = {"baeknyeon"}
+COURSE_FILE_URL = "https://github.com/Sweet-Butters/golmok/blob/main/data/source/courses.json"  # 'orae' comes from oraegage.co.kr, not on the allowlist
 
 
 def is_public(url: str | None) -> bool:
@@ -153,9 +154,11 @@ def export_courses(raw: list[dict], kept_ids: set[str]) -> list[dict]:
     out = []
     for c in raw:
         stops = [s for s in c["stops"] if s["place_id"] in kept_ids]
-        srcs = [{"url": s["url"], "publisher": publisher(s["url"]), "retrievedOn": s["retrieved_on"],
-                 "fields": ["stop places"]}
-                for s in c.get("verification", {}).get("sources", []) if is_public(s.get("url"))]
+        # The stop order is the author's own curation, so the course's source is the committed course file,
+        # not the public records of the places on it (those are linked from each Place).
+        srcs = [{"url": COURSE_FILE_URL, "publisher": "Golmok author (TripPups course curation)",
+                 "retrievedOn": c.get("verification", {}).get("last_checked_on"),
+                 "fields": ["title", "theme", "stop order"]}]
         out.append({
             "id": c["id"],
             "titleEn": c["title_en"],

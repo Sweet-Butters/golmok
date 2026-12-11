@@ -4,36 +4,46 @@
   {
    "id": "tonight",
    "title": "Tonight",
-   "questionEn": "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 7-minute walk, with sources",
-   "questionKo": "오늘 무료 전통음악/전시 + 걸어서 7분 안의 30년 넘은 식당, 출처 포함",
-   "cypher": "// queries/01_tonight.cypher\n// Tonight (2026-12-11): free traditional music or exhibitions, plus a restaurant\n// licensed 30+ years ago within a 7-minute walk, with the source of every fact.\n// Runs without an embedding model: the entry point is the Kind node.\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE k.name IN ['Korean traditional music', 'exhibition']\n  AND e.free AND e.startDate <= date('2026-12-11') AND e.endDate >= date('2026-12-11')\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE p.yearsInBusiness >= 30 AND n.walkMin <= 7\nMATCH (e)-[esf:SOURCED_FROM]->(es:Source)\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue,\n       p.id AS placeId, p.name AS restaurant, p.nameKo AS restaurantKo, p.yearsInBusiness AS years,\n       toString(p.licensedSince) AS licensedSince, n.meters AS meters, n.walkMin AS walkMin,\n       es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,\n       toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,\n       ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,\n       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields\nORDER BY walkMin, years DESC\nLIMIT 10;\n",
+   "questionEn": "Which free events are on this evening (by their own weekly schedule), and which restaurants licensed 30+ years ago are within a 10-minute walk? At most two restaurants per event, with sources",
+   "questionKo": "오늘 저녁(행사 자체 요일·시간 기준) 무료 행사 + 걸어서 10분 안의 30년 넘은 식당(행사당 최대 2곳), 출처 포함",
+   "cypher": "// queries/01_tonight.cypher\n// Tonight: free events on the evening of $date (e.g. \"2026-12-11\"), checked against each event's own\n// weekly schedule, plus the nearest restaurants licensed 30+ years before $date within a 10-minute walk,\n// with the source of every fact. At most 2 restaurants per event, so each answer is a different pairing\n// and events stay distinct. Data: Seoul Open Data event listing retrieved 2026-11-04 (a snapshot).\n// latestTimeByDay = latest time the schedule lists per weekday (Mon..Sun), \"-\" not listed/closed, \"?\" no time.\nWITH date($date) AS day\nMATCH (k:Kind)<-[:OF_KIND]-(e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.free AND e.startDate <= day AND day <= e.endDate\nWITH day, k, e, v, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime\nWHERE lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')\nMATCH (e)-[n:NEAR]->(p:Restaurant)\nWHERE n.walkMin <= 10 AND duration.between(p.licensedSince, day).years >= 30\nWITH day, k, e, v, lastTime, n, p ORDER BY n.meters\nWITH day, k, e, v, lastTime, collect({n: n, p: p})[0..2] AS nearest\nWITH day, k, e, v, lastTime, nearest, nearest[0].n.meters AS closest\nUNWIND nearest AS x\nWITH day, k, e, v, lastTime, closest, x.n AS n, x.p AS p\nMATCH (e)-[esf:SOURCED_FROM]->(es:Source)\nMATCH (p)-[psf:SOURCED_FROM]->(ps:Source)\nWHERE psf.fields CONTAINS 'license_date'\nRETURN e.id AS eventId, e.name AS eventName, e.nameKo AS event, k.name AS kind,\n       e.schedule AS schedule, lastTime AS runsUntil,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue,\n       p.id AS placeId, p.name AS restaurant, p.nameKo AS restaurantKo, p.nameEnSource AS restaurantNameSource,\n       duration.between(p.licensedSince, day).years AS years,\n       toString(p.licensedSince) AS licensedSince, n.meters AS meters, n.walkMin AS walkMin,\n       es.id AS eventSourceId, es.url AS eventSource, es.publisher AS eventPublisher,\n       toString(esf.retrievedOn) AS eventRetrievedOn, esf.fields AS eventFields,\n       ps.id AS placeSourceId, ps.url AS placeSource, ps.publisher AS placePublisher,\n       toString(psf.retrievedOn) AS placeRetrievedOn, psf.fields AS placeFields\nORDER BY closest, eventId, meters\nLIMIT 10;\n",
    "queryFile": "queries/01_tonight.cypher",
    "params": {
     "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T11:54:26+09:00",
-   "elapsedMs": 1.72,
+   "ranAt": "2026-12-11T14:05:29+09:00",
+   "elapsedMs": 3.03,
+   "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
      "rank": 1,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 2 min walk (89 m) -> Cheongsongok (청송옥), licensed 1973-03-03, 53 years",
+     "summaryEn": "Exhibition (free) “[SeMA Seosomun] Lynn Hershman Leeson: My [I]s” ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) at Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관), until 21:00 that evening -> 2 min walk (89 m) -> Cheongsongok (청송옥), open since 1973 (licence record), 53 years",
      "labelsEn": {
       "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
+      "event": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+      "venue": "Seoul Museum of Art Seosomun Main Building",
       "place": "Cheongsongok"
+     },
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고",
+      "runsUntil": "21:00"
      },
      "score": 0.873,
      "path": {
       "nodeIds": [
        "Event:seoul-159756",
-       "Venue:v_8672487c",
+       "Venue:v_ccb3d259",
        "Place:cheongsongok-namdaemun",
        "Source:s_5b784e0d",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
+       "HELD_AT:Event:seoul-159756->Venue:v_ccb3d259",
        "NEAR:Event:seoul-159756->Place:cheongsongok-namdaemun",
        "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
        "SOURCED_FROM:Place:cheongsongok-namdaemun->Source:s_43274f1d"
@@ -58,66 +68,33 @@
     },
     {
      "rank": 2,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 3 min walk (204 m) -> Jinjuhoegwan (진주회관), licensed 1976-10-20, 50 years",
+     "summaryEn": "Exhibition (free) “[SeMA Seosomun] Lynn Hershman Leeson: My [I]s” ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) at Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관), until 21:00 that evening -> 3 min walk (142 m) -> Goryeo Samgyetang (고려삼계탕), open since 1978 (licence record), 48 years",
      "labelsEn": {
       "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Jinjuhoegwan"
+      "event": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
+      "venue": "Seoul Museum of Art Seosomun Main Building",
+      "place": "Goryeo Samgyetang"
      },
-     "score": 0.709,
-     "path": {
-      "nodeIds": [
-       "Event:seoul-159756",
-       "Venue:v_8672487c",
-       "Place:jinjuhoegwan-namdaemun",
-       "Source:s_5b784e0d",
-       "Source:s_43274f1d"
-      ],
-      "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
-       "NEAR:Event:seoul-159756->Place:jinjuhoegwan-namdaemun",
-       "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
-       "SOURCED_FROM:Place:jinjuhoegwan-namdaemun->Source:s_43274f1d"
-      ]
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
      },
-     "sources": [
-      {
-       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
-       "publisher": "Seoul Open Data Plaza",
-       "retrievedOn": "2026-11-04",
-       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159756"
-      },
-      {
-       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
-       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-       "retrievedOn": "2026-09-12",
-       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
-       "forNode": "Place:jinjuhoegwan-namdaemun"
-      }
-     ]
-    },
-    {
-     "rank": 3,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 3 min walk (142 m) -> Goryeosamgyetang (고려삼계탕), licensed 1978-11-30, 48 years",
-     "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Goryeosamgyetang"
+     "schedule": {
+      "text": "화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고",
+      "runsUntil": "21:00"
      },
      "score": 0.797,
      "path": {
       "nodeIds": [
        "Event:seoul-159756",
-       "Venue:v_8672487c",
+       "Venue:v_ccb3d259",
        "Place:goryeo-samgyetang-namdaemun",
        "Source:s_5b784e0d",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
+       "HELD_AT:Event:seoul-159756->Venue:v_ccb3d259",
        "NEAR:Event:seoul-159756->Place:goryeo-samgyetang-namdaemun",
        "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
        "SOURCED_FROM:Place:goryeo-samgyetang-namdaemun->Source:s_43274f1d"
@@ -141,69 +118,36 @@
      ]
     },
     {
-     "rank": 4,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 4 min walk (247 m) -> Taesan 1970 Seoulsicheongbonjeom (태산 1970 서울시청본점), licensed 1972-03-31, 54 years",
+     "rank": 3,
+     "summaryEn": "Concert (free) “2026 Culture Flows at Seoul Plaza” (2026 문화가 흐르는 서울광장) at Seoul Plaza (서울광장), until 19:30 that evening -> 3 min walk (186 m) -> Yurim Myeon (주식회사 유림면), open since 1973 (licence record), 53 years",
      "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Taesan 1970 Seoulsicheongbonjeom"
+      "kind": "concert",
+      "event": "2026 Culture Flows at Seoul Plaza",
+      "venue": "Seoul Plaza",
+      "place": "Yurim Myeon"
      },
-     "score": 0.647,
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "18:00 ~ 19:30",
+      "runsUntil": "19:30"
+     },
+     "score": 0.734,
      "path": {
       "nodeIds": [
-       "Event:seoul-159756",
-       "Venue:v_8672487c",
-       "Place:taesan-1970-seoulsicheongbonjeom-namdaemun",
-       "Source:s_5b784e0d",
-       "Source:s_43274f1d"
-      ],
-      "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
-       "NEAR:Event:seoul-159756->Place:taesan-1970-seoulsicheongbonjeom-namdaemun",
-       "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
-       "SOURCED_FROM:Place:taesan-1970-seoulsicheongbonjeom-namdaemun->Source:s_43274f1d"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
-       "publisher": "Seoul Open Data Plaza",
-       "retrievedOn": "2026-11-04",
-       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159756"
-      },
-      {
-       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
-       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-       "retrievedOn": "2026-09-12",
-       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
-       "forNode": "Place:taesan-1970-seoulsicheongbonjeom-namdaemun"
-      }
-     ]
-    },
-    {
-     "rank": 5,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 4 min walk (213 m) -> Jusikhoesa Yurimmyeon (주식회사 유림면), licensed 1973-12-10, 53 years",
-     "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Jusikhoesa Yurimmyeon"
-     },
-     "score": 0.696,
-     "path": {
-      "nodeIds": [
-       "Event:seoul-159756",
-       "Venue:v_8672487c",
+       "Event:seoul-157652",
+       "Venue:v_67eebd92",
        "Place:yurim-myeon-namdaemun",
        "Source:s_5b784e0d",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
-       "NEAR:Event:seoul-159756->Place:yurim-myeon-namdaemun",
-       "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
+       "HELD_AT:Event:seoul-157652->Venue:v_67eebd92",
+       "NEAR:Event:seoul-157652->Place:yurim-myeon-namdaemun",
+       "SOURCED_FROM:Event:seoul-157652->Source:s_5b784e0d",
        "SOURCED_FROM:Place:yurim-myeon-namdaemun->Source:s_43274f1d"
       ]
      },
@@ -213,7 +157,7 @@
        "publisher": "Seoul Open Data Plaza",
        "retrievedOn": "2026-11-04",
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159756"
+       "forNode": "Event:seoul-157652"
       },
       {
        "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
@@ -225,28 +169,37 @@
      ]
     },
     {
-     "rank": 6,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 5 min walk (339 m) -> Cheogajip (처가집), licensed 1972-11-30, 54 years",
+     "rank": 4,
+     "summaryEn": "Concert (free) “2026 Culture Flows at Seoul Plaza” (2026 문화가 흐르는 서울광장) at Seoul Plaza (서울광장), until 19:30 that evening -> 4 min walk (228 m) -> La Cantina (라칸티나), open since 1986 (licence record), 40 years",
      "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Cheogajip"
+      "kind": "concert",
+      "event": "2026 Culture Flows at Seoul Plaza",
+      "venue": "Seoul Plaza",
+      "place": "La Cantina"
      },
-     "score": 0.516,
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "18:00 ~ 19:30",
+      "runsUntil": "19:30"
+     },
+     "score": 0.674,
      "path": {
       "nodeIds": [
-       "Event:seoul-159756",
-       "Venue:v_8672487c",
-       "Place:cheogajip-namdaemun",
+       "Event:seoul-157652",
+       "Venue:v_67eebd92",
+       "Place:la-cantina-euljiro",
        "Source:s_5b784e0d",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
-       "NEAR:Event:seoul-159756->Place:cheogajip-namdaemun",
-       "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
-       "SOURCED_FROM:Place:cheogajip-namdaemun->Source:s_43274f1d"
+       "HELD_AT:Event:seoul-157652->Venue:v_67eebd92",
+       "NEAR:Event:seoul-157652->Place:la-cantina-euljiro",
+       "SOURCED_FROM:Event:seoul-157652->Source:s_5b784e0d",
+       "SOURCED_FROM:Place:la-cantina-euljiro->Source:s_43274f1d"
       ]
      },
      "sources": [
@@ -255,40 +208,151 @@
        "publisher": "Seoul Open Data Plaza",
        "retrievedOn": "2026-11-04",
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159756"
+       "forNode": "Event:seoul-157652"
       },
       {
        "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
        "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
-       "forNode": "Place:cheogajip-namdaemun"
+       "forNode": "Place:la-cantina-euljiro"
+      }
+     ]
+    },
+    {
+     "rank": 5,
+     "summaryEn": "Festival (free) “2026 Seoul Lantern Festival” (2026 서울빛초롱축제) at Cheonggyecheon (청계천), until 23:00 that evening -> 6 min walk (374 m) -> La Cantina (라칸티나), open since 1986 (licence record), 40 years",
+     "labelsEn": {
+      "kind": "festival",
+      "event": "2026 Seoul Lantern Festival",
+      "venue": "Cheonggyecheon",
+      "place": "La Cantina"
+     },
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+      "runsUntil": "23:00"
+     },
+     "score": 0.466,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159958",
+       "Venue:v_0ac44de3",
+       "Place:la-cantina-euljiro",
+       "Source:s_5b784e0d",
+       "Source:s_43274f1d"
+      ],
+      "edgeIds": [
+       "HELD_AT:Event:seoul-159958->Venue:v_0ac44de3",
+       "NEAR:Event:seoul-159958->Place:la-cantina-euljiro",
+       "SOURCED_FROM:Event:seoul-159958->Source:s_5b784e0d",
+       "SOURCED_FROM:Place:la-cantina-euljiro->Source:s_43274f1d"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159958"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:la-cantina-euljiro"
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "summaryEn": "Festival (free) “2026 Seoul Lantern Festival” (2026 서울빛초롱축제) at Cheonggyecheon (청계천), until 23:00 that evening -> 6 min walk (405 m) -> Daewonjip (대원집), open since 1969 (licence record), 57 years",
+     "labelsEn": {
+      "kind": "festival",
+      "event": "2026 Seoul Lantern Festival",
+      "venue": "Cheonggyecheon",
+      "place": "Daewonjip"
+     },
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00",
+      "runsUntil": "23:00"
+     },
+     "score": 0.421,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159958",
+       "Venue:v_0ac44de3",
+       "Place:daewonjip-euljiro",
+       "Source:s_5b784e0d",
+       "Source:s_43274f1d"
+      ],
+      "edgeIds": [
+       "HELD_AT:Event:seoul-159958->Venue:v_0ac44de3",
+       "NEAR:Event:seoul-159958->Place:daewonjip-euljiro",
+       "SOURCED_FROM:Event:seoul-159958->Source:s_5b784e0d",
+       "SOURCED_FROM:Place:daewonjip-euljiro->Source:s_43274f1d"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159958"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:daewonjip-euljiro"
       }
      ]
     },
     {
      "rank": 7,
-     "summaryEn": "Exhibition (free) “[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들” at Seoulsiripmisulgwan Seosomunbongwan (서울시립미술관 서소문본관) -> 7 min walk (422 m) -> Namdohansik (남도한식), licensed 1974-09-04, 52 years",
+     "summaryEn": "Festival (free) “2026 Gwanghwamun Market” (2026 광화문마켓) at Gwanghwamun Square (광화문광장), until 23:00 that evening -> 10 min walk (691 m) -> Daewonjip (대원집), open since 1969 (licence record), 57 years",
      "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsiripmisulgwan Seosomunbongwan",
-      "venue": "Seoulsiripmisulgwan Seosomunbongwan",
-      "place": "Namdohansik"
+      "kind": "festival",
+      "event": "2026 Gwanghwamun Market",
+      "venue": "Gwanghwamun Square",
+      "place": "Daewonjip"
      },
-     "score": 0.397,
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+      "runsUntil": "23:00"
+     },
+     "score": 0.013,
      "path": {
       "nodeIds": [
-       "Event:seoul-159756",
-       "Venue:v_8672487c",
-       "Place:namdo-hansik-jeongdeunnim-namdaemun",
+       "Event:seoul-159960",
+       "Venue:v_361da630",
+       "Place:daewonjip-euljiro",
        "Source:s_5b784e0d",
        "Source:s_43274f1d"
       ],
       "edgeIds": [
-       "HELD_AT:Event:seoul-159756->Venue:v_8672487c",
-       "NEAR:Event:seoul-159756->Place:namdo-hansik-jeongdeunnim-namdaemun",
-       "SOURCED_FROM:Event:seoul-159756->Source:s_5b784e0d",
-       "SOURCED_FROM:Place:namdo-hansik-jeongdeunnim-namdaemun->Source:s_43274f1d"
+       "HELD_AT:Event:seoul-159960->Venue:v_361da630",
+       "NEAR:Event:seoul-159960->Place:daewonjip-euljiro",
+       "SOURCED_FROM:Event:seoul-159960->Source:s_5b784e0d",
+       "SOURCED_FROM:Place:daewonjip-euljiro->Source:s_43274f1d"
       ]
      },
      "sources": [
@@ -297,14 +361,65 @@
        "publisher": "Seoul Open Data Plaza",
        "retrievedOn": "2026-11-04",
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159756"
+       "forNode": "Event:seoul-159960"
       },
       {
        "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
        "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
        "retrievedOn": "2026-09-12",
        "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
-       "forNode": "Place:namdo-hansik-jeongdeunnim-namdaemun"
+       "forNode": "Place:daewonjip-euljiro"
+      }
+     ]
+    },
+    {
+     "rank": 8,
+     "summaryEn": "Festival (free) “2026 Gwanghwamun Market” (2026 광화문마켓) at Gwanghwamun Square (광화문광장), until 23:00 that evening -> 10 min walk (700 m) -> Nampo Myeonok (남포면옥), open since 1968 (licence record), 58 years",
+     "labelsEn": {
+      "kind": "festival",
+      "event": "2026 Gwanghwamun Market",
+      "venue": "Gwanghwamun Square",
+      "place": "Nampo Myeonok"
+     },
+     "nameEnSource": {
+      "event": "machine-translated",
+      "venue": "machine-translated",
+      "place": "machine-translated"
+     },
+     "schedule": {
+      "text": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00",
+      "runsUntil": "23:00"
+     },
+     "score": 0.0,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159960",
+       "Venue:v_361da630",
+       "Place:nampo-myeonok-euljiro",
+       "Source:s_5b784e0d",
+       "Source:s_43274f1d"
+      ],
+      "edgeIds": [
+       "HELD_AT:Event:seoul-159960->Venue:v_361da630",
+       "NEAR:Event:seoul-159960->Place:nampo-myeonok-euljiro",
+       "SOURCED_FROM:Event:seoul-159960->Source:s_5b784e0d",
+       "SOURCED_FROM:Place:nampo-myeonok-euljiro->Source:s_43274f1d"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159960"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:nampo-myeonok-euljiro"
       }
      ]
     }
@@ -313,45 +428,49 @@
   {
    "id": "extend_course",
    "title": "Extend a course",
-   "questionEn": "What is on this week that fits our two walking courses? Same district as a stop, or similar to an event once held next to a stop",
-   "questionKo": "이번 주(진행 중 우선) 걷기 course에 붙일 행사: stop과 같은 구, 또는 stop 옆에서 열렸던 행사와 비슷한 행사",
-   "cypher": "// queries/02_extend_course.cypher\n// Extend a course: events that are on during the week of 2026-12-11 (ongoing first,\n// then starting by 2026-12-17) and fit one of the two walking courses.\n// Route 1: the event's venue is in the same district as a course stop.\n// Route 2: an event once held next to a stop is SIMILAR_TO an event on this week.\n// SIMILAR_TO was materialised at build time from vector search, so no model is needed.\nCALL () {\n  MATCH (c:Course)-[:HAS_STOP]->(p:Place)-[:IN_AREA]->(a:Area)-[:PART_OF]->(d:District)\n        <-[:IN_DISTRICT]-(v:Venue)<-[:HELD_AT]-(now:Event)\n  WHERE now.startDate <= date('2026-12-17') AND now.endDate >= date('2026-12-11')\n  RETURN 1 AS routeRank, 'same district as a stop' AS route, c, p, a, null AS past, null AS similarity, now, v, d\n  LIMIT 500\n  UNION ALL\n  MATCH (c:Course)-[:HAS_STOP]->(p:Place)<-[:NEAR]-(past:Event)-[s:SIMILAR_TO]->(now:Event)\n        -[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\n  WHERE now.startDate <= date('2026-12-17') AND now.endDate >= date('2026-12-11')\n  RETURN 2 AS routeRank, 'similar to an event once held next to a stop' AS route, c, p, null AS a, past,\n         s.score AS similarity, now, v, d\n  LIMIT 500\n}\nWITH routeRank, route, c, p, a, past, similarity, now, v, d,\n     CASE WHEN now.startDate <= date('2026-12-11') THEN 'ongoing' ELSE 'upcoming' END AS status\nORDER BY routeRank, similarity DESC\nWITH c, now, v, d, status, collect({rank: routeRank, route: route, p: p, a: a, past: past, sim: similarity})[0] AS best\nMATCH (now)-[nsf:SOURCED_FROM]->(src:Source)\nWITH c, now, v, d, status, best, src, nsf, best.p AS stop\nMATCH (c)-[st:HAS_STOP]->(stop)\nRETURN c.id AS courseId, c.name AS course, st.order AS stopOrder, stop.id AS placeId, stop.name AS stopPlace,\n       stop.nameKo AS stopPlaceKo, best.route AS route, best.a.id AS areaId, best.past.id AS pastEventId,\n       best.past.nameKo AS pastEvent, round(best.sim, 3) AS similarity, status,\n       now.id AS eventId, now.name AS eventName, now.nameKo AS event, now.kind AS kind, now.free AS free,\n       toString(now.startDate) AS startDate, toString(now.endDate) AS endDate,\n       v.id AS venueId, v.nameKo AS venue, d.name AS district,\n       src.id AS sourceId, src.url AS source, src.publisher AS publisher,\n       toString(nsf.retrievedOn) AS retrievedOn, nsf.fields AS fields\nORDER BY best.rank, CASE status WHEN 'ongoing' THEN 0 ELSE 1 END, similarity DESC\nLIMIT 6;\n",
+   "questionEn": "What is on this week within a 1,200 m walk of a stop on one of our two walking courses?",
+   "questionKo": "이번 주 걷기 course의 stop에서 1,200 m 안(걸어서)에서 열리는 행사",
+   "cypher": "// queries/02_extend_course.cypher\n// Extend a course: events on between $date and $until whose venue is within a real walk of a stop on\n// one of the two walking courses: point.distance(stop, venue) <= 1,200 m (about 17 minutes on foot).\n// Sharing a district is not enough. Ongoing events first, then the nearest stop. If an event once held\n// next to that stop is SIMILAR_TO this one (materialised from vector search at build time), say so.\nWITH date($date) AS day, date($until) AS until\nMATCH (c:Course)-[st:HAS_STOP]->(stop:Place)\nWHERE stop.location IS NOT NULL\nMATCH (now:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE now.startDate <= until AND now.endDate >= day AND v.location IS NOT NULL\nWITH day, c, st, stop, now, v, d, toInteger(round(point.distance(stop.location, v.location))) AS meters\nWHERE meters <= 1200\nWITH day, c, now, v, d, st, stop, meters ORDER BY meters\nWITH day, c, now, v, d, collect({st: st, stop: stop, meters: meters})[0] AS best\nWITH day, c, now, v, d, best.st AS st, best.stop AS stop, best.meters AS meters,\n     CASE WHEN now.startDate <= day THEN 'ongoing' ELSE 'upcoming' END AS status\nOPTIONAL CALL (stop, now) {\n  MATCH (stop)<-[:NEAR]-(past:Event)-[s:SIMILAR_TO]->(now)\n  RETURN past, s.score AS similarity ORDER BY similarity DESC LIMIT 1\n}\nMATCH (now)-[nsf:SOURCED_FROM]->(src:Source)\nRETURN c.id AS courseId, c.name AS course, st.order AS stopOrder, stop.id AS placeId, stop.name AS stopPlace,\n       stop.nameKo AS stopPlaceKo, meters, toInteger(ceil(meters / 70.0)) AS walkMin, status,\n       past.id AS pastEventId, past.nameKo AS pastEvent, round(similarity, 3) AS similarity,\n       now.id AS eventId, now.name AS eventName, now.nameKo AS event, now.kind AS kind, now.free AS free,\n       now.schedule AS schedule, toString(now.startDate) AS startDate, toString(now.endDate) AS endDate,\n       v.id AS venueId, v.name AS venueName, v.nameKo AS venue, d.name AS district,\n       src.id AS sourceId, src.url AS source, src.publisher AS publisher,\n       toString(nsf.retrievedOn) AS retrievedOn, nsf.fields AS fields\nORDER BY CASE status WHEN 'ongoing' THEN 0 ELSE 1 END, meters\nLIMIT 8;\n",
    "queryFile": "queries/02_extend_course.cypher",
    "params": {
     "date": "2026-12-11",
     "until": "2026-12-17"
    },
-   "ranAt": "2026-12-11T11:54:26+09:00",
-   "elapsedMs": 2.35,
+   "ranAt": "2026-12-11T14:05:29+09:00",
+   "elapsedMs": 4.72,
+   "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
      "rank": 1,
-     "summaryEn": "Yeonnam & Hongdae like a Korean couple: stop 5 Hongdae R2 Busking Street is in Mapo-gu -> exhibition “[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]” at 마포구립서강도서관 4층 어린이자료실 (Mapo-gu), 2026-10-01 .. 2026-12-31, ongoing, free",
-     "route": "same district as a stop",
+     "summaryEn": "Sinchon like a Korean college student: stop 2 Sinchon Sujebi (신촌수제비) -> 980 m, about 14 min on foot -> exhibition “[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]” ([마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]) at Mapo Seogang Public Library (마포구립서강도서관, Mapo-gu), 2026-10-01 .. 2026-12-31, ongoing, free",
+     "route": "within a walk of a stop",
      "status": "ongoing",
      "labelsEn": {
       "kind": "exhibition",
-      "event": "Exhibition at Mapoguripseogangdoseogwan 4cheung Eorinijaryosil",
-      "course": "Yeonnam & Hongdae like a Korean couple",
-      "place": "Hongdae R2 Busking Street"
+      "event": "[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]",
+      "course": "Sinchon like a Korean college student",
+      "place": "Sinchon Sujebi",
+      "venue": "Mapo Seogang Public Library"
      },
-     "score": 1.0,
+     "walk": {
+      "fromNodeId": "Place:sinchon-sujebi-sinchon",
+      "toNodeId": "Venue:v_4c13c64d",
+      "meters": 980,
+      "walkMin": 14,
+      "computed": "point.distance at query time (no stored edge)"
+     },
+     "score": 0.183,
      "path": {
       "nodeIds": [
-       "Course:yeonnam-hongdae-couple",
-       "Place:hongdae-r2-busking-street-hongdae",
-       "Area:hongdae",
-       "District:Mapo-gu",
-       "Venue:v_9a494512",
+       "Course:sinchon-college-student",
+       "Place:sinchon-sujebi-sinchon",
+       "Venue:v_4c13c64d",
        "Event:seoul-159701",
        "Source:s_5b784e0d"
       ],
       "edgeIds": [
-       "HAS_STOP:Course:yeonnam-hongdae-couple->Place:hongdae-r2-busking-street-hongdae",
-       "IN_AREA:Place:hongdae-r2-busking-street-hongdae->Area:hongdae",
-       "PART_OF:Area:hongdae->District:Mapo-gu",
-       "IN_DISTRICT:Venue:v_9a494512->District:Mapo-gu",
-       "HELD_AT:Event:seoul-159701->Venue:v_9a494512",
+       "HAS_STOP:Course:sinchon-college-student->Place:sinchon-sujebi-sinchon",
+       "HELD_AT:Event:seoul-159701->Venue:v_4c13c64d",
        "SOURCED_FROM:Event:seoul-159701->Source:s_5b784e0d"
       ]
      },
@@ -367,32 +486,35 @@
     },
     {
      "rank": 2,
-     "summaryEn": "Yeonnam & Hongdae like a Korean couple: stop 5 Hongdae R2 Busking Street is in Mapo-gu -> festival “[마포문화재단] 제11회 마포 M 클래식 축제” at 마포아트센터 아트홀맥, 플레이맥 (Mapo-gu), 2026-06-04 .. 2026-12-23, ongoing",
-     "route": "same district as a stop",
+     "summaryEn": "Sinchon like a Korean college student: stop 2 Sinchon Sujebi (신촌수제비) -> 1054 m, about 16 min on foot -> festival “[Mapo Culture Foundation] 11th Mapo M Classic Festival” ([마포문화재단] 제11회 마포 M 클래식 축제) at Mapo Art Center (마포아트센터, Mapo-gu), 2026-06-04 .. 2026-12-23, ongoing",
+     "route": "within a walk of a stop",
      "status": "ongoing",
      "labelsEn": {
       "kind": "festival",
-      "event": "Festival at Mapoateusenteo Ateuholmaek, Peulreimaek",
-      "course": "Yeonnam & Hongdae like a Korean couple",
-      "place": "Hongdae R2 Busking Street"
+      "event": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
+      "course": "Sinchon like a Korean college student",
+      "place": "Sinchon Sujebi",
+      "venue": "Mapo Art Center"
      },
-     "score": 1.0,
+     "walk": {
+      "fromNodeId": "Place:sinchon-sujebi-sinchon",
+      "toNodeId": "Venue:v_d9172c4c",
+      "meters": 1054,
+      "walkMin": 16,
+      "computed": "point.distance at query time (no stored edge)"
+     },
+     "score": 0.122,
      "path": {
       "nodeIds": [
-       "Course:yeonnam-hongdae-couple",
-       "Place:hongdae-r2-busking-street-hongdae",
-       "Area:hongdae",
-       "District:Mapo-gu",
-       "Venue:v_aabe90d2",
+       "Course:sinchon-college-student",
+       "Place:sinchon-sujebi-sinchon",
+       "Venue:v_d9172c4c",
        "Event:seoul-158568",
        "Source:s_5b784e0d"
       ],
       "edgeIds": [
-       "HAS_STOP:Course:yeonnam-hongdae-couple->Place:hongdae-r2-busking-street-hongdae",
-       "IN_AREA:Place:hongdae-r2-busking-street-hongdae->Area:hongdae",
-       "PART_OF:Area:hongdae->District:Mapo-gu",
-       "IN_DISTRICT:Venue:v_aabe90d2->District:Mapo-gu",
-       "HELD_AT:Event:seoul-158568->Venue:v_aabe90d2",
+       "HAS_STOP:Course:sinchon-college-student->Place:sinchon-sujebi-sinchon",
+       "HELD_AT:Event:seoul-158568->Venue:v_d9172c4c",
        "SOURCED_FROM:Event:seoul-158568->Source:s_5b784e0d"
       ]
      },
@@ -408,33 +530,36 @@
     },
     {
      "rank": 3,
-     "summaryEn": "Sinchon like a Korean college student: stop 4 Minereuba (미네르바) <- an event once held nearby (“홍현기 개인전 [환기(換氣): 바람이 지나간 자리]”) -> similar (0.991) -> exhibition “[서울상상나라] 그림책 작업실: 사소하고 특별한” at 서울상상나라 B1 기획전시실 (Gwangjin-gu), 2026-07-04 .. 2027-12-31, ongoing, free",
-     "route": "similar to an event once held next to a stop",
+     "summaryEn": "Yeonnam & Hongdae like a Korean couple: stop 4 Coffee Brown (커피브라운) -> 1150 m, about 17 min on foot -> exhibition “[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]” ([마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]) at Mapo Seogang Public Library (마포구립서강도서관, Mapo-gu), 2026-10-01 .. 2026-12-31, ongoing, free",
+     "route": "within a walk of a stop",
      "status": "ongoing",
      "labelsEn": {
       "kind": "exhibition",
-      "event": "Exhibition at Seoulsangsangnara B1 Gihoekjeonsisil",
-      "course": "Sinchon like a Korean college student",
-      "place": "Minereuba"
+      "event": "[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]",
+      "course": "Yeonnam & Hongdae like a Korean couple",
+      "place": "Coffee Brown",
+      "venue": "Mapo Seogang Public Library"
      },
-     "score": 0.991,
+     "walk": {
+      "fromNodeId": "Place:coffee-brown-hongdae",
+      "toNodeId": "Venue:v_4c13c64d",
+      "meters": 1150,
+      "walkMin": 17,
+      "computed": "point.distance at query time (no stored edge)"
+     },
+     "score": 0.042,
      "path": {
       "nodeIds": [
-       "Course:sinchon-college-student",
-       "Place:minerva-sinchon",
-       "Event:seoul-159830",
-       "Event:seoul-158491",
-       "Venue:v_28033472",
-       "District:Gwangjin-gu",
+       "Course:yeonnam-hongdae-couple",
+       "Place:coffee-brown-hongdae",
+       "Venue:v_4c13c64d",
+       "Event:seoul-159701",
        "Source:s_5b784e0d"
       ],
       "edgeIds": [
-       "HAS_STOP:Course:sinchon-college-student->Place:minerva-sinchon",
-       "NEAR:Event:seoul-159830->Place:minerva-sinchon",
-       "SIMILAR_TO:Event:seoul-159830->Event:seoul-158491",
-       "HELD_AT:Event:seoul-158491->Venue:v_28033472",
-       "IN_DISTRICT:Venue:v_28033472->District:Gwangjin-gu",
-       "SOURCED_FROM:Event:seoul-158491->Source:s_5b784e0d"
+       "HAS_STOP:Course:yeonnam-hongdae-couple->Place:coffee-brown-hongdae",
+       "HELD_AT:Event:seoul-159701->Venue:v_4c13c64d",
+       "SOURCED_FROM:Event:seoul-159701->Source:s_5b784e0d"
       ]
      },
      "sources": [
@@ -443,130 +568,7 @@
        "publisher": "Seoul Open Data Plaza",
        "retrievedOn": "2026-11-04",
        "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-158491"
-      }
-     ]
-    },
-    {
-     "rank": 4,
-     "summaryEn": "Sinchon like a Korean college student: stop 4 Minereuba (미네르바) <- an event once held nearby (“붙잡을 수 없는 환영을 지나, 보이지 않는 진실을 향해 나아간다”) -> similar (0.952) -> exhibition “[서울역사박물관] 태화관_시간을 잇는 공간” at 공평도시유적전시관 기획전시실 (Jongno-gu), 2026-06-26 .. 2027-03-07, ongoing, free",
-     "route": "similar to an event once held next to a stop",
-     "status": "ongoing",
-     "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Gongpyeongdosiyujeokjeonsigwan Gihoekjeonsisil",
-      "course": "Sinchon like a Korean college student",
-      "place": "Minereuba"
-     },
-     "score": 0.952,
-     "path": {
-      "nodeIds": [
-       "Course:sinchon-college-student",
-       "Place:minerva-sinchon",
-       "Event:seoul-160036",
-       "Event:seoul-158657",
-       "Venue:v_d401bbc7",
-       "District:Jongno-gu",
-       "Source:s_5b784e0d"
-      ],
-      "edgeIds": [
-       "HAS_STOP:Course:sinchon-college-student->Place:minerva-sinchon",
-       "NEAR:Event:seoul-160036->Place:minerva-sinchon",
-       "SIMILAR_TO:Event:seoul-160036->Event:seoul-158657",
-       "HELD_AT:Event:seoul-158657->Venue:v_d401bbc7",
-       "IN_DISTRICT:Venue:v_d401bbc7->District:Jongno-gu",
-       "SOURCED_FROM:Event:seoul-158657->Source:s_5b784e0d"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
-       "publisher": "Seoul Open Data Plaza",
-       "retrievedOn": "2026-11-04",
-       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-158657"
-      }
-     ]
-    },
-    {
-     "rank": 5,
-     "summaryEn": "Sinchon like a Korean college student: stop 4 Minereuba (미네르바) <- an event once held nearby (“붙잡을 수 없는 환영을 지나, 보이지 않는 진실을 향해 나아간다”) -> similar (0.947) -> exhibition “[서울시립 북서울미술관] 유휴공간 전시 [몸을 위한 간주곡 ― 소목장세미]” at 서울시립 북서울미술관 1층 라운지 1 (Nowon-gu), 2026-04-02 .. 2027-05-30, ongoing, free",
-     "route": "similar to an event once held next to a stop",
-     "status": "ongoing",
-     "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulsirip Bukseoulmisulgwan 1cheung Raunji 1",
-      "course": "Sinchon like a Korean college student",
-      "place": "Minereuba"
-     },
-     "score": 0.947,
-     "path": {
-      "nodeIds": [
-       "Course:sinchon-college-student",
-       "Place:minerva-sinchon",
-       "Event:seoul-160036",
-       "Event:seoul-157098",
-       "Venue:v_9ec5f416",
-       "District:Nowon-gu",
-       "Source:s_5b784e0d"
-      ],
-      "edgeIds": [
-       "HAS_STOP:Course:sinchon-college-student->Place:minerva-sinchon",
-       "NEAR:Event:seoul-160036->Place:minerva-sinchon",
-       "SIMILAR_TO:Event:seoul-160036->Event:seoul-157098",
-       "HELD_AT:Event:seoul-157098->Venue:v_9ec5f416",
-       "IN_DISTRICT:Venue:v_9ec5f416->District:Nowon-gu",
-       "SOURCED_FROM:Event:seoul-157098->Source:s_5b784e0d"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
-       "publisher": "Seoul Open Data Plaza",
-       "retrievedOn": "2026-11-04",
-       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-157098"
-      }
-     ]
-    },
-    {
-     "rank": 6,
-     "summaryEn": "Sinchon like a Korean college student: stop 4 Minereuba (미네르바) <- an event once held nearby (“[이한열기념관] 6월 민주항쟁 39주년 기념 하반기 특별 전시 《이런 양심수》”) -> similar (0.91) -> exhibition “[서울기록원] 예술가들이 기록한 도시” at 서울기록원 2층 제2전시실 (Eunpyeong-gu), 2026-10-20 .. 2029-08-31, ongoing, free",
-     "route": "similar to an event once held next to a stop",
-     "status": "ongoing",
-     "labelsEn": {
-      "kind": "exhibition",
-      "event": "Exhibition at Seoulgirokwon 2cheung Je2jeonsisil",
-      "course": "Sinchon like a Korean college student",
-      "place": "Minereuba"
-     },
-     "score": 0.91,
-     "path": {
-      "nodeIds": [
-       "Course:sinchon-college-student",
-       "Place:minerva-sinchon",
-       "Event:seoul-158190",
-       "Event:seoul-159917",
-       "Venue:v_5e6c1e39",
-       "District:Eunpyeong-gu",
-       "Source:s_5b784e0d"
-      ],
-      "edgeIds": [
-       "HAS_STOP:Course:sinchon-college-student->Place:minerva-sinchon",
-       "NEAR:Event:seoul-158190->Place:minerva-sinchon",
-       "SIMILAR_TO:Event:seoul-158190->Event:seoul-159917",
-       "HELD_AT:Event:seoul-159917->Venue:v_5e6c1e39",
-       "IN_DISTRICT:Venue:v_5e6c1e39->District:Eunpyeong-gu",
-       "SOURCED_FROM:Event:seoul-159917->Source:s_5b784e0d"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
-       "publisher": "Seoul Open Data Plaza",
-       "retrievedOn": "2026-11-04",
-       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
-       "forNode": "Event:seoul-159917"
+       "forNode": "Event:seoul-159701"
       }
      ]
     }
@@ -575,16 +577,16 @@
   {
    "id": "trust_audit",
    "title": "Trust audit",
-   "questionEn": "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180)",
-   "questionKo": "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일)",
-   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on 2026-12-11?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180).\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH s, o, r, duration.inDays(r.retrievedOn, date('2026-12-11')).days AS ageDays\nORDER BY ageDays DESC\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 AS needsRecheck, kinds, examples\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
+   "questionEn": "How old is each fact, and which ones are due for a re-check? (per-source period: events 14 days, licences 365, tourism data 180, course curation 365)",
+   "questionKo": "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
+   "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH s, o, r, duration.inDays(r.retrievedOn, day).days AS ageDays\nORDER BY ageDays DESC\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 AS needsRecheck, kinds, examples\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
    "queryFile": "queries/03_trust_audit.cypher",
    "params": {
-    "date": "2026-12-11",
-    "recheckDays": "per source (Source.recheckDays)"
+    "date": "2026-12-11"
    },
-   "ranAt": "2026-12-11T11:54:26+09:00",
-   "elapsedMs": 3.4,
+   "ranAt": "2026-12-11T14:05:29+09:00",
+   "elapsedMs": 3.62,
+   "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
    "answers": [
     {
      "rank": 1,
@@ -660,10 +662,10 @@
     },
     {
      "rank": 3,
-     "summaryEn": "Public Data Portal (data.go.kr) (tourism database, re-check every 180 days): 35 facts on Place, 86 days old; all within the re-check period",
+     "summaryEn": "Public Data Portal (data.go.kr) (tourism database, re-check every 180 days): 30 facts on Place, 86 days old; all within the re-check period",
      "score": 0.0,
      "audit": {
-      "facts": 35,
+      "facts": 30,
       "staleFacts": 0,
       "oldestDays": 86,
       "newestDays": 86,
@@ -673,15 +675,15 @@
      },
      "path": {
       "nodeIds": [
-       "Place:gongjicheon-stream-gold-scales-theme-street-chuncheon",
-       "Place:chuncheondaegyo-bridge-chuncheon",
-       "Place:chuncheon-art-gallery-chuncheon",
+       "Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro",
+       "Place:insadong-cultural-street-euljiro",
+       "Place:namsangol-hanok-village-euljiro",
        "Source:s_f130d259"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Place:gongjicheon-stream-gold-scales-theme-street-chuncheon->Source:s_f130d259",
-       "SOURCED_FROM:Place:chuncheondaegyo-bridge-chuncheon->Source:s_f130d259",
-       "SOURCED_FROM:Place:chuncheon-art-gallery-chuncheon->Source:s_f130d259"
+       "SOURCED_FROM:Place:haepungbuwongun-yun-taekyeong-s-jaesil-euljiro->Source:s_f130d259",
+       "SOURCED_FROM:Place:insadong-cultural-street-euljiro->Source:s_f130d259",
+       "SOURCED_FROM:Place:namsangol-hanok-village-euljiro->Source:s_f130d259"
       ]
      },
      "sources": [
@@ -689,7 +691,7 @@
        "url": "https://www.data.go.kr/data/15101753/openapi.do",
        "publisher": "Public Data Portal (data.go.kr)",
        "retrievedOn": "2026-09-16",
-       "fields": "address_en, category, lat, lng, name_en, name_ko; address_en, category, lat, lng, name_en, name_ko, official_hours_text",
+       "fields": "address_en, category, lat, lng, name_en; address_en, category, lat, lng, name_en, name_ko",
        "recheckDays": 180
       }
      ]
@@ -732,43 +734,7 @@
     },
     {
      "rank": 5,
-     "summaryEn": "LOCALDATA (Ministry of the Interior and Safety) (licence record, re-check every 365 days): 8 facts on Course, Place, 89 days old; all within the re-check period",
-     "score": 0.0,
-     "audit": {
-      "facts": 8,
-      "staleFacts": 0,
-      "oldestDays": 89,
-      "newestDays": 89,
-      "recheckDays": 365,
-      "sourceKind": "licence record",
-      "needsRecheck": false
-     },
-     "path": {
-      "nodeIds": [
-       "Course:yeonnam-hongdae-couple",
-       "Place:milo-coffee-hongdae",
-       "Place:kaldi-coffee-hongdae",
-       "Source:s_62ffe842"
-      ],
-      "edgeIds": [
-       "SOURCED_FROM:Course:yeonnam-hongdae-couple->Source:s_62ffe842",
-       "SOURCED_FROM:Place:milo-coffee-hongdae->Source:s_62ffe842",
-       "SOURCED_FROM:Place:kaldi-coffee-hongdae->Source:s_62ffe842"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
-       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-       "retrievedOn": "2026-09-13",
-       "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business; stop places",
-       "recheckDays": 365
-      }
-     ]
-    },
-    {
-     "rank": 6,
-     "summaryEn": "LOCALDATA (Ministry of the Interior and Safety) (licence record, re-check every 365 days): 7 facts on Course, Place, 89 days old; all within the re-check period",
+     "summaryEn": "LOCALDATA (Ministry of the Interior and Safety) (licence record, re-check every 365 days): 7 facts on Place, 89 days old; all within the re-check period",
      "score": 0.0,
      "audit": {
       "facts": 7,
@@ -781,15 +747,51 @@
      },
      "path": {
       "nodeIds": [
-       "Course:sinchon-college-student",
+       "Place:milo-coffee-hongdae",
+       "Place:kaldi-coffee-hongdae",
+       "Place:dongboseong-hongdae",
+       "Source:s_62ffe842"
+      ],
+      "edgeIds": [
+       "SOURCED_FROM:Place:milo-coffee-hongdae->Source:s_62ffe842",
+       "SOURCED_FROM:Place:kaldi-coffee-hongdae->Source:s_62ffe842",
+       "SOURCED_FROM:Place:dongboseong-hongdae->Source:s_62ffe842"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-13",
+       "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
+       "recheckDays": 365
+      }
+     ]
+    },
+    {
+     "rank": 6,
+     "summaryEn": "LOCALDATA (Ministry of the Interior and Safety) (licence record, re-check every 365 days): 6 facts on Place, 89 days old; all within the re-check period",
+     "score": 0.0,
+     "audit": {
+      "facts": 6,
+      "staleFacts": 0,
+      "oldestDays": 89,
+      "newestDays": 89,
+      "recheckDays": 365,
+      "sourceKind": "licence record",
+      "needsRecheck": false
+     },
+     "path": {
+      "nodeIds": [
        "Place:mureungdowon-sinchon",
        "Place:santabi-sinchon",
+       "Place:gami-bunsik-sinchon",
        "Source:s_1c8b204b"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Course:sinchon-college-student->Source:s_1c8b204b",
        "SOURCED_FROM:Place:mureungdowon-sinchon->Source:s_1c8b204b",
-       "SOURCED_FROM:Place:santabi-sinchon->Source:s_1c8b204b"
+       "SOURCED_FROM:Place:santabi-sinchon->Source:s_1c8b204b",
+       "SOURCED_FROM:Place:gami-bunsik-sinchon->Source:s_1c8b204b"
       ]
      },
      "sources": [
@@ -797,20 +799,20 @@
        "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000",
        "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
        "retrievedOn": "2026-09-13",
-       "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business; stop places",
+       "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
        "recheckDays": 365
       }
      ]
     },
     {
      "rank": 7,
-     "summaryEn": "Public Data Portal (data.go.kr) (designation list, re-check every 365 days): 6 facts on Place, 90 days old; all within the re-check period",
+     "summaryEn": "Public Data Portal (data.go.kr) (designation list, re-check every 365 days): 5 facts on Place, 90 days old; all within the re-check period",
      "score": 0.0,
      "audit": {
-      "facts": 6,
+      "facts": 5,
       "staleFacts": 0,
       "oldestDays": 90,
-      "newestDays": 89,
+      "newestDays": 90,
       "recheckDays": 365,
       "sourceKind": "designation list",
       "needsRecheck": false
@@ -840,79 +842,7 @@
     },
     {
      "rank": 8,
-     "summaryEn": "LOCALDATA (Ministry of the Interior and Safety) (licence record, re-check every 365 days): 3 facts on Place, 89 days old; all within the re-check period",
-     "score": 0.0,
-     "audit": {
-      "facts": 3,
-      "staleFacts": 0,
-      "oldestDays": 89,
-      "newestDays": 89,
-      "recheckDays": 365,
-      "sourceKind": "licence record",
-      "needsRecheck": false
-     },
-     "path": {
-      "nodeIds": [
-       "Place:nambu-makguksu-chuncheon",
-       "Place:silbi-makguksu-chuncheon",
-       "Place:umi-dakgalbi-chuncheon",
-       "Source:s_0bbdb310"
-      ],
-      "edgeIds": [
-       "SOURCED_FROM:Place:nambu-makguksu-chuncheon->Source:s_0bbdb310",
-       "SOURCED_FROM:Place:silbi-makguksu-chuncheon->Source:s_0bbdb310",
-       "SOURCED_FROM:Place:umi-dakgalbi-chuncheon->Source:s_0bbdb310"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=4181000",
-       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
-       "retrievedOn": "2026-09-13",
-       "fields": "address_ko, lat, license_date, lng, name_ko, years_in_business",
-       "recheckDays": 365
-      }
-     ]
-    },
-    {
-     "rank": 9,
-     "summaryEn": "Visit Seoul (Seoul Tourism Organization) (official web page, re-check every 180 days): 3 facts on Course, Place, 89 days old; all within the re-check period",
-     "score": 0.0,
-     "audit": {
-      "facts": 3,
-      "staleFacts": 0,
-      "oldestDays": 89,
-      "newestDays": 89,
-      "recheckDays": 180,
-      "sourceKind": "official web page",
-      "needsRecheck": false
-     },
-     "path": {
-      "nodeIds": [
-       "Course:sinchon-college-student",
-       "Place:yonsei-underwood-hall-sinchon",
-       "Place:yonsei-ro-sinchon",
-       "Source:s_dc6dd503"
-      ],
-      "edgeIds": [
-       "SOURCED_FROM:Course:sinchon-college-student->Source:s_dc6dd503",
-       "SOURCED_FROM:Place:yonsei-underwood-hall-sinchon->Source:s_dc6dd503",
-       "SOURCED_FROM:Place:yonsei-ro-sinchon->Source:s_dc6dd503"
-      ]
-     },
-     "sources": [
-      {
-       "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
-       "publisher": "Visit Seoul (Seoul Tourism Organization)",
-       "retrievedOn": "2026-09-13",
-       "fields": "address_ko, name_en, name_ko; name_en, name_ko; stop places",
-       "recheckDays": 180
-      }
-     ]
-    },
-    {
-     "rank": 10,
-     "summaryEn": "Visit Seoul (Seoul Tourism Organization) (official web page, re-check every 180 days): 2 facts on Course, Place, 89 days old; all within the re-check period",
+     "summaryEn": "Visit Seoul (Seoul Tourism Organization) (official web page, re-check every 180 days): 2 facts on Place, 89 days old; all within the re-check period",
      "score": 0.0,
      "audit": {
       "facts": 2,
@@ -925,22 +855,326 @@
      },
      "path": {
       "nodeIds": [
-       "Course:yeonnam-hongdae-couple",
-       "Place:gyeongui-line-forest-park-yeonnam-hongdae",
-       "Source:s_419bbc3a"
+       "Place:yonsei-underwood-hall-sinchon",
+       "Place:yonsei-ro-sinchon",
+       "Source:s_dc6dd503"
       ],
       "edgeIds": [
-       "SOURCED_FROM:Course:yeonnam-hongdae-couple->Source:s_419bbc3a",
-       "SOURCED_FROM:Place:gyeongui-line-forest-park-yeonnam-hongdae->Source:s_419bbc3a"
+       "SOURCED_FROM:Place:yonsei-underwood-hall-sinchon->Source:s_dc6dd503",
+       "SOURCED_FROM:Place:yonsei-ro-sinchon->Source:s_dc6dd503"
       ]
      },
      "sources": [
       {
-       "url": "https://english.visitseoul.net/nature/Gyeongui-Line-Forest-Park_/37216",
+       "url": "https://english.visitseoul.net/attractions/Yonsei-Universitys-Stimson-Hall--Underwood-Hall--Appenzeller-Hall_/23993",
        "publisher": "Visit Seoul (Seoul Tourism Organization)",
        "retrievedOn": "2026-09-13",
-       "fields": "indoor; stop places",
+       "fields": "address_ko, name_en, name_ko; name_en, name_ko",
        "recheckDays": 180
+      }
+     ]
+    },
+    {
+     "rank": 9,
+     "summaryEn": "Golmok author (TripPups course curation) (author curation, re-check every 365 days): 2 facts on Course, 86 days old; all within the re-check period",
+     "score": 0.0,
+     "audit": {
+      "facts": 2,
+      "staleFacts": 0,
+      "oldestDays": 86,
+      "newestDays": 86,
+      "recheckDays": 365,
+      "sourceKind": "author curation",
+      "needsRecheck": false
+     },
+     "path": {
+      "nodeIds": [
+       "Course:yeonnam-hongdae-couple",
+       "Course:sinchon-college-student",
+       "Source:s_e8fec9c5"
+      ],
+      "edgeIds": [
+       "SOURCED_FROM:Course:yeonnam-hongdae-couple->Source:s_e8fec9c5",
+       "SOURCED_FROM:Course:sinchon-college-student->Source:s_e8fec9c5"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://github.com/Sweet-Butters/golmok/blob/main/data/source/courses.json",
+       "publisher": "Golmok author (TripPups course curation)",
+       "retrievedOn": "2026-09-16",
+       "fields": "title, theme, stop order",
+       "recheckDays": 365
+      }
+     ]
+    },
+    {
+     "rank": 10,
+     "summaryEn": "Visit Seoul (Seoul Tourism Organization) (official web page, re-check every 180 days): 1 facts on Place, 89 days old; all within the re-check period",
+     "score": 0.0,
+     "audit": {
+      "facts": 1,
+      "staleFacts": 0,
+      "oldestDays": 89,
+      "newestDays": 89,
+      "recheckDays": 180,
+      "sourceKind": "official web page",
+      "needsRecheck": false
+     },
+     "path": {
+      "nodeIds": [
+       "Place:myeongdonggyoja-hu-myeongdong",
+       "Source:s_a86753f9"
+      ],
+      "edgeIds": [
+       "SOURCED_FROM:Place:myeongdonggyoja-hu-myeongdong->Source:s_a86753f9"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://english.visitseoul.net/restaurants/Myeongdong-Kyoja-EN/ENP008570",
+       "publisher": "Visit Seoul (Seoul Tourism Organization)",
+       "retrievedOn": "2026-09-13",
+       "fields": "foreigner",
+       "recheckDays": 180
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "walk_chain",
+   "title": "Evening walk (multi-hop)",
+   "questionEn": "Starting from the DDP night light show, which other events on this evening can I reach on foot through decades-old restaurants, one leg at a time (1-3 legs, each walk 15 minutes or less), with the source of every stop?",
+   "questionKo": "DDP 야간 행사에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 15분 이하, 1~3구간) 갈 수 있는 오늘 저녁 행사, 경로 전체 출처 포함",
+   "cypher": "// queries/05_walk_chain.cypher\n// Evening walk: from one event ($eventId), hop on foot through decades-old restaurants to other events that\n// are on the evening of $date. One leg = Event -NEAR-> Restaurant <-NEAR- Event, each walk <= $maxWalkMin\n// minutes; 1 to 3 legs, found by a Cypher 25 quantified path pattern (variable length). Every node on the\n// path carries its own receipts: the sources it is SOURCED_FROM, with the retrieval date and the fields.\n// Shortest chain per destination. In SQL this is a recursive CTE over an event-place-event table with a\n// visited list, a depth bound and a weekday check on every step, then a join to sources for every hop.\nWITH date($date) AS day\nMATCH (start:Event {id: $eventId})\nMATCH p = (start)\n      ((a:Event)-[n1:NEAR]->(r:Restaurant)<-[n2:NEAR]-(b:Event)\n         WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin\n           AND duration.between(r.licensedSince, day).years >= 30\n           AND b.startDate <= day AND day <= b.endDate\n           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\n           AND point.distance(a.location, b.location) > 150){1,3}\n      (end:Event)\nWHERE none(i IN range(0, size(b) - 1) WHERE b[i] = start OR b[i] IN b[i + 1..])\nWITH day, end, p ORDER BY length(p), reduce(m = 0, x IN relationships(p) | m + x.walkMin)\nWITH day, end, collect(p)[0] AS p\nRETURN end.id AS eventId, end.name AS eventName, end.nameKo AS event, end.schedule AS schedule,\n       length(p) / 2 AS legs, reduce(m = 0, x IN relationships(p) | m + x.walkMin) AS walkMin,\n       [x IN nodes(p) | x.id] AS nodeIds,\n       [x IN relationships(p) | x.walkMin] AS legMinutes,\n       [x IN nodes(p) | {id: x.id, label: labels(x)[0], name: x.name, nameKo: x.nameKo,\n          receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)\n                              RETURN {sourceId: s.id, url: s.url, publisher: s.publisher,\n                                      retrievedOn: toString(sf.retrievedOn), fields: sf.fields} LIMIT 5 }}] AS hops\nORDER BY legs, walkMin\nLIMIT 8;\n",
+   "queryFile": "queries/05_walk_chain.cypher",
+   "params": {
+    "date": "2026-12-11",
+    "eventId": "seoul-159756",
+    "maxWalkMin": 10
+   },
+   "ranAt": "2026-12-11T14:05:29+09:00",
+   "elapsedMs": 204.49,
+   "dataNote": "Event listings are a snapshot of Seoul Open Data (OA-23041) retrieved 2026-11-04; the demo date is 2026-12-11. Every query takes the date as the $date parameter.",
+   "answers": [
+    {
+     "rank": 1,
+     "summaryEn": "1 leg(s), 7 min on foot in all: [SeMA Seosomun] Lynn Hershman Leeson: My [I]s ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) -> Yurim Myeon (주식회사 유림면) -> 2026 Culture Flows at Seoul Plaza (2026 문화가 흐르는 서울광장)",
+     "labelsEn": {
+      "event": "2026 Culture Flows at Seoul Plaza"
+     },
+     "legs": 1,
+     "legMinutes": [
+      4,
+      3
+     ],
+     "schedule": {
+      "text": "18:00 ~ 19:30"
+     },
+     "score": 1.0,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159756",
+       "Place:yurim-myeon-namdaemun",
+       "Event:seoul-157652"
+      ],
+      "edgeIds": [
+       "NEAR:Event:seoul-159756->Place:yurim-myeon-namdaemun",
+       "NEAR:Event:seoul-157652->Place:yurim-myeon-namdaemun"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159756"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:yurim-myeon-namdaemun"
+      },
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-157652"
+      }
+     ]
+    },
+    {
+     "rank": 2,
+     "summaryEn": "1 leg(s), 12 min on foot in all: [SeMA Seosomun] Lynn Hershman Leeson: My [I]s ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) -> Yurim Myeon (주식회사 유림면) -> 2026 Seoul Lantern Festival (2026 서울빛초롱축제)",
+     "labelsEn": {
+      "event": "2026 Seoul Lantern Festival"
+     },
+     "legs": 1,
+     "legMinutes": [
+      4,
+      8
+     ],
+     "schedule": {
+      "text": "(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00"
+     },
+     "score": 1.0,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159756",
+       "Place:yurim-myeon-namdaemun",
+       "Event:seoul-159958"
+      ],
+      "edgeIds": [
+       "NEAR:Event:seoul-159756->Place:yurim-myeon-namdaemun",
+       "NEAR:Event:seoul-159958->Place:yurim-myeon-namdaemun"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159756"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:yurim-myeon-namdaemun"
+      },
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159958"
+      }
+     ]
+    },
+    {
+     "rank": 3,
+     "summaryEn": "1 leg(s), 19 min on foot in all: [SeMA Seosomun] Lynn Hershman Leeson: My [I]s ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) -> La Cantina (라칸티나) -> [Seoul Museum of History] Taehwagwan: A Space Connecting Time ([서울역사박물관] 태화관_시간을 잇는 공간)",
+     "labelsEn": {
+      "event": "[Seoul Museum of History] Taehwagwan: A Space Connecting Time"
+     },
+     "legs": 1,
+     "legMinutes": [
+      9,
+      10
+     ],
+     "schedule": {
+      "text": "9:00 ~ 18:00 (입장마감 : 17:30)"
+     },
+     "score": 1.0,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159756",
+       "Place:la-cantina-euljiro",
+       "Event:seoul-158657"
+      ],
+      "edgeIds": [
+       "NEAR:Event:seoul-159756->Place:la-cantina-euljiro",
+       "NEAR:Event:seoul-158657->Place:la-cantina-euljiro"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159756"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:la-cantina-euljiro"
+      },
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-158657"
+      }
+     ]
+    },
+    {
+     "rank": 4,
+     "summaryEn": "2 leg(s), 23 min on foot in all: [SeMA Seosomun] Lynn Hershman Leeson: My [I]s ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) -> Yurim Myeon (주식회사 유림면) -> 2026 Culture Flows at Seoul Plaza (2026 문화가 흐르는 서울광장) -> Daewonjip (대원집) -> 2026 Gwanghwamun Market (2026 광화문마켓)",
+     "labelsEn": {
+      "event": "2026 Gwanghwamun Market"
+     },
+     "legs": 2,
+     "legMinutes": [
+      4,
+      3,
+      6,
+      10
+     ],
+     "schedule": {
+      "text": "(일~목) 17:30~22:00 / (금~토) 17:30~23:00"
+     },
+     "score": 0.5,
+     "path": {
+      "nodeIds": [
+       "Event:seoul-159756",
+       "Place:yurim-myeon-namdaemun",
+       "Event:seoul-157652",
+       "Place:daewonjip-euljiro",
+       "Event:seoul-159960"
+      ],
+      "edgeIds": [
+       "NEAR:Event:seoul-159756->Place:yurim-myeon-namdaemun",
+       "NEAR:Event:seoul-157652->Place:yurim-myeon-namdaemun",
+       "NEAR:Event:seoul-157652->Place:daewonjip-euljiro",
+       "NEAR:Event:seoul-159960->Place:daewonjip-euljiro"
+      ]
+     },
+     "sources": [
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159756"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:yurim-myeon-namdaemun"
+      },
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-157652"
+      },
+      {
+       "url": "https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000",
+       "publisher": "LOCALDATA (Ministry of the Interior and Safety)",
+       "retrievedOn": "2026-09-12",
+       "fields": "address_ko, category, lat, license_date, lng, name_ko, years_in_business",
+       "forNode": "Place:daewonjip-euljiro"
+      },
+      {
+       "url": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+       "publisher": "Seoul Open Data Plaza",
+       "retrievedOn": "2026-11-04",
+       "fields": "nameKo, kind, startDate, endDate, schedule, venue, district, free, lat, lon",
+       "forNode": "Event:seoul-159960"
       }
      ]
     }

@@ -1,0 +1,9 @@
+{
+ "_note": "Default parameters for each query file. The demo date is 2026-12-11; the event data is a snapshot retrieved 2026-11-04. Pass another date with --param.",
+ "01_tonight.cypher": {"date": "2026-12-11"},
+ "02_extend_course.cypher": {"date": "2026-12-11", "until": "2026-12-17"},
+ "03_trust_audit.cypher": {"date": "2026-12-11"},
+ "04_more_like_this.cypher": {"date": "2026-12-11", "eventId": "seoul-159756"},
+ "05_walk_chain.cypher": {"date": "2026-12-11", "eventId": "seoul-159756", "maxWalkMin": 10},
+ "06_keyword.cypher": {"date": "2026-12-11", "keyword": "축제"}
+}

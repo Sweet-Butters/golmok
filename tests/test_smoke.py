@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 from golmok.common import ROOT
-from golmok.db import open_read_only, read_query, rows, statement
+from golmok.db import default_params, open_read_only, read_query, rows, statement
 
 DB = ROOT / "data" / "golmok.rl"
 QUERIES = sorted((ROOT / "queries").glob("*.cypher"))
@@ -83,21 +83,62 @@ class QueryTests(unittest.TestCase):
         for q in QUERIES:
             text = q.read_text(encoding="utf-8")
             code = "\n".join(l for l in text.splitlines() if not l.strip().startswith("//"))
-            self.assertNotIn("$", code, f"{q.name} uses a parameter")
+            used = set(re.findall(r"\$([A-Za-z_]\w*)", code))
+            self.assertIn("date", used, f"{q.name} does not take $date")
+            self.assertLessEqual(used, set(default_params(q.name)), f"{q.name}: parameter without a default")
             self.assertRegex(code, r"\bLIMIT\b", q.name)
             self.assertNotRegex(code, r"date\(\s*\)", f"{q.name} uses today's date instead of a fixed one")
 
     def test_query_files_return_rows(self):
         with open_read_only() as conn:
             for q in QUERIES:
-                res = rows(conn, statement(q.read_text(encoding="utf-8")))
+                res = rows(conn, statement(q.read_text(encoding="utf-8")), default_params(q.name))
                 self.assertTrue(res, f"{q.name} returned no rows")
+
+    def run_query(self, name):
+        with open_read_only() as conn:
+            return rows(conn, statement(read_query(name)), default_params(name))
+
+    def test_tonight_is_diverse_and_on_that_evening(self):
+        res = self.run_query("01_tonight.cypher")
+        per_event = {}
+        for r in res:
+            per_event[r["eventId"]] = per_event.get(r["eventId"], 0) + 1
+            self.assertTrue(r["runsUntil"] == "?" or r["runsUntil"] > "18:00", r)
+            self.assertLessEqual(r["walkMin"], 10)
+            self.assertGreaterEqual(r["years"], 30)
+        self.assertGreaterEqual(len(per_event), 3, "tonight should name at least 3 different events")
+        self.assertLessEqual(max(per_event.values()), 2)
+
+    def test_tonight_respects_weekday(self):
+        # 2026-12-14 is a Monday: an event whose schedule closes on Mondays must not appear
+        with open_read_only() as conn:
+            res = rows(conn, statement(read_query("01_tonight.cypher")), {"date": "2026-12-14"})
+            closed = {r["id"] for r in rows(conn, "MATCH (e:Event) WHERE split(e.latestTimeByDay, ',')[0] = '-' "
+                                                  "RETURN e.id AS id LIMIT 1000")}
+        self.assertFalse({r["eventId"] for r in res} & closed)
+
+    def test_extend_course_is_walkable(self):
+        res = self.run_query("02_extend_course.cypher")
+        self.assertTrue(res)
+        for r in res:
+            self.assertLessEqual(r["meters"], 1200, r)
+
+    def test_walk_chain_has_receipts_for_every_hop(self):
+        res = self.run_query("05_walk_chain.cypher")
+        self.assertTrue(res)
+        self.assertGreater(max(r["legs"] for r in res), 1, "no multi-leg chain")
+        for r in res:
+            self.assertEqual(len(r["hops"]), 2 * r["legs"] + 1)
+            for h in r["hops"]:
+                self.assertTrue(h["receipts"], f"hop {h['id']} has no source")
 
     @unittest.skipUnless(RELATE, "relate CLI not on PATH")
     def test_relate_cli_runs_query_files(self):
         for q in QUERIES:
+            args = [a for k, v in default_params(q.name).items() for a in ("--param", f"{k}={json.dumps(v)}")]
             with q.open("rb") as fh:
-                p = subprocess.run([RELATE, "query", "--database", "data/golmok.rl", "--read-only", "--json"],
+                p = subprocess.run([RELATE, "query", "--database", "data/golmok.rl", "--read-only", "--json", *args],
                                    stdin=fh, capture_output=True, cwd=ROOT, timeout=60)
             self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
             self.assertIn(b"eventId" if "audit" not in q.name else b"sourceId", p.stdout)
@@ -125,7 +166,8 @@ class QueryTests(unittest.TestCase):
             self.assertNotIn("write_cypher", tools)
             for i, q in enumerate(QUERIES, 3):
                 r = call(i, "tools/call", {"name": "read_cypher",
-                                           "arguments": {"statement": statement(q.read_text(encoding="utf-8"))}})
+                                           "arguments": {"statement": statement(q.read_text(encoding="utf-8")),
+                                                         "parameters": default_params(q.name)}})
                 self.assertFalse(r["result"].get("isError"), f"{q.name}: {r['result']['content'][0]['text'][:300]}")
         finally:
             p.kill()
@@ -151,7 +193,8 @@ class DataTests(unittest.TestCase):
             meta = json.loads((Path(d) / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["mode"], "single file")
         self.assertEqual(meta["storePath"], "data/golmok.rl")
-        self.assertEqual([q["id"] for q in questions["questions"]], ["tonight", "extend_course", "trust_audit"])
+        self.assertEqual([q["id"] for q in questions["questions"]], ["tonight", "extend_course", "trust_audit", "walk_chain"])
+        self.assertEqual(meta["snapshotDate"], "2026-11-04")
         for n in graph["nodes"]:
             self.assertTrue(n["name"])
             self.assertTrue(all(not isinstance(v, (list, dict)) for v in n["props"].values()), n["id"])
