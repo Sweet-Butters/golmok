@@ -51,7 +51,7 @@ def _main(argv=None) -> int:
     q.add_argument("file")
     q.add_argument("--param", action="append", default=[], metavar="NAME=VALUE",
                    help="Cypher parameter (repeatable); numbers are parsed, anything else is a string")
-    a = sub.add_parser("ask", help="natural-language question -> vector SEARCH + traversal")
+    a = sub.add_parser("ask", help="natural-language question -> vector SEARCH ranked inside the Tonight (01) rules")
     a.add_argument("question")
     a.add_argument("--date", default=AS_OF)
     a.add_argument("-k", type=int, default=5)

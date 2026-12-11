@@ -418,28 +418,32 @@ pip install -r requirements-embed.txt
 python -m golmok ask "quiet free traditional music tonight" --date 2026-12-11
 ```
 
-The question is embedded locally (fastembed, ONNX on CPU), then one Cypher statement runs vector `SEARCH` (date range
-and "free" filters inside the search), drops receipt-excluded events, and looks for a restaurant licensed 30+ years ago
-within a 7-minute walk, with the sources. It does not apply the weekday/evening rule of "Tonight", so "tonight" in the
-question only shapes the embedding. Real output on 2026-12-11 (top 2 of 5; the receipt-excluded Seoul Plaza concert
-is not among the five, and `ask` would drop it if it were):
+The question is embedded locally (fastembed, ONNX on CPU), then one Cypher statement runs vector `SEARCH` (date
+range, and "free" when the question says free/무료, inside the search) and keeps only events that pass the rules of
+"Tonight" (`01`): listed that weekday with a latest time after 18:00, not excluded by a re-check receipt, and with a
+restaurant licensed 30+ years before the date within a 10-minute walk. Vector similarity ranks the events inside that
+set; the graph decides which events qualify. Real output on 2026-12-11 (top 1 of 3; the other two are Gwanghwamun
+Market and the SeMA exhibition, the same three events as `01`; the receipt-excluded Seoul Plaza concert is dropped):
 
 ```
-1. [동작문화재단] 2026 상도어울마당 아트홀 하반기 정기 기획공연 [아트 박스 콘서트]  [concert, free, score 0.761]
-   2026-07-29 .. 2026-12-12  수요일 19:00 또는 토요일 14:00 (프로그램별 상이)
-   path: (Event)-[:HELD_AT]->(Venue 상도어울마당)-[:IN_DISTRICT]->(Dongjak-gu)
-         no restaurant licensed 30+ years within a 7-minute walk
-   source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)
+Q: "quiet free traditional music tonight"  (date 2026-12-11)
+Rules (same as queries/01_tonight): free, open on 2026-12-11, runs past 18:00 that weekday, restaurant licensed 30+ years within 10 min walk, receipt exclusion
+Ranked by vector SEARCH similarity inside those rules.
 
-2. [서울문화예술교육센터 서초] 상설 마티네콘서트 [스피리오 리사이틀]  [concert, free, score 0.74]
-   2026-04-07 .. 2026-12-29  매주 화요일 11:00~12:00 / 14:00~15:00
-   path: (Event)-[:HELD_AT]->(Venue 서울문화예술교육센터 서초)-[:IN_DISTRICT]->(Seocho-gu)
-         no restaurant licensed 30+ years within a 7-minute walk
+1. 2026 서울빛초롱축제  [festival, free, score 0.641]
+   2026-12-11 .. 2027-01-31  (일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00
+   runs until 23:00 that day
+   path: (Event)-[:HELD_AT]->(Venue 청계천)-[:IN_DISTRICT]->(Jongno-gu)
+         (Event)-[:NEAR 374 m, 6 min]->(Restaurant La Cantina 라칸티나, licensed 1986-06-25, 40 yrs)
    source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)
+   source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)
 ```
 
-None of the five has a qualifying restaurant: they are outside the five restaurant areas. Semantic search finds the
-listing; the fixed "Tonight" query (`01`) is the one that checks the evening and the walk.
+On 2026-12-07, before the concert's receipt, the same question returns the Seoul Plaza concert, again the same set as
+`01` on that date. If nothing passes the rules (for example `--date 2027-02-01`), `ask` prints "No event matched
+tonight's rules on that date." and then a block labelled `FALLBACK (not tonight's answer)`: semantic matches open that
+day, receipt exclusion applied, evening and walking distance NOT checked. `--json` returns `answers` and `fallback`
+separately. The ranking is only as good as a small multilingual model on short listing titles.
 
 ### Use it from an agent (MCP)
 
