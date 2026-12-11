@@ -6,7 +6,7 @@ import {
 import { highlightCypher } from "./cypher";
 import { GraphView } from "./graph";
 import { MapView } from "./map";
-import { runRelate } from "./engine";
+import { getDataset, runRelate } from "./engine";
 import { mountConsole } from "./console";
 import { mountDatasets } from "./seoul";
 import { mountStoreUi, modeText, storeWording } from "./store-ui";
@@ -1117,6 +1117,7 @@ function wire() {
   };
 
   document.addEventListener("keydown", (e) => {
+    if (getDataset() !== "demo") return;
     const t = e.target as HTMLElement;
     if (t.closest("input, textarea")) return;
     const qs = D.questions.questions;

@@ -102,6 +102,8 @@ try {
       assert.ok(tonight.totalRows > 0, 'Seoul Tonight returns rows');
       assert.ok(await page.locator('.seoul-answers .seoul-answer').count() > 0);
       view.tonight = envelope(tonight);
+      await page.keyboard.press('1');
+      assert.equal(await page.locator('[data-dataset="seoul"]').getAttribute('aria-pressed'), 'true', 'Demo keyboard shortcuts cannot change the active Seoul dataset');
       view.banner = await page.locator('.seoul-banner').innerText();
       assert.match(view.banner, /^All of Seoul: 294 events, \d+ long-running restaurants near them \(public data, 2026-12-12\). No re-check receipts here\.$/);
       assert.ok(await page.getByRole('button', { name: 'Re-check receipts · Demo only', exact: true }).isDisabled());
@@ -131,6 +133,44 @@ try {
     assert.deepEqual(errors, [], `${width}: zero console and page errors`);
     await context.close(); save();
     console.log(JSON.stringify({ width, mode, demoVerify: 'passed', chips: view.chips.map(x => ({ id: x.id, rows: x.totalRows })), seoulLoadMs: view.seoulLoadMs, seoulVerify: view.seoulVerify, errors }));
+  }
+  if (baseline) {
+    // Judges may opt into Seoul before opening Demo's engine. Bound that cold start too.
+    report.coldStarts = [];
+    for (const width of [1440, 390]) {
+      const context = await browser.newContext({ viewport: { width, height: 1000 } });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+      await page.goto(base);
+      await page.waitForSelector('[data-dataset="seoul"]');
+      const start = Date.now();
+      await page.click('[data-dataset="seoul"]');
+      await done(page, '.seoul-status', 15000);
+      const ms = Date.now() - start;
+      assert.ok(ms < 10000, `${width}: Seoul cold start ${ms} ms`);
+      assert.deepEqual(errors, []);
+      report.coldStarts.push({ width, ms, errors });
+      await context.close();
+    }
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.route('**/relate-worker-*.js', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: 'Object.defineProperty(navigator.storage,"getDirectory",{value:undefined});\n' + await response.text() });
+    });
+    await page.goto(base);
+    await page.click('[data-dataset="seoul"]');
+    await page.waitForFunction(() => document.querySelector('.seoul-status')?.dataset.state === 'failed');
+    assert.match(await page.locator('.seoul-status').innerText(), /All of Seoul requires browser storage/);
+    assert.equal(await page.locator('.seoul-answer').count(), 0, 'No demo answers on Seoul storage failure');
+    await page.click('[data-dataset="demo"]');
+    await page.click('.verify-store');
+    await done(page, '.store-verdict');
+    assert.equal(await page.locator('.store-badge').getAttribute('data-mode'), 'fallback');
+    report.seoulStorageFailure = 'Clearly scoped error; no demo answers substituted; Demo fallback still verifies';
+    await context.close();
   }
   report.passed = true;
   if (mode === 'baseline') writeFileSync(baselineFile, JSON.stringify(report, null, 2));
