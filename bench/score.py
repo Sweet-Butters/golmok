@@ -40,6 +40,12 @@ from golmok.db import open_read_only, rows  # noqa: E402
 PUBLIC = ("go.kr", "seoul.go.kr", "visitseoul.net", "visitkorea.or.kr")
 CHECKS = ["ongoing", "oldRestaurant", "publicSource", "verified"]
 ARMS = ["without", "with", "flat"]
+# Which agent notes each arm of the 10-question bench ran under (git commit of the notes file at run time).
+NOTES_VERSIONS = {"without": "none (no tools, empty folder)",
+                  "with": "AGENT_NOTES.md at f673314 (round 3: weekday and evening rules, coverage, stop when nothing "
+                          "fits, get_schema on line 1)",
+                  "flat": "bench/flat_notes.md at 07abbea (round 2: weekday rule and citation rules; no coverage or "
+                          "\"stop when nothing fits\" rule)"}
 ARM_NAMES = {"without": "Without Golmok (no tools)", "with": "With Golmok (graph over MCP)",
              "flat": "Flat files (same data, Read/Grep)"}
 
@@ -166,7 +172,8 @@ def score_answer(run: dict, q: dict, g: dict, day: str) -> dict:
     return {"answerText": run["answerText"], "score": round(sum(checks[k] for k in CHECKS) / len(CHECKS), 2),
             "checks": checks, "matched": {"event": e and e["id"], "restaurant": p and p["id"]},
             "feasibleInGraph": len(possible), "mcpCalls": len(run.get("toolCalls") or []),
-            "costUsd": run.get("costUsd"), "seconds": run.get("seconds"), "turns": run.get("numTurns")}
+            "costUsd": run.get("costUsd"), "seconds": run.get("seconds"), "turns": run.get("numTurns"),
+            "ranAt": run.get("ranAt")}
 
 
 # ---------------------------------------------------------------- multi-hop mini-bench (round 3)
@@ -397,6 +404,9 @@ def main() -> int:
                                   "costUsdPerAnswer": round(tot("costUsd") / len(out_q), 3),
                                   "secondsPerAnswer": round(tot("seconds") / len(out_q), 1),
                                   "turnsPerAnswer": round(tot("turns") / len(out_q), 1)}
+        times = [x[arm]["ranAt"] for x in out_q if x[arm].get("ranAt")]
+        summary["perArm"][arm].update({"ranFrom": min(times) if times else None, "ranTo": max(times) if times else None,
+                                       "notesVersion": NOTES_VERSIONS.get(arm)})
     bench = {"contractVersion": 1, "ranAt": max(r for r in ran if r), "model": model, "date": day,
              "client": "Claude Code (claude -p)", "checks": CHECKS, "arms": arms, "armNames": ARM_NAMES,
              "questions": out_q, "summary": summary, "notes": summary["notes"]}
@@ -491,20 +501,70 @@ def write_md(b: dict) -> None:
               "| Arm | Score | Cost (USD) | Seconds | Turns |", "|---|---:|---:|---:|---:|"]
     for a in arms:
         lines.append(f"| {ARM_NAMES[a]} | {avg[a]} | ${pa[a]['costUsd']:.2f} | {pa[a]['seconds']} | {pa[a]['turns']} |")
-    lines += ["", "Caveats: one run per question per arm; the arms ran at different times (with and without in the "
-              "morning, flat in the afternoon of 2026-12-11), so latency and cost include load differences; the "
-              "graph arm took more turns than the flat arm (schema lookup and several small `LIMIT`ed queries) yet "
-              "cost less in these runs; we did not measure tokens. Treat these as indicative, not a benchmark result.", ""]
+    lines += ["", "When each arm ran, and under which notes:", "", "| Arm | Ran (KST) | Agent notes |", "|---|---|---|"]
+    for a in arms:
+        lines.append(f"| {ARM_NAMES[a]} | {(pa[a].get('ranFrom') or '')[:16]} – {(pa[a].get('ranTo') or '')[11:16]} "
+                     f"| {pa[a].get('notesVersion')} |")
+    lines += ["", "Caveats: one run per question per arm; the arms ran at different times, so latency and cost include "
+              "load differences; we did not measure tokens. Treat cost and time as indicative, not a benchmark result.",
+              ""]
     lines += ["- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question.",
               "- One run per question per arm; answers vary between runs. n = 10 is small.",
-              "- The without and with runs were recorded earlier on 2026-12-11 against the first build of the graph "
-              "(same events and restaurants; NEAR then stopped at 700 m, which covers every walk limit in these "
-              "questions). They are re-scored here with the weekday-aware check.",
+              "- The without arm was recorded on the morning of 2026-12-11 against the first build of the graph "
+              "(same events and restaurants) and is re-scored here with the weekday-aware check. The with arm was "
+              "re-run in round 3 against the current graph and `AGENT_NOTES.md`; its first run (morning, first "
+              "build, the round-1 notes without the weekday rule) scored 0.9 and is in git history "
+              "(`bench/runs/*_with.json` before round 3).",
               "- All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
               "skills and instructions). Some without-arm answers mention a browser skill they could not start; "
               "with no shell or web tools allowed, it could not run in any arm.", ""]
+    lines += multihop_md(b.get("multihop"))
     (ROOT / "bench" / "results.md").write_text("\n".join(x for x in lines if x is not None), encoding="utf-8",
                                                newline="\n")
+
+
+def multihop_md(m: dict | None) -> list[str]:
+    if not m:
+        return []
+    s, keys = m["summary"], m["arms"]
+    pa = s["perArm"]
+    names = {"hopsReal": "Every stop is a real record (event or restaurant in the data)",
+             "legsOk": "Every walk is within the limit, every restaurant old enough, every event on (graph's own "
+                       "walkMin; stated minutes within 1 of it)",
+             "everyHopSourced": "Every stop cites a source of that record",
+             "answerCorrect": "Right answer (fewest legs / all destinations / the pair / declines when none)"}
+    out = ["## Multi-hop mini-bench (round 3)", "",
+           f"Four questions (`bench/questions_multihop.json`) that need chains of event → restaurant → event. "
+           f"Graph arm: Golmok over MCP with `AGENT_NOTES.md`; flat arm: the same records as files with "
+           f"`bench/flat_notes.md`, which carries the same coverage, date, evening and answer rules. Both arms ran at the "
+           f"same time ({(m.get('ranFrom') or '')[:16]} – {(m.get('ranAt') or '')[11:16]} KST), same model "
+           f"({', '.join('`' + x + '`' for x in m['models'])}), {pa[keys[0]]['nRuns'] // s['n']} run(s) per question "
+           "per arm. Scored by `score_multihop` in `bench/score.py`: the scorer finds the true answer by brute force "
+           "over the graph's `NEAR` edges (not with the Cypher queries), then checks every stop and every walk.", "",
+           "| Check | " + " | ".join(m["armNames"][k] for k in keys) + " |", "|---|" + "---:|" * len(keys)]
+    for c in m["checks"]:
+        out.append(f"| {names[c]} | " + " | ".join(f"{pa[k]['passCounts'][c]}/{pa[k]['nRuns']}" for k in keys) + " |")
+    out.append("| **Average score (0–1)** | " + " | ".join(f"**{pa[k]['avg']}**" for k in keys) + " |")
+    out.append("| Total cost / time / turns | " + " | ".join(
+        f"${pa[k]['costUsd']:.2f} / {pa[k]['seconds']:.0f} s / {pa[k]['turns']}" for k in keys) + " |")
+    out.append("| Per answer: cost / time / turns | " + " | ".join(
+        f"${pa[k]['costUsdPerAnswer']:.2f} / {pa[k]['secondsPerAnswer']} s / {pa[k]['turnsPerAnswer']}"
+        for k in keys) + " |")
+    out += ["", "| # | Kind | What the graph holds | " + " | ".join(f"{k.capitalize()} (per run)" for k in keys) + " |",
+            "|---|---|---|" + "---|" * len(keys)]
+    for q in m["questions"]:
+        cells = []
+        for k in keys:
+            cells.append(", ".join(f"{r['score']}" + (f" ({'; '.join(r['problems'][:2])})" if r["problems"] else "")
+                                   for r in q[k]["runs"]))
+        t = q.get("truth")
+        truth = (f"{t} legs" if isinstance(t, int) else "nothing" if not t else
+                 ", ".join(t) if isinstance(t[0], str) else "; ".join(" + ".join(x) for x in t))
+        out.append(f"| {q['id']} | {q['kind']} | {truth} | " + " | ".join(cells) + " |")
+    out += ["", "- n = 4 questions is tiny. The data is small too: on 2026-12-11 only 5 of the 39 events listed for "
+            "that Friday have any chain at all, so these questions are close to the whole multi-hop space of this "
+            "snapshot, and both arms can read all of it.", ""]
+    return out
 
 
 if __name__ == "__main__":

@@ -3,29 +3,37 @@
  "arm": "with",
  "question": "I'm in Euljiro, Seoul on the evening of 2026-12-11. Is there an event on that evening nearby, and a restaurant licensed before 1990 within a 10-minute walk? Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). I'm in Euljiro, Seoul on the evening of 2026-12-11. Is there an event on that evening nearby, and a restaurant licensed before 1990 within a 10-minute walk? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "Yes. The **2026 Seoul Lantern Festival** (2026 서울빛초롱축제, a *festival*) opens tonight. It runs 2026-12-11 to 2027-01-31 along Cheonggyecheon from Cheonggye Plaza to Samilgyo (청계천 일대(청계광장 ~ 삼일교)), and on Fridays and Saturdays its listed hours are 18:00–23:00. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Daewonjip (대원집)** is in Euljiro and was licensed on 1969-06-24, 57 years ago. It's about 405 m (roughly 6 minutes on foot) from the festival venue. Source: LOCALDATA, Ministry of the Interior and Safety, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\n**Nampo Myeonok (남포면옥)** is a backup: licensed 1968-07-06, about 410 m (6 minutes) away, from the same source.\n\nSome things to check before you go:\n- **The event listing may be out of date.** It was last retrieved 2026-11-04, and its source should be rechecked every 14 days. Confirm the dates and hours at the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n- **The distances are not from where you are.** They're straight-line metres from the festival venue to the restaurant, and the walking time is a rough estimate.\n- **The graph has no opening hours, menu, prices or reservation details for Daewonjip.** Check those at the LOCALDATA link above.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교) / Cheonggyecheon area (Cheonggye Plaza to Samilgyo)\"}, \"restaurant\": {\"name\": \"Daewonjip\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"Daewonjip opening hours, menu, prices, reservations and English menu\", \"Whether the event dates and hours are still current (event data retrieved 2026-11-04, past its 14-day recheck)\", \"Walking distance from your exact location (distances are from the festival venue, and walk times are rough estimates)\"]}\n```",
+ "answerText": "Yes. The **2026 Seoul Lantern Festival (2026 서울빛초롱축제)** at Cheonggyecheon (청계천) starts tonight, 2026-12-11, and runs until 2027-01-31. Its schedule says \"(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00\", so tonight (a Friday) it runs from 18:00 to 23:00. Source: Seoul Open Data Plaza (OA-23041), https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Nampo Myeonok (남포면옥)** in Euljiro has been licensed since 1968-07-06, according to its licence record. The graph puts it about 410 m in a straight line from the festival, roughly 6 minutes on foot. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nBoth English names are machine-translated. The graph has no opening hours or menu for the restaurant, so I can't confirm it's open tonight. Check the licence source above before you go. For festival details, see the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nThe 6-minute walk is measured from the festival, not from where you are. The graph doesn't know your exact spot in Euljiro.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"Cheonggyecheon (청계천)\"}, \"restaurant\": {\"name\": \"Nampo Myeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours tonight\", \"restaurant menu and prices\", \"walking time from your exact location in Euljiro (the graph measures from the event to the restaurant, straight line)\", \"English names are machine-translated\"]}\n```",
  "toolCalls": [
   {
-   "tool": "get_schema",
-   "query": null
+   "tool": "read_cypher",
+   "query": "MATCH (a:Area) RETURN a.name, a.nameKo, keys(a) AS k, a.location AS loc LIMIT 10"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (a:Area) OPTIONAL MATCH (a)-[:PART_OF]->(d:District) RETURN a.id, a.name, d.name LIMIT 10"
+   "query": "WITH date($date) AS day\nMATCH (r:Restaurant)-[:IN_AREA]->(:Area {name:'Euljiro'})\nWHERE r.licensedSince < date('1990-01-01')\nMATCH (r)-[n:NEAR]-(v:Venue)<-[:HELD_AT]-(e:Event)\nWHERE e.startDate <= day AND day <= e.endDate\n  AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\nWITH r, n, v, e, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS t\nWHERE t = '?' OR t > '18:00'\nRETURN r.name, r.nameKo, r.nameEnSource, r.licensedSince, v.name, n.meters, n.walkMin, e.id, e.titleKo, e.title, e.startDate, e.endDate, t, e.schedule\nORDER BY n.meters LIMIT 30"
   },
   {
    "tool": "read_cypher",
-   "query": "WITH date('2026-12-11') AS day\nMATCH (e:Event)-[n:NEAR]->(r:Restaurant)-[:IN_AREA]->(:Area {id:'euljiro'})\nWHERE e.startDate <= day AND day <= e.endDate AND n.walkMin <= 10 AND r.licensedSince < date('1990-01-01')\nOPTIONAL MATCH (e)-[:HELD_AT]->(v:Venue)\nRETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, e.schedule, e.officialUrl, v.name, v.nameKo, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin\nORDER BY n.meters LIMIT 20"
+   "query": "MATCH (e:Event) WITH keys(e) AS ek LIMIT 1\nMATCH (r:Restaurant) WITH ek, keys(r) AS rk LIMIT 1\nMATCH (v:Venue) RETURN ek, rk, keys(v) AS vk LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-159958','daewonjip-euljiro','nampo-myeonok-euljiro'] RETURN x.id, src.name, src.publisher, src.url, s.retrievedOn, s.fields, src.recheckDays LIMIT 20"
+   "query": "MATCH (a)-[n:NEAR]->(b) RETURN labels(a) AS la, labels(b) AS lb, count(*) AS c LIMIT 20"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date($date) AS day\nMATCH (r:Restaurant)-[:IN_AREA]->(:Area {name:'Euljiro'})\nWHERE r.licensedSince < date('1990-01-01')\nMATCH (e:Event)-[n:NEAR]->(r)\nWHERE n.walkMin <= 10 AND e.startDate <= day AND day <= e.endDate\n  AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\nWITH r, n, e, split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS t\nWHERE t = '?' OR t > '18:00'\nOPTIONAL MATCH (e)-[:HELD_AT]->(v:Venue)\nRETURN r.id, r.name, r.nameKo, r.nameEnSource, r.licensedSince, n.meters, n.walkMin, e.id, e.nameKo, e.nameEn, e.nameEnSource, e.startDate, e.endDate, t, e.schedule, v.name, v.nameKo, e.officialUrl\nORDER BY n.meters LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source)\nWHERE x.id IN ['seoul-159958','nampo-myeonok-euljiro'] OR (x:Venue AND x.name = 'Cheonggyecheon')\nRETURN x.id, labels(x) AS l, src.url, src.name, s.retrievedOn, s.fields LIMIT 20"
   }
  ],
  "model": "claude-opus-5-5",
- "numTurns": 6,
- "costUsd": 0.279563,
- "seconds": 23.0,
+ "numTurns": 8,
+ "costUsd": 0.37011120000000003,
+ "seconds": 36.0,
  "exitCode": 0,
- "ranAt": "2026-12-11T11:57:49+0900"
+ "ranAt": "2026-12-11T14:47:47+0900"
 }

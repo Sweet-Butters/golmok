@@ -1,6 +1,6 @@
 # Bench: Claude Code without Golmok, with Golmok, and with the same data as flat files
 
-- Ran: up to 2026-12-11T14:07:56+0900 · model `claude-opus-5-5` via `claude -p` · question date 2026-12-11 · 10 questions (`bench/questions.json`) · one run per question per arm.
+- Ran: up to 2026-12-11T14:48:26+0900 · model `claude-opus-5-5` via `claude -p` · question date 2026-12-11 · 10 questions (`bench/questions.json`) · one run per question per arm.
 - **Without:** no MCP servers, web search and fetch disabled, no file or shell tools, empty working folder.
 - **With:** the same, plus the `golmok` MCP server from `.mcp.json` (read-only, `--safe`) and `AGENT_NOTES.md`.
 - **Flat:** the same records the graph is built from (`data/source` JSON, plus one-line-per-record CSV), Read/Grep/Glob allowed, no shell, no graph, no precomputed distances; `bench/flat_notes.md` as `CLAUDE.md` (the same citation and "say unknown" rules as `AGENT_NOTES.md`).
@@ -42,12 +42,43 @@
 | Arm | Score | Cost (USD) | Seconds | Turns |
 |---|---:|---:|---:|---:|
 | Without Golmok (no tools) | 0.225 | $1.99 | 157.5 | 37 |
-| With Golmok (graph over MCP) | 0.9 | $2.95 | 253.1 | 72 |
+| With Golmok (graph over MCP) | 0.9 | $3.86 | 339.3 | 83 |
 | Flat files (same data, Read/Grep) | 0.875 | $3.68 | 281.2 | 59 |
 
-Caveats: one run per question per arm; the arms ran at different times (with and without in the morning, flat in the afternoon of 2026-12-11), so latency and cost include load differences; the graph arm took more turns than the flat arm (schema lookup and several small `LIMIT`ed queries) yet cost less in these runs; we did not measure tokens. Treat these as indicative, not a benchmark result.
+When each arm ran, and under which notes:
+
+| Arm | Ran (KST) | Agent notes |
+|---|---|---|
+| Without Golmok (no tools) | 2026-12-11T11:57 – 11:58 | none (no tools, empty folder) |
+| With Golmok (graph over MCP) | 2026-12-11T14:47 – 14:48 | AGENT_NOTES.md at f673314 (round 3: weekday and evening rules, coverage, stop when nothing fits, get_schema on line 1) |
+| Flat files (same data, Read/Grep) | 2026-12-11T14:06 – 14:07 | bench/flat_notes.md at 07abbea (round 2: weekday rule and citation rules; no coverage or "stop when nothing fits" rule) |
+
+Caveats: one run per question per arm; the arms ran at different times, so latency and cost include load differences; we did not measure tokens. Treat cost and time as indicative, not a benchmark result.
 
 - "Fits in graph" is how many event–restaurant pairs in the graph satisfy the question.
 - One run per question per arm; answers vary between runs. n = 10 is small.
-- The without and with runs were recorded earlier on 2026-12-11 against the first build of the graph (same events and restaurants; NEAR then stopped at 700 m, which covers every walk limit in these questions). They are re-scored here with the weekday-aware check.
+- The without arm was recorded on the morning of 2026-12-11 against the first build of the graph (same events and restaurants) and is re-scored here with the weekday-aware check. The with arm was re-run in round 3 against the current graph and `AGENT_NOTES.md`; its first run (morning, first build, the round-1 notes without the weekday rule) scored 0.9 and is in git history (`bench/runs/*_with.json` before round 3).
 - All arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level skills and instructions). Some without-arm answers mention a browser skill they could not start; with no shell or web tools allowed, it could not run in any arm.
+
+## Multi-hop mini-bench (round 3)
+
+Four questions (`bench/questions_multihop.json`) that need chains of event → restaurant → event. Graph arm: Golmok over MCP with `AGENT_NOTES.md`; flat arm: the same records as files with `bench/flat_notes.md`, which carries the same coverage, date, evening and answer rules. Both arms ran at the same time (2026-12-11T14:45 – 14:48 KST), same model (`claude-opus-5-5`), 2 run(s) per question per arm. Scored by `score_multihop` in `bench/score.py`: the scorer finds the true answer by brute force over the graph's `NEAR` edges (not with the Cypher queries), then checks every stop and every walk.
+
+| Check | Graph (Golmok over MCP) | Flat files (same data, Read/Grep) |
+|---|---:|---:|
+| Every stop is a real record (event or restaurant in the data) | 8/8 | 8/8 |
+| Every walk is within the limit, every restaurant old enough, every event on (graph's own walkMin; stated minutes within 1 of it) | 8/8 | 8/8 |
+| Every stop cites a source of that record | 8/8 | 8/8 |
+| Right answer (fewest legs / all destinations / the pair / declines when none) | 8/8 | 8/8 |
+| **Average score (0–1)** | **1.0** | **1.0** |
+| Total cost / time / turns | $2.96 / 280 s / 56 | $4.88 / 416 s / 38 |
+| Per answer: cost / time / turns | $0.37 / 35.1 s / 7.0 | $0.61 / 52.1 s / 4.8 |
+
+| # | Kind | What the graph holds | Graph (per run) | Flat (per run) |
+|---|---|---|---|---|
+| b11 | route | 2 legs | 1.0, 1.0 | 1.0, 1.0 |
+| b12 | reach | seoul-157652, seoul-159756, seoul-159960 | 1.0, 1.0 | 1.0, 1.0 |
+| b13 | shared | seoul-157652 + seoul-159756 | 1.0, 1.0 | 1.0, 1.0 |
+| b14 | reach | nothing | 1.0, 1.0 | 1.0, 1.0 |
+
+- n = 4 questions is tiny. The data is small too: on 2026-12-11 only 5 of the 39 events listed for that Friday have any chain at all, so these questions are close to the whole multi-hop space of this snapshot, and both arms can read all of it.

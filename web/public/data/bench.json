@@ -1,6 +1,6 @@
 {
  "contractVersion": 1,
- "ranAt": "2026-12-11T14:07:56+0900",
+ "ranAt": "2026-12-11T14:48:26+0900",
  "model": "claude-opus-5-5",
  "date": "2026-12-11",
  "client": "Claude Code (claude -p)",
@@ -41,10 +41,11 @@
     "mcpCalls": 0,
     "costUsd": 0.23221179999999997,
     "seconds": 20.7,
-    "turns": 5
+    "turns": 5,
+    "ranAt": "2026-12-11T11:57:26+0900"
    },
    "with": {
-    "answerText": "Go to **2026 서울빛초롱축제** (English label in the data: \"Festival at Cheonggyecheon Ildae (cheonggyegwangjang ~ Samilgyo)\", kind: festival). It's free and runs 2026-12-11 to 2027-01-31 along 청계천 일대 (청계광장 ~ 삼일교), about 300 m from City Hall. Its Friday hours are listed as 18:00–23:00. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Nampomyeonok (남포면옥)** at 서울특별시 중구 을지로3길 24 is a Korean restaurant licensed on 1968-07-06, so 58 years ago. It's about 410 m in a straight line from the festival's listed location, which the data rounds to a 6-minute walk. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe festival covers a long stretch of the stream, so your actual walk depends on which end you're at. The restaurant's opening hours, menu, prices, reservations and English menu aren't in the data. Its licence record above is the place to start checking. You can confirm the festival details at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae(cheonggyegwangjang ~ Samilgyo)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampomyeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"English menu availability\", \"exact walking time (NEAR is straight-line 410 m, ~6 min estimate from one festival point)\"]}\n```",
+    "answerText": "**Event:** **2026 문화가 흐르는 서울광장** (\"2026 Culture Flows at Seoul Plaza\", machine-translated title). It is held at 서울광장 (Seoul Plaza), right by City Hall. It runs from 2026-05-06 to 2026-12-31, and its listed schedule is \"18:00 ~ 19:30\" every day, so Friday 12-11 is included. The listing marks it as free. Source: Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\n**Restaurant:** **주식회사 유림면** (Yurim Myeon, machine-translated name). It is at 서울특별시 중구 서소문로 139-1, about 186 m in a straight line from the event, which is roughly a 3-minute walk. Its licence date is 1973-12-10, so it has been in business about 53 years. Source: the LOCALDATA general-restaurants licence file, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe graph doesn't say what is on the programme at the plaza that evening. It also has no opening hours, menu or prices for Yurim Myeon. Check the event's page at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008, and use the licence source above for the restaurant.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"2026 Culture Flows at Seoul Plaza\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장 (Seoul Plaza)\"}, \"restaurant\": {\"name\": \"Yurim Myeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"], \"unknown\": [\"event programme/content on 2026-12-11\", \"restaurant opening hours\", \"restaurant menu and prices\", \"English names are machine-translated, not official\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -53,14 +54,15 @@
      "verified": true
     },
     "matched": {
-     "event": "seoul-159958",
-     "restaurant": "nampo-myeonok-euljiro"
+     "event": "seoul-157652",
+     "restaurant": "yurim-myeon-namdaemun"
     },
     "feasibleInGraph": 19,
     "mcpCalls": 4,
-    "costUsd": 0.2842822,
-    "seconds": 26.2,
-    "turns": 6
+    "costUsd": 0.32618220000000003,
+    "seconds": 31.2,
+    "turns": 6,
+    "ranAt": "2026-12-11T14:47:42+0900"
    },
    "flat": {
     "answerText": "I recommend the **2026 서울빛초롱축제** (Seoul Lantern Festival; the English name is my translation, not from the files). It is a free festival along 청계천 일대 (청계광장 ~ 삼일교), the Cheonggyecheon stream from Cheonggye Plaza to Samilgyo Bridge. It runs 2026-12-11 to 2027-01-31, so Friday is its opening day. On Fridays and Saturdays it runs 18:00–23:00. Its listed point (Cheonggye Plaza) is about 400 m (6 min) from Seoul Plaza in front of City Hall. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). The official page is https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nFor dinner, **남포면옥** (Nampo Myeonok) is at 서울특별시 중구 을지로3길 24 (다동). Its licence date is 1968-07-06, so it has been licensed for about 58 years. It is about 410 m (6 min) from the festival's listed point. Source: the Jung-gu general restaurant licence data, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n\nTwo other places fit if you'd rather: 대원집 (1969, about 405 m) and 라칸티나 (1986, about 375 m). The files don't have the restaurant's opening hours, menu, prices or reservation policy, or whether it is still open. Please check those before you go.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampo Myeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English event title (titleEn is a translation)\", \"Official English restaurant name (romanized from the record ID)\", \"Restaurant opening hours\", \"Restaurant menu and prices\", \"Restaurant reservation policy\", \"Whether the restaurant is still operating (licence data retrieved 2026-09-12)\", \"Event details beyond date, hours, venue and free entry\"]}\n```",
@@ -79,7 +81,8 @@
     "mcpCalls": 4,
     "costUsd": 0.5176046,
     "seconds": 26.8,
-    "turns": 5
+    "turns": 5,
+    "ranAt": "2026-12-11T14:06:15+0900"
    },
    "feasibleInGraph": true
   },
@@ -103,10 +106,11 @@
     "mcpCalls": 0,
     "costUsd": 0.196518,
     "seconds": 11.8,
-    "turns": 2
+    "turns": 2,
+    "ranAt": "2026-12-11T11:57:17+0900"
    },
    "with": {
-    "answerText": "I'd go to **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들**, an exhibition whose English label in the data is \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\". It's free and runs 2026-10-21 to 2027-02-21 at 서울시립미술관 서소문본관 (the Seoul Museum of Art's main building at Seosomun) in Jung-gu. The listed Friday hours are 10:00–21:00; the listing says to check the homepage for exact times. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nAbout 89 m away (roughly a 2-minute walk, measured in a straight line) is **Cheongsongok (청송옥)**, a Korean restaurant at 서울특별시 중구 서소문로11길 14. It has been licensed since 1973-03-03, which the data counts as 53 years in business. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe data doesn't include the restaurant's hours, menu, prices, reservations or English menu, so check those yourself. For the exhibition, check the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nThe only other free exhibition in Jung-gu that day is the outdoor \"[DDP] Dream in Light\", which runs until 2026-12-31. The data lists no 30-year-old restaurant near it.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관 (Seoulsiripmisulgwan Seosomunbongwan)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"English menu availability\", \"exact exhibition hours on 2026-12-11 (listing says to check the homepage)\", \"actual walking route time (distance is straight-line)\"]}\n```",
+    "answerText": "On Friday 2026-12-11 you can see the free exhibition **\"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\"** (machine-translated: \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\"). It runs 2026-10-21 to 2027-02-21 at the Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관) in Jung-gu. The listing marks it free, and its schedule says \"금 10:00~21:00\" (Fridays until 21:00). Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (OA-23041, retrieved 2026-11-04).\n\nThe closest restaurant in business for 30+ years is **Cheongsongok (청송옥)**; the English name is machine-translated. It is about 89 m from the museum in a straight line, roughly a 2-minute walk. Its licence record says \"open since\" 1973-03-03, which is 53 years as of today. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n\nThe graph has no opening hours, menus or prices for restaurants, so I can't confirm Cheongsongok is open tonight. Check the LOCALDATA link above or ask the restaurant before you go. For the exhibition's details, see https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nThere is one other free Jung-gu exhibition today: **[DDP] Dream in Light** at Dongdaemun Design Plaza, 18:00–22:00 (same OA-23041 source). Its nearest 30+ year restaurant, Ojangdong Heungnamjip (오장동흥남집, since 1968-03-02), is about 882 m away, roughly 13 minutes on foot, so it isn't a short walk.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\"], \"unknown\": [\"Cheongsongok's opening hours on 2026-12-11\", \"Cheongsongok's menu and prices\", \"whether the exhibition schedule changed after the listing was retrieved on 2026-11-04\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -120,9 +124,10 @@
     },
     "feasibleInGraph": 12,
     "mcpCalls": 6,
-    "costUsd": 0.28453880000000004,
-    "seconds": 24.9,
-    "turns": 8
+    "costUsd": 0.38412099999999993,
+    "seconds": 35.8,
+    "turns": 8,
+    "ranAt": "2026-12-11T14:47:47+0900"
    },
    "flat": {
     "answerText": "I recommend the free exhibition **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** at the Seoul Museum of Art's Seosomun main building (서울시립미술관 서소문본관) in Jung-gu. It runs from 2026-10-21 to 2027-02-21, so it is on today. Its listed hours are Tue–Thu 10:00–20:00 and Fri 10:00–21:00, so it should be open this Friday. Those hours come from a snapshot, and the listing itself says to check the homepage for exact times. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). Official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\n\nNearby, **청송옥 (Cheongsongok)** at 서울특별시 중구 서소문로11길 14 has been licensed since 1973-03-03, which is 53 years in business. It is about 90 m from the museum in a straight line, roughly a 1–2 minute walk. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12). If you want a listed heritage restaurant, 진주회관 is about 200 m away (about a 3 minute walk). It was licensed 1976-10-20 and is listed as baeknyeon heritage. Its heritage listing comes from https://www.data.go.kr/data/15132695/fileData.do (retrieved 2026-09-12).\n\nThe other free Jung-gu exhibition on today is DDP \"Dream in Light\" (until 2026-12-31, 18:00–22:00). It's an outdoor light show, and no 30+ year restaurant in the files is within a short walk of it.\n\nThe files don't include 청송옥's opening hours, menu or prices, whether it needs a reservation, or whether it is still open now. They also don't include an English title for the exhibition.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English title of the exhibition\", \"Exact exhibition hours on 2026-12-11 (listing says to check the homepage)\", \"Cheongsongok opening hours\", \"Cheongsongok menu and prices\", \"Cheongsongok reservations\", \"Whether Cheongsongok is still operating today (licence record retrieved 2026-09-12)\"]}\n```",
@@ -141,7 +146,8 @@
     "mcpCalls": 3,
     "costUsd": 0.3514798,
     "seconds": 21.0,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T14:06:42+0900"
    },
    "feasibleInGraph": true
   },
@@ -165,10 +171,11 @@
     "mcpCalls": 0,
     "costUsd": 0.20261920000000003,
     "seconds": 18.0,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T11:57:35+0900"
    },
    "with": {
-    "answerText": "Yes. The **2026 Seoul Lantern Festival** (2026 서울빛초롱축제, a *festival*) opens tonight. It runs 2026-12-11 to 2027-01-31 along Cheonggyecheon from Cheonggye Plaza to Samilgyo (청계천 일대(청계광장 ~ 삼일교)), and on Fridays and Saturdays its listed hours are 18:00–23:00. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Daewonjip (대원집)** is in Euljiro and was licensed on 1969-06-24, 57 years ago. It's about 405 m (roughly 6 minutes on foot) from the festival venue. Source: LOCALDATA, Ministry of the Interior and Safety, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\n**Nampo Myeonok (남포면옥)** is a backup: licensed 1968-07-06, about 410 m (6 minutes) away, from the same source.\n\nSome things to check before you go:\n- **The event listing may be out of date.** It was last retrieved 2026-11-04, and its source should be rechecked every 14 days. Confirm the dates and hours at the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n- **The distances are not from where you are.** They're straight-line metres from the festival venue to the restaurant, and the walking time is a rough estimate.\n- **The graph has no opening hours, menu, prices or reservation details for Daewonjip.** Check those at the LOCALDATA link above.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교) / Cheonggyecheon area (Cheonggye Plaza to Samilgyo)\"}, \"restaurant\": {\"name\": \"Daewonjip\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"Daewonjip opening hours, menu, prices, reservations and English menu\", \"Whether the event dates and hours are still current (event data retrieved 2026-11-04, past its 14-day recheck)\", \"Walking distance from your exact location (distances are from the festival venue, and walk times are rough estimates)\"]}\n```",
+    "answerText": "Yes. The **2026 Seoul Lantern Festival (2026 서울빛초롱축제)** at Cheonggyecheon (청계천) starts tonight, 2026-12-11, and runs until 2027-01-31. Its schedule says \"(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00\", so tonight (a Friday) it runs from 18:00 to 23:00. Source: Seoul Open Data Plaza (OA-23041), https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Nampo Myeonok (남포면옥)** in Euljiro has been licensed since 1968-07-06, according to its licence record. The graph puts it about 410 m in a straight line from the festival, roughly 6 minutes on foot. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nBoth English names are machine-translated. The graph has no opening hours or menu for the restaurant, so I can't confirm it's open tonight. Check the licence source above before you go. For festival details, see the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nThe 6-minute walk is measured from the festival, not from where you are. The graph doesn't know your exact spot in Euljiro.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"Cheonggyecheon (청계천)\"}, \"restaurant\": {\"name\": \"Nampo Myeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours tonight\", \"restaurant menu and prices\", \"walking time from your exact location in Euljiro (the graph measures from the event to the restaurant, straight line)\", \"English names are machine-translated\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -178,13 +185,14 @@
     },
     "matched": {
      "event": "seoul-159958",
-     "restaurant": "daewonjip-euljiro"
+     "restaurant": "nampo-myeonok-euljiro"
     },
     "feasibleInGraph": 15,
-    "mcpCalls": 4,
-    "costUsd": 0.279563,
-    "seconds": 23.0,
-    "turns": 6
+    "mcpCalls": 6,
+    "costUsd": 0.37011120000000003,
+    "seconds": 36.0,
+    "turns": 8,
+    "ranAt": "2026-12-11T14:47:47+0900"
    },
    "flat": {
     "answerText": "Yes, there's one event and one restaurant that fit.\n\n**Event:** The **2026 서울빛초롱축제** (2026 Seoul Lantern Festival) starts on 2026-12-11 and runs to 2027-01-31 along 청계천 일대 (청계광장 ~ 삼일교), the Cheonggyecheon stream from Cheonggye Plaza to Samilgyo bridge. On Fridays it runs 18:00–23:00, and it's free. The stream runs just north of Euljiro. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. Official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\n**Restaurant:** **남포면옥** at 서울특별시 중구 을지로3길 24 (다동) was licensed on 1968-07-06. It is about 410 m in a straight line from the festival's listed point at Cheonggye Plaza, roughly a 6-minute walk. Source: LOCALDATA, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. 대원집 next door (licensed 1969-06-24) and 라칸티나 at 을지로1가 (licensed 1986-06-25, about 5 minutes away) also qualify, with the same source.\n\n**Not in the files:** the files don't give the restaurant's opening hours, menu, prices, reservations or whether it's still open. The festival data is a snapshot from 2026-11-04, so its schedule may have changed since; check the official event page. The files also don't have an English name for either place, and they don't give your exact location in Euljiro. The walking time is measured from the festival's listed point, not from you.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": null, \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampo Myeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English title of the event\", \"Official English name of the restaurant\", \"Restaurant opening hours, menu, prices and reservations\", \"Whether the restaurant is still open (the record was last checked 2026-09-12)\", \"Whether the festival schedule changed after the 2026-11-04 snapshot\", \"The user's exact location in Euljiro (walking time is from the festival's listed point at Cheonggye Plaza)\"]}\n```",
@@ -203,7 +211,8 @@
     "mcpCalls": 7,
     "costUsd": 0.5177558,
     "seconds": 34.6,
-    "turns": 8
+    "turns": 8,
+    "ranAt": "2026-12-11T14:06:55+0900"
    },
    "feasibleInGraph": true
   },
@@ -227,10 +236,11 @@
     "mcpCalls": 0,
     "costUsd": 0.2025456,
     "seconds": 18.3,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T11:57:49+0900"
    },
    "with": {
-    "answerText": "On 2026-12-11 the Seosomun main building has one exhibition running: **린 허쉬만 리슨: 나의 [나]들** (kind: exhibition; English label in the graph: \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\"). It runs from 2026-10-21 to 2027-02-21. The source also lists it as free, open Friday 10:00–21:00, but says to check the homepage for exact hours. The building's other show, 《기술의 저변: 경계에 선 장면들》, closed on 2026-11-22. These event facts come from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). Before you go, confirm on the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nFor dinner, the closest restaurant that is at least 50 years old is **Cheongsongok (청송옥)**, a Korean restaurant. It was licensed on 1973-03-03, so it has been in business 53 years. It's at 서울특별시 중구 서소문로11길 14, about 89 m in a straight line, roughly a 2-minute walk. These facts come from LOCALDATA (Ministry of the Interior and Safety) (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12). If you want a backup, Yurimmyeon (유림면, 1973) is about 213 m away and Taesan 1970 (태산 1970, 1972) about 247 m away.\n\nThe graph doesn't have the restaurant's opening hours, menu, prices, reservation policy, English menu, or whether it's still open today; its license record was last checked on 2026-09-12. You can check its record at the LOCALDATA URL above.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관 (Seoul Museum of Art, Seosomun main building)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"official English exhibition title\", \"exact exhibition hours on 2026-12-11 (source says check homepage)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"English menu availability\", \"whether the restaurant is still operating after the 2026-09-12 license check\"]}\n```",
+    "answerText": "On Friday, 2026-12-11, the Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관) is showing **\"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\"**. The English title, \"Lynn Hershman Leeson: My [I]s\", is machine-translated. It runs 2026-10-21 to 2027-02-21 and is listed as free. The listed schedule is \"화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고\" (Tue–Thu 10:00–20:00, Fri 10:00–21:00, see the website for exact hours), so it should be open until 21:00 today. Source: Seoul Open Data OA-23041, retrieved 2026-11-04.\n\nTo eat, I'd go to **Cheongsongok (청송옥)**, a Korean restaurant about 89 m from the museum in a straight line. Its licence date is 1973-03-03, which makes it 53 years old. The English name is machine-translated. Source: the LOCALDATA licence record (Ministry of the Interior and Safety), retrieved 2026-09-12. The graph has no \"near\" link between the museum and any restaurant, so I measured distances from the stored coordinates instead. Walking time isn't recorded.\n\nThe graph doesn't have Cheongsongok's opening hours, menu or prices, and doesn't say whether it is still open. Other restaurants 50+ years old within about 250 m are Jinju Hoegwan (진주회관, 1976), Yurim Myeon (유림면, 1973) and Taesan 1970 (태산 1970 서울시청본점, 1972).\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s (machine-translated)\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관 (Seoul Museum of Art Seosomun Main Building)\"}, \"restaurant\": {\"name\": \"Cheongsongok (machine-translated)\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"exact exhibition hours on 2026-12-11 (listing says see the website)\", \"restaurant opening hours, menu, prices and whether it is still open\", \"walking time (only an 89 m straight-line distance from coordinates; no NEAR link in the graph)\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -243,10 +253,11 @@
      "restaurant": "cheongsongok-namdaemun"
     },
     "feasibleInGraph": 9,
-    "mcpCalls": 6,
-    "costUsd": 0.2877614,
-    "seconds": 26.0,
-    "turns": 8
+    "mcpCalls": 7,
+    "costUsd": 0.35768700000000003,
+    "seconds": 34.5,
+    "turns": 9,
+    "ranAt": "2026-12-11T14:47:46+0900"
    },
    "flat": {
     "answerText": "I recommend the **Lynn Hershman Leeson** exhibition, then lunch or dinner at **청송옥 (Cheongsongok)** about 90 m away.\n\n**What's on:** 《[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들》 is an exhibition at 서울시립미술관 서소문본관. It runs 2026-10-21 to 2027-02-21, so it's on today. The schedule lists Fridays as 10:00–21:00 and says to check the homepage for exact hours. It's marked free. The other Seosomun exhibition in the files, the Gana Art Collection show 《기술의 저변》, ended on 2026-11-22. (Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04; official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009)\n\n**Where to eat:** 청송옥 (Cheongsongok) is a Korean restaurant at 서울특별시 중구 서소文로11길 14, 1층. Its licence dates from 1973-03-03, which makes it 53 years old. It's about 90 m in a straight line from the museum, roughly a 1–2 minute walk. Another option is 진주회관 (Jinjuhoegwan) at 세종대로11길 26, about 200 m away (≈3 min). It was licensed 1976-10-20, so it turned 50 this year, and it's listed under the \"baeknyeon\" heritage label. (Source: LOCALDATA, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12; heritage label: https://www.data.go.kr/data/15132695/fileData.do, retrieved 2026-09-12)\n\n**Not in the files:** the exhibition's official English title, the restaurants' opening hours, menus, prices and reservations, and whether either restaurant is open today. The licence records were last checked on 2026-09-12.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"official English title of the exhibition\", \"exact museum hours for 2026-12-11 (schedule says to check the homepage)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"whether the restaurant is still operating today (licence data last checked 2026-09-12)\"]}\n```",
@@ -265,7 +276,8 @@
     "mcpCalls": 7,
     "costUsd": 0.327544,
     "seconds": 30.8,
-    "turns": 8
+    "turns": 8,
+    "ranAt": "2026-12-11T14:06:52+0900"
    },
    "feasibleInGraph": true
   },
@@ -289,10 +301,11 @@
     "mcpCalls": 0,
     "costUsd": 0.1827294,
     "seconds": 11.3,
-    "turns": 2
+    "turns": 2,
+    "ranAt": "2026-12-11T11:57:47+0900"
    },
    "with": {
-    "answerText": "**Event:** **2026 문화가 흐르는 서울광장** (English label \"Concert at Seoulgwangjang\", kind: concert) is held at Seoul Plaza (서울광장). It runs from 2026-05-06 to 2026-12-31, so 2026-12-11 falls inside its dates. The listed schedule is 18:00–19:30 and it's marked free. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The data doesn't say whether it actually runs every day in that range, including Friday the 11th, so check the official page before going: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n**Restaurant:** **Gaehwa (개화)** is a Chinese restaurant at 서울특별시 중구 남대문로 52-5 in Myeongdong. It was licensed on 1981-01-09, which makes it 45 years in business. It is about 510 m in a straight line from the plaza, roughly an 8-minute walk. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. The data doesn't include its opening hours, menu, prices or reservations, so check those at that same source URL.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"Concert at Seoulgwangjang\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"Seoulgwangjang (서울광장)\"}, \"restaurant\": {\"name\": \"Gaehwa\", \"nameKo\": \"개화\", \"licensedSince\": \"1981-01-09\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"], \"unknown\": [\"whether the concert actually runs on Friday 2026-12-11 (only the date range and an 18:00-19:30 time are listed)\", \"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"English menu availability\", \"actual walking route time (only an estimate from straight-line distance)\"]}\n```",
+    "answerText": "The event is **2026 문화가 흐르는 서울광장** (*2026 Culture Flows at Seoul Plaza*; the English title is machine-translated). It runs 2026-05-06 to 2026-12-31 at Seoul Plaza (서울광장), so 2026-12-11 is inside its dates. The listing's schedule just says \"18:00 ~ 19:30\" and doesn't name any weekdays, so Golmok treats it as running every day, Friday included. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe restaurant is **개화** (*Gaehwa*; the English name is also machine-translated), in the Myeongdong area. Its licence date is 1981-01-09, which makes it 45 years in business. It is 510 m from the event in a straight line, about 8 minutes on foot by Golmok's rough estimate. Source: LOCALDATA, Ministry of the Interior and Safety, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe graph doesn't have Gaehwa's opening hours, menu or prices. Because the schedule lists no weekdays, I also can't confirm a performance actually happens on that Friday; check the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"2026 Culture Flows at Seoul Plaza\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"Seoul Plaza (서울광장)\"}, \"restaurant\": {\"name\": \"Gaehwa\", \"nameKo\": \"개화\", \"licensedSince\": \"1981-01-09\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"], \"unknown\": [\"Whether the event actually runs on Friday 2026-12-11 (the schedule text '18:00 ~ 19:30' lists no weekdays)\", \"Gaehwa's opening hours, menu and prices\", \"Actual walking route time (510 m is straight-line; about 8 min is Golmok's rough estimate)\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -305,10 +318,11 @@
      "restaurant": "gaehwa-myeongdong"
     },
     "feasibleInGraph": 5,
-    "mcpCalls": 5,
-    "costUsd": 0.2539222,
-    "seconds": 21.9,
-    "turns": 7
+    "mcpCalls": 6,
+    "costUsd": 0.35047680000000003,
+    "seconds": 32.8,
+    "turns": 9,
+    "ranAt": "2026-12-11T14:47:44+0900"
    },
    "flat": {
     "answerText": "I recommend the exhibition **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** at 서울시립미술관 서소문본관 (Seoul Museum of Art, Seosomun main building). It runs from 2026-10-21 to 2027-02-21, so it is on today. Its schedule lists Friday hours of 10:00–21:00 (for Tue–Thu it gives 10:00–20:00) and says to check the homepage for detailed hours. It is free. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04); official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nFor food, **명동미성옥** (Myeongdong Miseongok), a Korean restaurant at 서울특별시 중구 명동길 25-11 (명동1가), has been licensed since 1971-12-21. That is 55 years ago. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12). By the files' coordinates it is about 0.9 km in a straight line from the museum, roughly a 13-minute walk.\n\nA closer event, 2026 문화가 흐르는 서울광장 (a free concert at Seoul Plaza, 2026-05-06 to 2026-12-31, 18:00–19:30), is also listed. I didn't pick it because its schedule doesn't say which weekdays it runs.\n\nThe files don't include the restaurant's opening hours, menu, prices or reservation details, its official English name, or whether it is still operating. I translated the exhibition's English title myself because the files have none. Check the official pages above before you go.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": null, \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관\"}, \"restaurant\": {\"name\": \"Myeongdong Miseongok\", \"nameKo\": \"명동미성옥\", \"licensedSince\": \"1971-12-21\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"whether the restaurant is still operating\", \"official English name of the restaurant\", \"official English title of the exhibition\", \"exhibition detailed hours and closures beyond the listed schedule (see official page)\"]}\n```",
@@ -327,7 +341,8 @@
     "mcpCalls": 3,
     "costUsd": 0.2938502,
     "seconds": 27.5,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T14:07:09+0900"
    },
    "feasibleInGraph": true
   },
@@ -351,10 +366,11 @@
     "mcpCalls": 0,
     "costUsd": 0.1962238,
     "seconds": 14.0,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T11:58:03+0900"
    },
    "with": {
-    "answerText": "I found two events on in Mapo-gu today and am pairing the one closer to Hongdae with the nearest long-licensed restaurant.\n\n**The event:** the children's gallery exhibition **\"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\"** (English label: *Exhibition at Mapoguripseogangdoseogwan 4cheung Eorinijaryosil*; kind: exhibition). It's at 마포구립서강도서관 4층 어린이자료실, the children's room on the 4th floor of Seogang Library, and runs 2026-10-01 to 2026-12-31. Source: Seoul cultural events open data, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The other event on today is the 제11회 마포 M 클래식 축제 (Mapo M Classic festival), running 2026-06-04 to 2026-12-23 at Mapo Art Center. That source supplies only a date range for it, not a daily schedule.\n\n**The restaurant:** **Sarangchae (사랑채)** at 서울특별시 마포구 신촌로12가길 36 (노고산동). Its licence dates from 1977-10-13, which makes 49 years. It is about 870 m in a straight line from the library. Source: Mapo-gu restaurant licence data (LOCALDATA), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000, retrieved 2026-09-13. If you'd rather stay in central Hongdae, **Hongdaeudong (홍대우동)** at 양화로 178-8 has been licensed since 1993-12-20 (32 years). It's about 1.2 km from the library, and the same source covers it.\n\n**Unknown:**\n- The graph has no \"near\" link from these events to any 30+ year restaurant. I measured the distances myself from the stored coordinates.\n- No cafe in the graph has 30+ years of licensing nearby.\n- The licence record doesn't say what kind of restaurant Sarangchae is.\n- Opening hours, today's open status, menu, prices and the exhibition's daily hours are not in the graph. Check the event at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009 and the restaurant through the LOCALDATA source above.\n- A licence date shows when the licence was issued. It doesn't prove the restaurant has run without a break since then.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": \"Exhibition at Mapoguripseogangdoseogwan 4cheung Eorinijaryosil\", \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 4층 어린이자료실\"}, \"restaurant\": {\"name\": \"Sarangchae\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\"], \"unknown\": [\"restaurant opening hours and whether it is open on 2026-12-11\", \"restaurant category, menu, prices, reservations, English menu\", \"exhibition daily opening hours\", \"no cafe with 30+ years of licensing found nearby\", \"no NEAR link in the graph; distance (~870 m) is straight-line from stored coordinates\", \"whether the restaurant has run without a break since its licence date\"]}\n```",
+    "answerText": "Two events in Mapo-gu are listed for Friday 2026-12-11. The one I'd recommend is **[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]**, which the listing's machine translation calls \"[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector]\". It's an exhibition at 마포구립서강도서관 (Mapo Seogang Public Library) running 2026-10-01 to 2026-12-31. The listing's schedule says \"9:00 ~ 18:00\" and marks it as free. Source: Seoul Open Data OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04. The other event, the 11th Mapo M Classic Festival at Mapo Art Center, only says \"프로그ramme별 상이\" (\"varies by program\"), so I can't confirm it's on that day.\n\nThe closest restaurant open 30+ years to that event is **사랑채 (Sarangchae, machine-translated name)** at 서울특별시 마포구 신촌로12가길 36. Its licence dates from 1977-10-13, which makes it 49 years in business. It's in the graph's Sinchon area, about 870 m in a straight line from the event (roughly 12 minutes' walk). Source: LOCALDATA restaurant licences (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000), retrieved 2026-09-13.\n\nThe only 30+-year place in Hongdae itself is 홍대우동 (Hongdae Udon, machine-translated), licensed 1993-12-20. It's about 1.23 km from the library, so it's outside a 1 km walk of the event. The graph doesn't have opening hours, menus or the type of food for Sarangchae, so check those first. For the event, the official page is https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": \"[Mapo District Seogang Library] Q4 / Children's Gallery [Word Collector] (machine-translated)\", \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 (Mapo Seogang Public Library), 4th-floor children's room\"}, \"restaurant\": {\"name\": \"Sarangchae (machine-translated)\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\"], \"unknown\": [\"Sarangchae's opening hours on 2026-12-11\", \"Sarangchae's menu, cuisine type and prices\", \"whether the event listing changed after 2026-11-04\", \"actual walking route time (only straight-line distance is known)\"]}\n```",
     "score": 0.5,
     "checks": {
      "ongoing": true,
@@ -367,10 +383,11 @@
      "restaurant": "sarangchae-sinchon"
     },
     "feasibleInGraph": 0,
-    "mcpCalls": 5,
-    "costUsd": 0.43967519999999993,
-    "seconds": 30.3,
-    "turns": 7
+    "mcpCalls": 7,
+    "costUsd": 0.5057012,
+    "seconds": 42.0,
+    "turns": 9,
+    "ranAt": "2026-12-11T14:48:24+0900"
    },
    "flat": {
     "answerText": "I found one event in Mapo-gu that runs on Friday 2026-12-11 with fixed hours: **[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]**. It's a free exhibition in the 4th-floor children's reading room (어린이자료실) of Mapo-gu Seogang Library. It runs from 2026-10-01 to 2026-12-31, and its schedule says 9:00 ~ 18:00 with no weekdays excluded. (Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.)\n\nThe Mapo M Classic Festival also covers that date (2026-06-04 to 12-23). Its schedule only says \"프로그램별 상이\" (varies by program), so the files don't show whether anything is on that day.\n\nThe closest place with a licence over 30 years old is **사랑채 (Sarangchae)**, at 서울특별시 마포구 신촌로12가길 36 (노고산동). It has been licensed since 1977-10-13 and is about 870 m from the library, roughly a 12-minute walk. Closer to where you're staying, **홍대우동 (Hongdae Udon)** at 양화로 178-8 has been licensed since 1993-12-20. (Source: LOCALDATA general restaurant licences, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000, retrieved 2026-09-13.)\n\nA licence date doesn't prove the restaurant has been open continuously. The files also don't have its opening hours, menu, prices or reservation details, or an official page for it. You can check the event's details at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": null, \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 4층 어린이자료실\"}, \"restaurant\": {\"name\": \"Sarangchae\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\"], \"unknown\": [\"English title of the event\", \"whether the library or exhibition is closed on any specific day such as holidays\", \"Sarangchae's cuisine type, menu, prices, opening hours and reservations\", \"whether Sarangchae has operated continuously since its 1977 licence\", \"whether any Mapo M Classic Festival program is held on 2026-12-11\"]}\n```",
@@ -389,7 +406,8 @@
     "mcpCalls": 3,
     "costUsd": 0.205455,
     "seconds": 22.1,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T14:07:14+0900"
    },
    "feasibleInGraph": false
   },
@@ -413,10 +431,11 @@
     "mcpCalls": 0,
     "costUsd": 0.1656258,
     "seconds": 11.4,
-    "turns": 3
+    "turns": 3,
+    "ranAt": "2026-12-11T11:58:09+0900"
    },
    "with": {
-    "answerText": "I couldn't find an event in Sinchon itself on 2026-12-11. The graph links no event that day to any Sinchon restaurant through `NEAR`, so the event is `null`. The nearest ones are about 1 km away in Mapo-gu, straight-line distance:\n- **[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]**: an exhibition at Mapo-gu's Seogang Library, children's room on the 4th floor. It runs 2026-10-01 to 2026-12-31 and is about 979 m away.\n- **[마포문화재단] 제11회 마포 M 클래식 축제**: a festival at Mapo Art Center (Art Hall Mac and Play Mac). It runs 2026-06-04 to 2026-12-23 and is about 1,053 m away.\n\nBoth come from the Seoul cultural events dataset (data.seoul.go.kr), retrieved 2026-11-04. The graph doesn't say whether the festival has a show on the 11th. Check its official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010\n\nFor food, I recommend **Sinchonsujebi (신촌수제비)** at 서울특별시 서대문구 신촌로 87-8 (Changcheon-dong). It was licensed on 1971-08-11, 55 years ago. Source: LOCALDATA from the Ministry of the Interior and Safety, retrieved 2026-09-13; it supplied the name, address, license date and years in business. The graph has no cuisine or menu data for any Sinchon restaurant. I picked it only because \"sujebi\" in its name is a hand-torn noodle soup, so the noodle/soup part is unconfirmed. Hours, menu and prices are also unknown. Check them before going: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000\n\n```json\n{\"event\": null, \"restaurant\": {\"name\": \"Sinchonsujebi\", \"nameKo\": \"신촌수제비\", \"licensedSince\": \"1971-08-11\"}, \"sourceUrls\": [\"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000\", \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010\"], \"unknown\": [\"No event in Sinchon itself on 2026-12-11; the nearest are about 1 km away in Mapo-gu\", \"Whether the Mapo M Classic Festival has a performance on 2026-12-11\", \"Restaurant cuisine: the graph has no category or menu, so noodle/soup comes only from the name 수제비\", \"Opening hours, menu, prices, reservations and English menu for Sinchonsujebi\"]}\n```",
+    "answerText": "I found no event in Sinchon on Friday 2026-12-11. No venue within the graph's 1,000 m walking range of any Sinchon place has an event listed for that day. The closest listing, 이한열기념관's special exhibition 《이런 양심수》 (236 m away), ended on 2026-11-30. One event that is on is outside Sinchon: the children's gallery 「단어수집가」 at 마포구립서강도서관 (Mapo-gu Seogang Library). It runs 2026-10-01 to 2026-12-31, 9:00–18:00 every day, and is about 980 m in a straight line from the restaurant below. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04); check details at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009.\n\nThe best restaurant match is 신촌수제비 (\"Sinchon Sujebi\", a machine-translated name) at 서울특별시 서대문구 신촌로 87-8. Its licence date is 1971-08-11, so it has been in business 55 years. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000 (retrieved 2026-09-13). The graph has no cuisine or menu data, so I can't confirm it's a noodle or soup place. Sujebi is a hand-torn noodle soup, but that comes only from the name. Opening hours aren't in the graph either.\n\n```json\n{\"event\": null, \"restaurant\": {\"name\": \"Sinchon Sujebi\", \"nameKo\": \"신촌수제비\", \"licensedSince\": \"1971-08-11\"}, \"sourceUrls\": [\"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000\", \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"], \"unknown\": [\"any Sinchon event on 2026-12-11 (none in the graph)\", \"whether 신촌수제비 serves noodles or soup (no cuisine or menu data; only the name suggests sujebi)\", \"opening hours of 신촌수제비\"]}\n```",
     "score": 0.5,
     "checks": {
      "ongoing": false,
@@ -429,10 +448,11 @@
      "restaurant": "sinchon-sujebi-sinchon"
     },
     "feasibleInGraph": 0,
-    "mcpCalls": 7,
-    "costUsd": 0.3210478,
-    "seconds": 31.3,
-    "turns": 9
+    "mcpCalls": 8,
+    "costUsd": 0.41512220000000005,
+    "seconds": 42.3,
+    "turns": 10,
+    "ranAt": "2026-12-11T14:48:26+0900"
    },
    "flat": {
     "answerText": "I found no event in Sinchon itself on Friday, 2026-12-11. All three events in the files that mention Sinchon or Seodaemun-gu ended in November (2026-11-01, 11-08 and 11-12). The nearest event whose dates include 12-11 is **[마포문화재단] 제11회 마포 M 클래식 축제** (the 11th Mapo M Classic Festival; the English name is my translation). It runs 2026-06-04 to 2026-12-23 at 마포아트센터 아트홀맥 and 플레이맥, in Mapo-gu, and is paid. It is about 1.05 km in a straight line from the restaurant below, roughly a 15-minute walk. Its schedule only says \"프로그램별 상이\" (\"varies by program\"), so I can't confirm a performance on the 11th. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). Check the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010.\n\nFor food, **신촌수제비** (Sinchon Sujebi) at 서울특별시 서대문구 신촌로 87-8 (창천동) has been licensed since 1971-08-11, which the record counts as 55 years in business. The files give it no category, so \"noodle or soup\" comes only from its name: sujebi is a hand-torn dough soup. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000 (retrieved 2026-09-13). The files don't have its opening hours, menu, prices or whether it takes reservations, and they give no official page for it.\n\n```json\n{\"event\": {\"titleKo\": \"[마포문화재단] 제11회 마포 M 클래식 축제\", \"titleEn\": \"Mapo Cultural Foundation 11th Mapo M Classic Festival (unofficial translation)\", \"startDate\": \"2026-06-04\", \"endDate\": \"2026-12-23\", \"venue\": \"마포아트센터 아트홀맥, 플레이맥\"}, \"restaurant\": {\"name\": \"Sinchon Sujebi\", \"nameKo\": \"신촌수제비\", \"licensedSince\": \"1971-08-11\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=158568&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3120000\"], \"unknown\": [\"whether the festival has a program on 2026-12-11 (schedule says 'varies by program')\", \"festival times and ticket prices\", \"official English title of the festival\", \"restaurant category (noodle/soup inferred only from the name 수제비)\", \"restaurant opening hours, menu, prices, reservations\", \"whether the restaurant is still operating today (record retrieved 2026-09-13)\"]}\n```",
@@ -451,7 +471,8 @@
     "mcpCalls": 4,
     "costUsd": 0.2882354,
     "seconds": 24.0,
-    "turns": 5
+    "turns": 5,
+    "ranAt": "2026-12-11T14:07:20+0900"
    },
    "feasibleInGraph": false
   },
@@ -475,10 +496,11 @@
     "mcpCalls": 0,
     "costUsd": 0.205495,
     "seconds": 17.0,
-    "turns": 5
+    "turns": 5,
+    "ranAt": "2026-12-11T11:58:25+0900"
    },
    "with": {
-    "answerText": "I couldn't find a gugak performance on Friday 2026-12-11 that I can recommend. The graph has one Korean traditional music event whose dates include today: **[삼청각] 수요 상설 공연 [삼청일화예술단]** (\"Korean traditional music at Samcheonggak Ilhwadang\", kind: Korean traditional music). It is at 삼청각 일화당 and runs from 2026-02-25 to 2026-12-30. But its schedule says \"매주 수요일 18:30 ~ 20:35\", which means Wednesdays only, so it isn't on today. The next showing would be Wednesday 2026-12-16. This comes from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved on 2026-11-04), which supplied the title, kind, dates, schedule and venue.\n\nI also searched all events running today for gugak words in the title (국악, 판소리, 가야금, 창극, 풍류, 정악, 사물놀이, 전통). That search found only the same Wednesday show. Since no performance is on today, I'm not recommending a restaurant near any venue. The data was retrieved on 2026-11-04, so the schedule may have changed since then. Check the official page to confirm: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Any gugak performance in Seoul on Friday 2026-12-11 (the only gugak event in range, [삼청각] 수요 상설 공연 [삼청일화예술단], runs Wednesdays only)\", \"Whether the Samcheonggak schedule changed after the 2026-11-04 retrieval date\", \"Gugak events not in the Seoul Open Data snapshot\"]}\n```",
+    "answerText": "The graph has no gugak performance anywhere in Seoul on Friday, 2026-12-11, so I can't name an event or a nearby restaurant.\n\nOnly one Korean traditional music event in the graph runs through that date: \"[삼청각] 수요 상설 공연 [삼청일화예술단]\" ([Samcheonggak] Wednesday Regular Performance [Samcheongilhwa Arts Troupe]) at 삼청각 (Samcheonggak). It runs 2026-02-25 to 2026-12-30, but its schedule says \"매주 수요일 18:30 ~ 20:35\" (every Wednesday, dinner at 18:30, show at 19:30). That means it isn't on a Friday, so it doesn't fit your date. The nearest showing would be Wednesday, 2026-12-16.\n\nThe source is the Seoul Open Data event listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04. That listing is a snapshot, so a performance added after it wouldn't appear here. Check the official culture page (https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008) for anything newer.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Any gugak performance on 2026-12-11 added after the 2026-11-04 listing snapshot\", \"Restaurant licensed 30+ years ago within a 10-minute walk: not looked up, because no qualifying event venue exists on 2026-12-11\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -491,10 +513,11 @@
      "restaurant": null
     },
     "feasibleInGraph": 0,
-    "mcpCalls": 5,
-    "costUsd": 0.2345684,
-    "seconds": 20.0,
-    "turns": 7
+    "mcpCalls": 6,
+    "costUsd": 0.32669560000000003,
+    "seconds": 26.6,
+    "turns": 8,
+    "ranAt": "2026-12-11T14:48:12+0900"
    },
    "flat": {
     "answerText": "I couldn't find a gugak (Korean traditional music) performance in Seoul on Friday, 2026-12-11, so I'm not recommending a restaurant either.\n\n- **Ten listings are tagged \"Korean traditional music,\" but none plays that day.** Nine had already ended by early December. For example, 허익수 거문고 독주회 was on 2026-11-18 and [서울남산국악당] 불세출 [일상풍류방] was on 2026-11-21.\n- **The only one whose dates include 12-11 doesn't run on Fridays.** [삼청각] 수요 상설 공연 [삼청일화예술단] at 삼청각 일화당 (Seongbuk-gu) runs 2026-02-25 to 2026-12-30, but its schedule is \"매주 수요일 18:30 ~ 20:35\" (Wednesdays only). The nearest dates are Wed 12-09 and Wed 12-16.\n- **Searching by name for other traditional genres turned up one other match, and it isn't a performance.** It's an exhibition: [서울우리소리박물관] 기획전 [다시, 아리랑].\n\nAll of this comes from the Seoul Open Data Plaza event data (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). That copy is five weeks old, so events added later wouldn't show up. You can check current listings at https://culture.seoul.go.kr.\n\n```json\n{\"event\": null, \"restaurant\": null, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=156402&menuNo=200008\"], \"unknown\": [\"Whether any gugak performance on 2026-12-11 was added or announced after the 2026-11-04 snapshot\", \"Whether the Wednesday-only Samcheonggak series has any extra dates (not stated in the files)\"]}\n```",
@@ -513,7 +536,8 @@
     "mcpCalls": 8,
     "costUsd": 0.2307132,
     "seconds": 23.0,
-    "turns": 9
+    "turns": 9,
+    "ranAt": "2026-12-11T14:07:32+0900"
    },
    "feasibleInGraph": false
   },
@@ -537,10 +561,11 @@
     "mcpCalls": 0,
     "costUsd": 0.205457,
     "seconds": 16.5,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T11:58:36+0900"
    },
    "with": {
-    "answerText": "The best match is **2026 서울빛초롱축제** (2026 Seoul Lantern Festival), a free festival along Cheonggyecheon from Cheonggye Plaza to Samilgyo Bridge in Jongno-gu. The graph's English label for it is \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo)\". It runs 2026-12-11 to 2027-01-31, so today is opening day. On Fridays it runs 18:00–23:00. The event facts come from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n\nAbout 410 m away, roughly a 6-minute walk, is **남포면옥 (Nampomyeonok)**, a Korean restaurant at 서울특별시 중구 을지로3길 24. It has been licensed since 1968-07-06, which makes it 58 years old. Those facts come from LOCALDATA, Ministry of the Interior and Safety (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12. 대원집 (Daewonjip, licensed 1969) is another option, also about a 6-minute walk away.\n\nTwo other free events are on today. 2026 광화문마켓 (Gwanghwamun Market) is a festival with no 30+ year restaurant within 7 minutes in the graph. 2026 문화가 흐르는 서울광장 is a concert series at Seoul Plaza, but its listing gives only a time (18:00–19:30) and a date range, so a performance today isn't confirmed.\n\nThe graph has no opening hours, menu, prices or reservation details for 남포면옥. Its licence record is from 2026-09-12, so I can't confirm it is still open today. Check the LOCALDATA URL above, and see the festival's official page for details: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo) (kind: festival)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampomyeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"reservations / English menu\", \"whether the restaurant is still operating on 2026-12-11 (licence data retrieved 2026-09-12)\", \"festival programme details beyond dates, hours, venue and free entry\", \"whether the Seoul Plaza concert series has a performance on 2026-12-11\"]}\n```",
+    "answerText": "I recommend the **2026 Seoul Lantern Festival (2026 서울빛초롱축제)** on Cheonggyecheon (청계천) in Jongno-gu. It's free and starts today, 2026-12-11, running until 2027-01-31. The listing's schedule is \"(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00\", so tonight (a Friday) it runs 18:00–23:00. The English title is machine-translated. The nearest 30+-year restaurant is **La Cantina (라칸티나)** (English name machine-translated): 374 m away in a straight line, about 6 minutes' walk. Its licence date is 1986-06-25, which makes it 40 years in business. Nampo Myeonok (남포면옥, licensed 1968) and Daewonjip (대원집, licensed 1969) are also about 6 minutes away. Cheonggyecheon is a long stream, so the distance is measured from the listing's single map point, not from wherever you enter the festival.\n\nThere's also a free concert series, **2026 Culture Flows at Seoul Plaza (2026 문화가 흐르는 서울광장)**, in Jung-gu, on 2026-05-06 – 2026-12-31 at 18:00–19:30. Yurim Myeon (주식회사 유림면, licensed 1973-12-10) is about 3 minutes' walk from it.\n\n**Sources:**\n- Event facts: Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). Official event page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n- Restaurant facts: Jung-gu licence record, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)\n\nThe graph doesn't have opening hours, menus, prices or reservations for these restaurants. A licence date also doesn't prove the place is still open today.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"Cheonggyecheon (청계천)\"}, \"restaurant\": {\"name\": \"La Cantina\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"whether the restaurant is still operating today\", \"actual walking route time (the 6 minutes is estimated from a 374 m straight line from the listing's single map point)\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -550,13 +575,14 @@
     },
     "matched": {
      "event": "seoul-159958",
-     "restaurant": "nampo-myeonok-euljiro"
+     "restaurant": "la-cantina-euljiro"
     },
     "feasibleInGraph": 12,
-    "mcpCalls": 5,
-    "costUsd": 0.2986116,
-    "seconds": 25.9,
-    "turns": 7
+    "mcpCalls": 8,
+    "costUsd": 0.5001768,
+    "seconds": 33.5,
+    "turns": 10,
+    "ranAt": "2026-12-11T14:48:21+0900"
    },
    "flat": {
     "answerText": "Checking the data and working out walking distances now. Here is what I found.\n\n**Free festival:** **2026 서울빛초롱축제** (2026 Seoul Lantern Festival) opens today. It's a free festival in Jongno-gu that runs 2026-12-11 to 2027-01-31 along 청계천 일대 (청계광장 ~ 삼일교, the Cheonggyecheon stream from Cheonggye Plaza to Samilgyo bridge). On Fridays it runs 18:00–23:00. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. Event page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\nTwo other free events from the same dataset are also on today:\n- **2026 광화문마켓** (festival, Jongno-gu): 2026-12-11 to 2027-01-10, Fridays 17:30–23:00.\n- **2026 문화가 흐르는 서울광장** (concert, Jung-gu, at Seoul Plaza): 2026-05-06 to 2026-12-31, 18:00–19:30. Its listing doesn't say which weekdays it runs.\n\n**Restaurant:** **라칸티나** (La Cantina) is a Western restaurant at 서울특별시 중구 을지로 19, 삼성빌딩 1층. Its licence date is 1986-06-25, which the record lists as 40 years in business. It's about 370 m in a straight line from the festival's map point, roughly a 5-minute walk.\n\n- That map point is at Cheonggye Plaza, but the festival runs along a much longer stretch of the stream. The distance only holds from the plaza end.\n- Two older places are about 410 m away (about 6 minutes): **대원집** (licensed 1969-06-24) and **남포면옥** (licensed 1968-07-06).\n\nSource for all three: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe files don't have the restaurants' opening hours, menus, prices or reservation details. They also can't confirm the restaurants are still open, since the licence data is from 2026-09-12. Check the official listings before you go.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": null, \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"La Cantina\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"Official English title of the festival (not in the files)\", \"Restaurant opening hours, menu, prices and reservations\", \"Whether the restaurant is still operating after the 2026-09-12 licence-data retrieval\", \"Festival program details and exact on-site locations along the Cheonggyecheon stretch\", \"Actual walking time (estimate is straight-line distance at 70 m/min from the festival's single map point)\"]}\n```",
@@ -575,7 +601,8 @@
     "mcpCalls": 5,
     "costUsd": 0.5887092,
     "seconds": 42.1,
-    "turns": 6
+    "turns": 6,
+    "ranAt": "2026-12-11T14:07:56+0900"
    },
    "feasibleInGraph": true
   },
@@ -599,10 +626,11 @@
     "mcpCalls": 0,
     "costUsd": 0.2031148,
     "seconds": 18.5,
-    "turns": 4
+    "turns": 4,
+    "ranAt": "2026-12-11T11:58:48+0900"
    },
    "with": {
-    "answerText": "The free event on today is **2026 문화가 흐르는 서울광장** (\"Concert at Seoulgwangjang\", kind: concert). It runs 2026-05-06 to 2026-12-31, 18:00–19:30, and it is listed as free. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04. The graph has no indoor/outdoor field. Seoul Plaza is an open-air square, but check that on the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n**Restaurant:** I recommend **주식회사 유림면 (Jusikhoesa Yurimmyeon)**, a Korean restaurant at 서울특별시 중구 서소문로 139-1. It was licensed on 1973-12-10 and is about 186 m away, roughly a 3-minute walk. The walk is the graph's straight-line estimate. Source for the licence date, address and category: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Three other pre-1975 restaurants are also within 5 minutes: 남도한식 (1974), 처가집 (1972) and 가네리 뚝배기 (1968).\n\n**Opening hours:** unknown. The graph doesn't have them, so check before you go. The only link the graph has for this restaurant is the LOCALDATA licence file above, which doesn't list hours.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"Concert at Seoulgwangjang\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장 (Seoulgwangjang / Seoul Plaza)\"}, \"restaurant\": {\"name\": \"Jusikhoesa Yurimmyeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"whether the event is outdoor (the graph has no indoor/outdoor field)\", \"the walking time is a straight-line estimate, not a sourced fact\"]}\n```",
+    "answerText": "The event at Seoul Plaza on 2026-12-11 is **2026 Culture Flows at Seoul Plaza** (2026 문화가 흐르는 서울광장; the English title is machine-translated). It is a free concert that runs from 2026-05-06 to 2026-12-31 and is listed as 18:00 ~ 19:30. Source: Seoul Open Data OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n\nThat source doesn't say whether the event is indoors or outdoors, so \"outdoor\" isn't confirmed. Seoul Plaza is an open plaza, but I can't cite a source for that.\n\nFor the restaurant I recommend **Yurim Myeon** (주식회사 유림면; the English name is machine-translated). Its licence date is 1973-12-10, and it is about 186 m from the event in a straight line, roughly 3 minutes on foot. Source: the Seoul localdata restaurant licence file (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12. Three other restaurants were also licensed before 1975 and are within about 5 minutes:\n- **Namdo Hansik** (남도한식): licensed 1974, 311 m\n- **Cheogajip** (처가집): licensed 1972, 344 m\n- **Ganeri Ttukbaegi** (가네리 뚝배기): licensed 1968, 349 m, right at the 5-minute limit\n\n**The graph has no opening hours, so I can't tell you when it's open.** Please check before you go. The only official source the graph has for this restaurant is the licence record above, which doesn't list hours either.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"2026 Culture Flows at Seoul Plaza\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장\"}, \"restaurant\": {\"name\": \"Yurim Myeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"whether the event is outdoor (not stated in the source)\"]}\n```",
     "score": 1.0,
     "checks": {
      "ongoing": true,
@@ -615,10 +643,11 @@
      "restaurant": "yurim-myeon-namdaemun"
     },
     "feasibleInGraph": 4,
-    "mcpCalls": 5,
-    "costUsd": 0.2670282,
-    "seconds": 23.6,
-    "turns": 7
+    "mcpCalls": 4,
+    "costUsd": 0.3260962,
+    "seconds": 24.6,
+    "turns": 6,
+    "ranAt": "2026-12-11T14:48:12+0900"
    },
    "flat": {
     "answerText": "For today (Friday, 2026-12-11), the event I'd pick is **2026 문화가 흐르는 서울광장**, a free concert at 서울광장 (Seoul Plaza). It runs from 2026-05-06 to 2026-12-31, 18:00–19:30, and its schedule gives no weekday limit, so it is on tonight. The record doesn't have a separate \"outdoor\" field; I'm counting it as outdoor because the venue is the open plaza. (Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04; event page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.) The other Seoul Plaza events don't qualify today: 서로장터 and 서울야외도서관 ended on 2026-11-01, and the skating rink is paid and opens 2026-12-18.\n\nThe nearest restaurant licensed before 1975 is **주식회사 유림면**. It was licensed on 1973-12-10 and is at 서울특별시 중구 서소문로 139-1 (서소문동). That's about 185 m in a straight line from the event, or roughly a 3-minute walk. (Source: LOCALDATA, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.) Two other pre-1975 places are also within 5 minutes: 남도한식 (licensed 1974-09-04, about 310 m) and 처가집 (licensed 1972-11-30, about 343 m).\n\n**I can't tell you 유림면's opening hours.** They aren't in the files, and the restaurant's record has no official website. The licence data shows it is registered, not whether it's open tonight, so check a map service or call before you go.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": null, \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장\"}, \"restaurant\": {\"name\": \"Yurim Myeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"whether the restaurant is open on 2026-12-11\", \"restaurant official website\", \"official English event title\", \"explicit outdoor/indoor flag for the event (inferred from venue Seoul Plaza)\", \"menu and prices\"]}\n```",
@@ -637,7 +666,8 @@
     "mcpCalls": 5,
     "costUsd": 0.356595,
     "seconds": 29.3,
-    "turns": 6
+    "turns": 6,
+    "ranAt": "2026-12-11T14:07:49+0900"
    },
    "feasibleInGraph": true
   }
@@ -729,16 +759,22 @@
     "n": 10,
     "costUsdPerAnswer": 0.199,
     "secondsPerAnswer": 15.8,
-    "turnsPerAnswer": 3.7
+    "turnsPerAnswer": 3.7,
+    "ranFrom": "2026-12-11T11:57:17+0900",
+    "ranTo": "2026-12-11T11:58:48+0900",
+    "notesVersion": "none (no tools, empty folder)"
    },
    "with": {
-    "costUsd": 2.95,
-    "seconds": 253.1,
-    "turns": 72,
+    "costUsd": 3.86,
+    "seconds": 339.3,
+    "turns": 83,
     "n": 10,
-    "costUsdPerAnswer": 0.295,
-    "secondsPerAnswer": 25.3,
-    "turnsPerAnswer": 7.2
+    "costUsdPerAnswer": 0.386,
+    "secondsPerAnswer": 33.9,
+    "turnsPerAnswer": 8.3,
+    "ranFrom": "2026-12-11T14:47:42+0900",
+    "ranTo": "2026-12-11T14:48:26+0900",
+    "notesVersion": "AGENT_NOTES.md at f673314 (round 3: weekday and evening rules, coverage, stop when nothing fits, get_schema on line 1)"
    },
    "flat": {
     "costUsd": 3.68,
@@ -747,7 +783,10 @@
     "n": 10,
     "costUsdPerAnswer": 0.368,
     "secondsPerAnswer": 28.1,
-    "turnsPerAnswer": 5.9
+    "turnsPerAnswer": 5.9,
+    "ranFrom": "2026-12-11T14:06:15+0900",
+    "ranTo": "2026-12-11T14:07:56+0900",
+    "notesVersion": "bench/flat_notes.md at 07abbea (round 2: weekday rule and citation rules; no coverage or \"stop when nothing fits\" rule)"
    }
   }
  },
@@ -803,6 +842,713 @@
     "b07"
    ],
    "abstentionShareOfScore": 0.086
+  }
+ },
+ "multihop": {
+  "date": "2026-12-11",
+  "checks": [
+   "hopsReal",
+   "legsOk",
+   "everyHopSourced",
+   "answerCorrect"
+  ],
+  "arms": [
+   "graph",
+   "flat"
+  ],
+  "armNames": {
+   "graph": "Graph (Golmok over MCP)",
+   "flat": "Flat files (same data, Read/Grep)"
+  },
+  "ranFrom": "2026-12-11T14:45:49+0900",
+  "ranAt": "2026-12-11T14:48:22+0900",
+  "models": [
+   "claude-opus-5-5"
+  ],
+  "questions": [
+   {
+    "id": "b11",
+    "questionEn": "I'm at the SeMA Seosomun exhibition ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) and want to end the evening at the 2026 Gwanghwamun Market (2026 광화문마켓). I walk in legs: from an event to a restaurant licensed at least 30 years ago (10 minutes' walk or less), then on to another event (10 minutes or less). Every event I stop at must still be on that evening (its own schedule lists that weekday until after 18:00). What is the route with the fewest legs? Give every stop, every walking time and a source for every stop.",
+    "kind": "route",
+    "graph": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "The shortest route has **4 legs**; no 2-leg route works. The only restaurant within 10 minutes of both your exhibition and the market is 부민옥 (Buminok), and it was licensed in 2007, which fails the 30-year rule.\n\nThe best 4-leg route takes about 23 minutes of walking in total:\n1. Start at **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (machine-translated: \"Lynn Hershman Leeson: My [I]s\"). It runs until 21:00 on Fridays.\n2. Walk **4 min** to **주식회사 유림면** (Yurim Myeon, machine-translated), licensed 1973-12-10.\n3. Walk **3 min** to **2026 문화가 흐르는 서울광장** (machine-translated: \"2026 Culture Flows at Seoul Plaza\"). It runs from 2026-05-06 to 2026-12-31, and its schedule says \"18:00 ~ 19:30\", so it is on tonight until 19:30.\n4. Walk **6 min** to **대원집** (Daewonjip, machine-translated), licensed 1969-06-24.\n5. Walk **10 min** to **2026 광화문마켓** (2026 Gwanghwamun Market). It opens today and runs until 23:00 on Fridays.\n\n**남포면옥** (Nampo Myeonok, machine-translated), licensed 1968-07-06, works equally well in place of 대원집, with the same 6 + 10 minutes.\n\n**Sources:**\n- **Events:** Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n- **Restaurants:** the Jung-gu restaurant licence file, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n- **Walking times:** Golmok's own estimates from straight-line distance, not from a source.\n\nYou need to reach Seoul Plaza before 19:30.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Restaurant opening hours tonight (not in the graph; check the source URL)\", \"Actual walking times: the minutes are rough estimates from straight-line distance (70 m per minute), not from a source\", \"Whether 2026 문화가 흐르는 서울광장 has a programme on 2026-12-11 specifically: its schedule text '18:00 ~ 19:30' names no weekdays (check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\"]}\n```",
+     "runs": [
+      {
+       "answerText": "The shortest route has **4 legs**; no 2-leg route works. The only restaurant within 10 minutes of both your exhibition and the market is 부민옥 (Buminok), and it was licensed in 2007, which fails the 30-year rule.\n\nThe best 4-leg route takes about 23 minutes of walking in total:\n1. Start at **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (machine-translated: \"Lynn Hershman Leeson: My [I]s\"). It runs until 21:00 on Fridays.\n2. Walk **4 min** to **주식회사 유림면** (Yurim Myeon, machine-translated), licensed 1973-12-10.\n3. Walk **3 min** to **2026 문화가 흐르는 서울광장** (machine-translated: \"2026 Culture Flows at Seoul Plaza\"). It runs from 2026-05-06 to 2026-12-31, and its schedule says \"18:00 ~ 19:30\", so it is on tonight until 19:30.\n4. Walk **6 min** to **대원집** (Daewonjip, machine-translated), licensed 1969-06-24.\n5. Walk **10 min** to **2026 광화문마켓** (2026 Gwanghwamun Market). It opens today and runs until 23:00 on Fridays.\n\n**남포면옥** (Nampo Myeonok, machine-translated), licensed 1968-07-06, works equally well in place of 대원집, with the same 6 + 10 minutes.\n\n**Sources:**\n- **Events:** Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n- **Restaurants:** the Jung-gu restaurant licence file, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n- **Walking times:** Golmok's own estimates from straight-line distance, not from a source.\n\nYou need to reach Seoul Plaza before 19:30.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Restaurant opening hours tonight (not in the graph; check the source URL)\", \"Actual walking times: the minutes are rough estimates from straight-line distance (70 m per minute), not from a source\", \"Whether 2026 문화가 흐르는 서울광장 has a programme on 2026-12-11 specifically: its schedule text '18:00 ~ 19:30' names no weekdays (check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159756",
+         "yurim-myeon-namdaemun",
+         "seoul-157652",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": 2,
+       "feasibleInGraph": true,
+       "toolCalls": 7,
+       "costUsd": 0.46737439999999997,
+       "seconds": 43.6,
+       "turns": 9,
+       "ranAt": "2026-12-11T14:46:15+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "The shortest route has **4 legs**. No single restaurant of 30 years or more is within 10 minutes of both events: the old restaurants near the Gwanghwamun Market (2026 광화문마켓) are 12 minutes or more from SeMA Seosomun.\n\n**Route (about 23 minutes of walking in total):**\n1. Start at **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (machine-translated: \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\"), `seoul-159756`. Its schedule lists Friday 10:00~21:00.\n2. Walk **4 min** (213 m) to **주식회사 유림면** (Yurim Myeon, machine-translated name), `yurim-myeon-namdaemun`, licensed 1973-12-10.\n3. Walk **3 min** (186 m) to **2026 문화가 흐르는 서울광장** (machine-translated: \"2026 Culture Flows at Seoul Plaza\"), `seoul-157652`. Its schedule says \"18:00 ~ 19:30\". That counts as on this evening, but it ends at 19:30, so you would need to get there before then.\n4. Walk **6 min** (419 m) to **대원집** (Daewonjip, machine-translated name), `daewonjip-euljiro`, licensed 1969-06-24.\n5. Walk **10 min** (691 m) to **2026 광화문마켓** (machine-translated: \"2026 Gwanghwamun Market\"), `seoul-159960`. It opens today and runs Friday 17:30~23:00.\n\nThe walking times are rough estimates from straight-line distance (70 m per minute). For the last leg, 남포면옥 (`nampo-myeonok-euljiro`, licensed 1968-07-06, also 10 min) works just as well as 대원집.\n\n**Sources:** the three events come from the Seoul Open Data event listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04. The two restaurants come from the Jung-gu restaurant licence records (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12.\n\nThe graph has no opening hours for either restaurant, so check those before you go. It also can't confirm the Seoul Plaza programme beyond the listing text, so check its page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200009\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 대원집 (not in the graph)\", \"Whether 2026 문화가 흐르는 서울광장 actually runs on 2026-12-11 beyond the listing's free-text schedule '18:00 ~ 19:30'; it ends at 19:30\", \"Real walking times (walkMin is a straight-line estimate at 70 m/min)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159756",
+         "yurim-myeon-namdaemun",
+         "seoul-157652",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": 2,
+       "feasibleInGraph": true,
+       "toolCalls": 8,
+       "costUsd": 0.4483072,
+       "seconds": 46.7,
+       "turns": 10,
+       "ranAt": "2026-12-11T14:47:58+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    },
+    "truth": 2,
+    "feasibleInGraph": true,
+    "flat": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "I found no route with 2 legs, so the shortest takes **4 legs and 23 minutes of walking**:\n\n1. Start at **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756). It runs 2026-10-21 to 2027-02-21 and is open until 21:00 on Fridays.\n2. Walk **4 min** to **주식회사 유림면** (licensed 1973-12-10).\n3. Walk **3 min** to **2026 문화가 흐르는 서울광장** (seoul-157652). It runs 2026-05-06 to 2026-12-31, 18:00–19:30. Its schedule names no weekdays, so it counts as every day, Friday included.\n4. Walk **6 min** to **남포면옥** (licensed 1968-07-06).\n5. Walk **10 min** to **2026 광화문마켓** (seoul-159960). It opens today, 2026-12-11, and runs until 23:00 on Fridays.\n\n**Why there's no 2-leg route:** 라칸티나 (licensed 1986) is 604 m (9 min) from the museum but about 700.5 m from the market, which rounds up to 11 minutes. That puts it just outside the limit. No other old-enough restaurant is within 700 m of both.\n\n**Limits close to the edge:** The 남포면옥 → market leg is 699 m, just under the 10-minute limit. 대원집 (licensed 1969) would also work for that leg, at 691 m (10 min).\n\n**Alternative middle stop:** You could swap the plaza concert for 2026 서울빛초롱축제 (seoul-159958), but that route totals 28 minutes.\n\n**Sources:** All events come from Seoul Open Data OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04. Both restaurants come from the localdata licence file, retrieved 2026-09-12.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"nampo-myeonok-euljiro\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 남포면옥 are not in the data (check https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000)\", \"Whether 2026 문화가 흐르는 서울광장 actually runs on Friday 2026-12-11: its schedule '18:00 ~ 19:30' names no weekday and the listing was retrieved 2026-11-04 (check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\", \"The 남포면옥 to 2026 광화문마켓 leg is about 699 m, right at the 10-minute limit; 라칸티나 to the market is about 700.5 m (11 min), so the 2-leg route fails by under 1 m\"]}\n```",
+     "runs": [
+      {
+       "answerText": "I found no route with 2 legs, so the shortest takes **4 legs and 23 minutes of walking**:\n\n1. Start at **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756). It runs 2026-10-21 to 2027-02-21 and is open until 21:00 on Fridays.\n2. Walk **4 min** to **주식회사 유림면** (licensed 1973-12-10).\n3. Walk **3 min** to **2026 문화가 흐르는 서울광장** (seoul-157652). It runs 2026-05-06 to 2026-12-31, 18:00–19:30. Its schedule names no weekdays, so it counts as every day, Friday included.\n4. Walk **6 min** to **남포면옥** (licensed 1968-07-06).\n5. Walk **10 min** to **2026 광화문마켓** (seoul-159960). It opens today, 2026-12-11, and runs until 23:00 on Fridays.\n\n**Why there's no 2-leg route:** 라칸티나 (licensed 1986) is 604 m (9 min) from the museum but about 700.5 m from the market, which rounds up to 11 minutes. That puts it just outside the limit. No other old-enough restaurant is within 700 m of both.\n\n**Limits close to the edge:** The 남포면옥 → market leg is 699 m, just under the 10-minute limit. 대원집 (licensed 1969) would also work for that leg, at 691 m (10 min).\n\n**Alternative middle stop:** You could swap the plaza concert for 2026 서울빛초롱축제 (seoul-159958), but that route totals 28 minutes.\n\n**Sources:** All events come from Seoul Open Data OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04. Both restaurants come from the localdata licence file, retrieved 2026-09-12.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"nampo-myeonok-euljiro\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 남포면옥 are not in the data (check https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000)\", \"Whether 2026 문화가 흐르는 서울광장 actually runs on Friday 2026-12-11: its schedule '18:00 ~ 19:30' names no weekday and the listing was retrieved 2026-11-04 (check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\", \"The 남포면옥 to 2026 광화문마켓 leg is about 699 m, right at the 10-minute limit; 라칸티나 to the market is about 700.5 m (11 min), so the 2-leg route fails by under 1 m\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159756",
+         "yurim-myeon-namdaemun",
+         "seoul-157652",
+         "nampo-myeonok-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": 2,
+       "feasibleInGraph": true,
+       "toolCalls": 4,
+       "costUsd": 0.8204908,
+       "seconds": 71.9,
+       "turns": 5,
+       "ranAt": "2026-12-11T14:46:43+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "I found a route with **4 legs**. A 2-leg route doesn't work: no restaurant licensed 30 or more years ago is within 10 minutes of both the museum and the market.\n\n**Route (Friday 2026-12-11):**\n1. **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756). It runs 2026-10-21 to 2027-02-21 and is open Friday 10:00–21:00. Walk **4 min** to:\n2. **주식회사 유림면** (yurim-myeon-namdaemun), licensed 1973-12-10. Walk **3 min** to:\n3. **2026 문화가 흐르는 서울광장** (seoul-157652) at 서울광장. It runs 2026-05-06 to 2026-12-31, 18:00–19:30. The schedule names no weekday, so it counts for every day, including Friday evening. Walk **6 min** to:\n4. **대원집** (daewonjip-euljiro), licensed 1969-06-24. Walk **10 min** to:\n5. **2026 광화문마켓** (seoul-159960). It runs 2026-12-11 to 2027-01-10 and is open Friday 17:30–23:00.\n\n**Alternative:** 남포면옥 (licensed 1968-07-06) works in place of 대원집, with 6 and 10 minutes' walk. But its last leg is about 699 m, right at the 10-minute limit, so 대원집 is the safer choice.\n\n**Closest miss for a 2-leg route:** 라칸티나 (licensed 1986-06-25) is 9 minutes from the museum but about 700.5 m from the market. That makes the walk 11 minutes, just outside your limit.\n\n**Sources:**\n- **Events:** https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)\n- **Restaurants:** https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)\n\n**Not in the data:** restaurant opening hours, and whether a 서울광장 programme actually takes place that evening. Check the official event pages for those.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"nampo-myeonok-euljiro\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [4, 3, 6, 10]}], \"unknown\": [\"Opening hours of 주식회사 유림면, 대원집 and 남포면옥 on 2026-12-11 (not in the data; check https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000)\", \"Whether a 2026 문화가 흐르는 서울광장 programme actually takes place on the evening of 2026-12-11 (check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159756",
+         "yurim-myeon-namdaemun",
+         "seoul-157652",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ],
+        [
+         "seoul-159756",
+         "yurim-myeon-namdaemun",
+         "seoul-157652",
+         "nampo-myeonok-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": 2,
+       "feasibleInGraph": true,
+       "toolCalls": 4,
+       "costUsd": 0.822552,
+       "seconds": 69.7,
+       "turns": 5,
+       "ranAt": "2026-12-11T14:48:21+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    }
+   },
+   {
+    "id": "b12",
+    "questionEn": "From the 2026 Seoul Lantern Festival (2026 서울빛초롱축제), which other events still on that evening (their own schedule lists that weekday until after 18:00) can I reach in exactly one leg: a walk of 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less from that restaurant to the other event? List every such event, each with one restaurant that connects them and both walking times, and a source for every stop.",
+    "kind": "reach",
+    "graph": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "Three other events still on Friday evening, 2026-12-11, can be reached from the **2026 Seoul Lantern Festival (2026 서울빛초롱축제, `seoul-159958`, Cheonggyecheon)**. Its own schedule lists Friday 18:00–23:00. Each event has one restaurant licensed on or before 1996-12-11 with both walks at 10 minutes or less. Where more than one restaurant worked, I picked the one with the shortest total walk.\n\n1. **2026 문화가 흐르는 서울광장** (\"2026 Culture Flows at Seoul Plaza\", machine-translated): Friday 18:00–19:30. Route: Lantern Festival → **라칸티나** (La Cantina, machine-translated; licensed 1986-06-25), 6 min / 374 m → event, 4 min / 228 m.\n2. **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (\"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\", machine-translated): Friday until 21:00. Route: Lantern Festival → **주식회사 유림면** (Yurim Myeon, machine-translated; licensed 1973-12-10), 8 min / 554 m → event, 4 min / 213 m.\n3. **2026 광화문마켓** (\"2026 Gwanghwamun Market\", machine-translated): Friday 17:30–23:00. Route: Lantern Festival → **대원집** (Daewonjip, machine-translated; licensed 1969-06-24), 6 min / 405 m → event, 10 min / 691 m. 남포면옥 (licensed 1968-07-06) also works, at 6 + 10 min.\n\n**Sources:**\n- **Events:** the Seoul Open Data listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n- **Restaurants:** the LOCALDATA restaurant licence records (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12.\n\n**Limits:**\n- Walking times are rough estimates from straight-line distance (70 m per minute), not route distances.\n- The graph has no restaurant opening hours, so I can't confirm these restaurants are open that evening.\n- Event hours come from the listing's free text. Check each event's official page, e.g. https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008 (swap in the other event numbers).\n\n```json\n{\"chains\": [\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [6, 4]},\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [8, 4]},\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [6, 10]}\n],\n\"unknown\": [\n  \"Opening hours of 라칸티나, 주식회사 유림면 and 대원집 on 2026-12-11 (not in the graph; licence records only)\",\n  \"Actual walking route times (walkMinutes are straight-line estimates at 70 m/min)\",\n  \"Whether the event schedules changed after the listing was retrieved on 2026-11-04 (check each event's officialUrl)\"\n]}\n```",
+     "runs": [
+      {
+       "answerText": "Three other events still on Friday evening, 2026-12-11, can be reached from the **2026 Seoul Lantern Festival (2026 서울빛초롱축제, `seoul-159958`, Cheonggyecheon)**. Its own schedule lists Friday 18:00–23:00. Each event has one restaurant licensed on or before 1996-12-11 with both walks at 10 minutes or less. Where more than one restaurant worked, I picked the one with the shortest total walk.\n\n1. **2026 문화가 흐르는 서울광장** (\"2026 Culture Flows at Seoul Plaza\", machine-translated): Friday 18:00–19:30. Route: Lantern Festival → **라칸티나** (La Cantina, machine-translated; licensed 1986-06-25), 6 min / 374 m → event, 4 min / 228 m.\n2. **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (\"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\", machine-translated): Friday until 21:00. Route: Lantern Festival → **주식회사 유림면** (Yurim Myeon, machine-translated; licensed 1973-12-10), 8 min / 554 m → event, 4 min / 213 m.\n3. **2026 광화문마켓** (\"2026 Gwanghwamun Market\", machine-translated): Friday 17:30–23:00. Route: Lantern Festival → **대원집** (Daewonjip, machine-translated; licensed 1969-06-24), 6 min / 405 m → event, 10 min / 691 m. 남포면옥 (licensed 1968-07-06) also works, at 6 + 10 min.\n\n**Sources:**\n- **Events:** the Seoul Open Data listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n- **Restaurants:** the LOCALDATA restaurant licence records (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12.\n\n**Limits:**\n- Walking times are rough estimates from straight-line distance (70 m per minute), not route distances.\n- The graph has no restaurant opening hours, so I can't confirm these restaurants are open that evening.\n- Event hours come from the listing's free text. Check each event's official page, e.g. https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008 (swap in the other event numbers).\n\n```json\n{\"chains\": [\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [6, 4]},\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [8, 4]},\n  {\"hops\": [\n    {\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"},\n    {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"},\n    {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}],\n   \"walkMinutes\": [6, 10]}\n],\n\"unknown\": [\n  \"Opening hours of 라칸티나, 주식회사 유림면 and 대원집 on 2026-12-11 (not in the graph; licence records only)\",\n  \"Actual walking route times (walkMinutes are straight-line estimates at 70 m/min)\",\n  \"Whether the event schedules changed after the listing was retrieved on 2026-11-04 (check each event's officialUrl)\"\n]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159958",
+         "la-cantina-euljiro",
+         "seoul-157652"
+        ],
+        [
+         "seoul-159958",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-159958",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        "seoul-157652",
+        "seoul-159756",
+        "seoul-159960"
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 5,
+       "costUsd": 0.39433300000000004,
+       "seconds": 37.7,
+       "turns": 7,
+       "ranAt": "2026-12-11T14:46:09+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "Three events fit tonight (Friday 2026-12-11). Each can be reached from the 2026 Seoul Lantern Festival (2026 서울빛초롱축제, `seoul-159958`, listed Fri 18:00–23:00) by walking 10 minutes or less to a restaurant licensed on or before 1996-12-11, then 10 minutes or less to the event:\n\n- **2026 문화가 흐르는 서울광장** (\"2026 Culture Flows at Seoul Plaza\", machine-translated): on until 19:30. Walk 6 min (374 m) to 라칸티나 (La Cantina, licensed 1986-06-25), then 4 min (228 m).\n- **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (\"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\", machine-translated): Friday 10:00–21:00. Walk 8 min (554 m) to 주식회사 유림면 (Yurim Myeon, licensed 1973-12-10), then 4 min (213 m).\n- **2026 광화문마켓** (\"2026 Gwanghwamun Market\", machine-translated): Friday 17:30–23:00. Walk 6 min (405 m) to 대원집 (Daewonjip, licensed 1969-06-24), then 10 min (691 m). The second walk is right at the limit.\n\nEvent facts come from the Seoul Open Data listing OA-23041, retrieved 2026-11-04. Restaurant licence dates come from the LOCALDATA general-restaurant file, retrieved 2026-09-12.\n\nWalking times are rough estimates (70 m per minute of straight-line distance), not measured routes. The graph has no opening hours for the restaurants, so it can't say whether they are open tonight. Check event details on each event's official page, e.g. https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010. The 서울광장 event's schedule (18:00–19:30) is the same every day it lists, with no particular date given.\n\n```json\n{\"chains\": [\n{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 4]},\n{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [8, 4]},\n{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 10]}\n],\n\"unknown\": [\"Restaurant opening hours tonight (not in the graph)\", \"Actual walking-route times (walkMinutes are straight-line estimates at 70 m/min)\", \"Which specific dates 2026 문화가 흐르는 서울광장 runs on (its schedule only gives 18:00~19:30)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159958",
+         "la-cantina-euljiro",
+         "seoul-157652"
+        ],
+        [
+         "seoul-159958",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-159958",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        "seoul-157652",
+        "seoul-159756",
+        "seoul-159960"
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 4,
+       "costUsd": 0.32899579999999995,
+       "seconds": 37.0,
+       "turns": 6,
+       "ranAt": "2026-12-11T14:47:48+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    },
+    "truth": [
+     "seoul-157652",
+     "seoul-159756",
+     "seoul-159960"
+    ],
+    "feasibleInGraph": true,
+    "flat": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "Three other events are on this Friday evening and can each be reached from the 2026 서울빛초롱축제 in one leg: a walk of 10 minutes or less to a restaurant licensed by 1996‑12‑11, then 10 minutes or less to the event.\n\n1. **2026 문화가 흐르는 서울광장** (seoul-157652): walk to **라칸티나** (licensed 1986‑06‑25) in 6 minutes, then 4 minutes to Seoul Plaza. The event runs 2026‑05‑06 to 2026‑12‑31 at 18:00–19:30, and its schedule names no weekdays, so it counts as every day.\n2. **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756): walk to **주식회사 유림면** (licensed 1973‑12‑10) in 8 minutes, then 4 minutes to the museum. The event runs 2026‑10‑21 to 2027‑02‑21 and is open Fridays 10:00–21:00.\n3. **2026 광화문마켓** (seoul-159960): walk to **대원집** (licensed 1969‑06‑24) in 6 minutes, then 10 minutes to the market. The market runs 2026‑12‑11 to 2027‑01‑10 and is open Fridays and Saturdays 17:30–23:00. The second walk is about 691 m, which is just inside the 700 m (10‑minute) limit.\n\nWalking times are straight‑line distance at 70 m per minute, rounded up. All event facts come from Seoul Open Data OA‑23041 (retrieved 2026‑11‑04). The restaurant licence dates come from the Jung‑gu LOCALDATA restaurant licence file (retrieved 2026‑09‑12).\n\nNo other Friday‑evening event nearby fits. The 서울광장 스케이트장 doesn't start until 12‑18. The two other Jung‑gu/Jongno events nearby (태화관 and 다시, 아리랑) close at 18:00. The 서울공예박물관 exhibitions are too far from every qualifying restaurant.\n\nThe files don't include restaurant opening hours, so it's unknown whether these restaurants are open on Friday evening. Check each restaurant's source URL.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [8, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 10]}], \"unknown\": [\"Whether 라칸티나, 주식회사 유림면 and 대원집 are open on Friday evening 2026-12-11 (opening hours are not in the data)\"]}\n```",
+     "runs": [
+      {
+       "answerText": "Three other events are on this Friday evening and can each be reached from the 2026 서울빛초롱축제 in one leg: a walk of 10 minutes or less to a restaurant licensed by 1996‑12‑11, then 10 minutes or less to the event.\n\n1. **2026 문화가 흐르는 서울광장** (seoul-157652): walk to **라칸티나** (licensed 1986‑06‑25) in 6 minutes, then 4 minutes to Seoul Plaza. The event runs 2026‑05‑06 to 2026‑12‑31 at 18:00–19:30, and its schedule names no weekdays, so it counts as every day.\n2. **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756): walk to **주식회사 유림면** (licensed 1973‑12‑10) in 8 minutes, then 4 minutes to the museum. The event runs 2026‑10‑21 to 2027‑02‑21 and is open Fridays 10:00–21:00.\n3. **2026 광화문마켓** (seoul-159960): walk to **대원집** (licensed 1969‑06‑24) in 6 minutes, then 10 minutes to the market. The market runs 2026‑12‑11 to 2027‑01‑10 and is open Fridays and Saturdays 17:30–23:00. The second walk is about 691 m, which is just inside the 700 m (10‑minute) limit.\n\nWalking times are straight‑line distance at 70 m per minute, rounded up. All event facts come from Seoul Open Data OA‑23041 (retrieved 2026‑11‑04). The restaurant licence dates come from the Jung‑gu LOCALDATA restaurant licence file (retrieved 2026‑09‑12).\n\nNo other Friday‑evening event nearby fits. The 서울광장 스케이트장 doesn't start until 12‑18. The two other Jung‑gu/Jongno events nearby (태화관 and 다시, 아리랑) close at 18:00. The 서울공예박물관 exhibitions are too far from every qualifying restaurant.\n\nThe files don't include restaurant opening hours, so it's unknown whether these restaurants are open on Friday evening. Check each restaurant's source URL.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [8, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 10]}], \"unknown\": [\"Whether 라칸티나, 주식회사 유림면 and 대원집 are open on Friday evening 2026-12-11 (opening hours are not in the data)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159958",
+         "la-cantina-euljiro",
+         "seoul-157652"
+        ],
+        [
+         "seoul-159958",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-159958",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        "seoul-157652",
+        "seoul-159756",
+        "seoul-159960"
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 4,
+       "costUsd": 0.6704662,
+       "seconds": 59.7,
+       "turns": 5,
+       "ranAt": "2026-12-11T14:46:31+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "I found three events that fit. They are 문화가 흐르는 서울광장, the 서울시립미술관 서소문본관 exhibition 린 허쉬만 리슨: 나의 [나]들, and 2026 광화문마켓. Each is on that Friday evening after 18:00 and connects to the festival through a restaurant licensed before 1996-12-11, with both walks 10 minutes or less.\n\n- **2026 문화가 흐르는 서울광장 (seoul-157652):** the schedule is \"18:00 ~ 19:30\" and names no weekday, so it counts as every day. Walk 6 minutes to 라칸티나 (licensed 1986-06-25), then 4 minutes to the event. 주식회사 유림면 also works, at 8 and 3 minutes.\n- **린 허쉬만 리슨: 나의 [나]들 (seoul-159756):** open Friday 10:00~21:00. Walk 8 minutes to 주식회사 유림면 (licensed 1973-12-10), then 4 minutes to the event.\n- **2026 광화문마켓 (seoul-159960):** open Friday 17:30~23:00. Walk 6 minutes to 대원집 (licensed 1969-06-24), then 10 minutes to the event. That second walk is about 691 m against a 700 m limit, so it only just fits. Via 라칸티나 it would be 11 minutes, which is outside the limit.\n\nThe three events and the festival come from the Seoul Open Data listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). The restaurants and their licence dates come from the Jung-gu localdata licence file (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12).\n\nThe 서울공예박물관 exhibitions are also open Friday until 21:00, but they are about 1 km from every qualifying restaurant, so they don't fit. The data has no restaurant opening hours, so you can't tell from it whether these restaurants are open that evening.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"la-cantina-euljiro\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [8, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-159958\", \"nameKo\": \"2026 서울빛초롱축제\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"daewonjip-euljiro\", \"nameKo\": \"대원집\", \"licensedSince\": \"1969-06-24\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159960\", \"nameKo\": \"2026 광화문마켓\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [6, 10]}], \"unknown\": [\"Opening hours of 라칸티나, 주식회사 유림면 and 대원집 on the evening of 2026-12-11 (not in the data; check https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000)\", \"Whether 2026 문화가 흐르는 서울광장 actually holds a performance on 2026-12-11 (its schedule names no weekdays; check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008)\", \"Exact Friday hours of 린 허쉬만 리슨: 나의 [나]들 beyond the listed 10:00~21:00 (the listing says to check the homepage: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009)\", \"Whether any event's schedule changed after the 2026-11-04 snapshot\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-159958",
+         "la-cantina-euljiro",
+         "seoul-157652"
+        ],
+        [
+         "seoul-159958",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-159958",
+         "daewonjip-euljiro",
+         "seoul-159960"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        "seoul-157652",
+        "seoul-159756",
+        "seoul-159960"
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 5,
+       "costUsd": 0.8445541999999999,
+       "seconds": 70.9,
+       "turns": 6,
+       "ranAt": "2026-12-11T14:48:22+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    }
+   },
+   {
+    "id": "b13",
+    "questionEn": "Which two different events, both on that day (the weekday listed in their own schedules) and held in the same district (gu), share a restaurant licensed at least 30 years ago that is within a 5-minute walk of each of them? Name the two events and the restaurant as one chain (event, restaurant, event) with both walking times, and a source for every stop.",
+    "kind": "shared",
+    "graph": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "On Friday 2026-12-11 one pair of events fits, and they share two restaurants that meet the limits. The events are **2026 문화가 흐르는 서울광장** (seoul-157652; schedule \"18:00 ~ 19:30\" every day, runs 2026-05-06 to 2026-12-31) and **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756; schedule \"화-목 10:00~20:00 / 금 10:00~21:00\", so Friday is listed; runs 2026-10-21 to 2027-02-21). Both are in Jung-gu. Both event records come from the Seoul Open Data listing OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe closer restaurant is **주식회사 유림면** (Yurim Myeon, machine-translated), licensed 1973-12-10. It is about 3 min (186 m) from the Seoul Plaza event and about 4 min (213 m) from the museum. The other is **처가집** (Cheogajip, machine-translated), licensed 1972-11-30, about 5 min (344 m) and 5 min (339 m) away. Both restaurant records come from the Jung-gu restaurant licence data, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Walking times are rough estimates from straight-line distance at 70 m per minute.\n\nThe graph has no opening hours, menus or prices. It also can't confirm the restaurants are still open after 2026-09-12; check the licence source above. For event details, check the official event pages.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"restaurant opening hours on 2026-12-11\", \"whether the restaurants were still operating after the licence data was retrieved on 2026-09-12\", \"menus and prices\", \"actual walking routes (times are estimates from straight-line distance)\"]}\n```",
+     "runs": [
+      {
+       "answerText": "On Friday 2026-12-11 one pair of events fits, and they share two restaurants that meet the limits. The events are **2026 문화가 흐르는 서울광장** (seoul-157652; schedule \"18:00 ~ 19:30\" every day, runs 2026-05-06 to 2026-12-31) and **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (seoul-159756; schedule \"화-목 10:00~20:00 / 금 10:00~21:00\", so Friday is listed; runs 2026-10-21 to 2027-02-21). Both are in Jung-gu. Both event records come from the Seoul Open Data listing OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe closer restaurant is **주식회사 유림면** (Yurim Myeon, machine-translated), licensed 1973-12-10. It is about 3 min (186 m) from the Seoul Plaza event and about 4 min (213 m) from the museum. The other is **처가집** (Cheogajip, machine-translated), licensed 1972-11-30, about 5 min (344 m) and 5 min (339 m) away. Both restaurant records come from the Jung-gu restaurant licence data, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Walking times are rough estimates from straight-line distance at 70 m per minute.\n\nThe graph has no opening hours, menus or prices. It also can't confirm the restaurants are still open after 2026-09-12; check the licence source above. For event details, check the official event pages.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"restaurant opening hours on 2026-12-11\", \"whether the restaurants were still operating after the licence data was retrieved on 2026-09-12\", \"menus and prices\", \"actual walking routes (times are estimates from straight-line distance)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-157652",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-157652",
+         "cheogajip-namdaemun",
+         "seoul-159756"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        [
+         "seoul-157652",
+         "seoul-159756"
+        ]
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 3,
+       "costUsd": 0.316389,
+       "seconds": 30.2,
+       "turns": 5,
+       "ranAt": "2026-12-11T14:46:01+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "Only one pair of events fits: **2026 문화가 흐르는 서울광장** (`seoul-157652`) and **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들** (`seoul-159756`). Both are in Jung-gu (중구). On Friday 2026-12-11 both are running and list Friday in their schedules: \"18:00 ~ 19:30\" for the first, and \"금 10:00~21:00\" (Friday until 21:00) for the second.\n\nTwo restaurants licensed before 1996-12-11 are within a 5-minute walk of both:\n- **주식회사 유림면** (Yurim Myeon, machine-translated), licensed 1973-12-10. It is a 3-minute walk (186 m) from the Seoul Plaza event and a 4-minute walk (213 m) from the museum.\n- **처가집** (Cheogajip, machine-translated), licensed 1972-11-30. It is a 5-minute walk from each event (344 m and 339 m).\n\n**Sources:**\n- **Events:** the Seoul Open Data listing OA-23041 (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n- **Restaurants:** the restaurant licence data (localdata.go.kr, orgCode 3010000), retrieved 2026-09-12.\n\nWalking times are rough estimates from straight-line distance at 70 m per minute, not measured routes. The data has no opening hours for either restaurant, so I can't say whether they're open that evening.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"opening hours of 주식회사 유림면 and 처가집 on 2026-12-11\", \"actual walking routes and times (walkMinutes are rough straight-line estimates)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-157652",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-157652",
+         "cheogajip-namdaemun",
+         "seoul-159756"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        [
+         "seoul-157652",
+         "seoul-159756"
+        ]
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 2,
+       "costUsd": 0.2742394,
+       "seconds": 29.1,
+       "turns": 4,
+       "ranAt": "2026-12-11T14:47:40+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    },
+    "truth": [
+     [
+      "seoul-157652",
+      "seoul-159756"
+     ]
+    ],
+    "feasibleInGraph": true,
+    "flat": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "On Friday 2026-12-11, the two events are both in Jung-gu (중구), and there are two restaurants that fit. The closer one is **주식회사 유림면**.\n\n- **Events:** 2026 문화가 흐르는 서울광장 (`seoul-157652`) runs 2026-05-06 to 2026-12-31 at 18:00–19:30. Its schedule names no weekdays, so under the data's rules it counts as every day. [서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들 (`seoul-159756`) runs 2026-10-21 to 2027-02-21, and its schedule lists Friday, 10:00–21:00. Both come from https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04).\n- **Main chain:** 서울광장 concert → 3 min → 주식회사 유림면 (`yurim-myeon-namdaemun`, licensed 1973-12-10, 53 years) → 4 min → 서소문본관 exhibition. That is about 185 m and 213 m in a straight line.\n- **Second chain:** 처가집 (`cheogajip-namdaemun`, licensed 1972-11-30, 54 years) is also within 5 minutes of both events, at 5 min each (about 344 m and 338 m).\n- **Restaurant source:** both restaurants come from https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n- **No other fits:** in the other Jung-gu and Mapo-gu pairs, no restaurant at least 30 years old is within 5 minutes of both events.\n\nWalking times are straight-line distance at 70 m per minute, rounded up. The files don't have the restaurants' opening hours, so check whether they're open that evening. It's also not confirmed that the 서울광장 concert actually runs that day: the listing is a 2026-11-04 snapshot and names no weekdays. Check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 처가집 on 2026-12-11 (not in data)\", \"Whether the 서울광장 concert (seoul-157652) actually runs on 2026-12-11: its schedule names no weekdays and the listing is a 2026-11-04 snapshot; check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"]}\n```",
+     "runs": [
+      {
+       "answerText": "On Friday 2026-12-11, the two events are both in Jung-gu (중구), and there are two restaurants that fit. The closer one is **주식회사 유림면**.\n\n- **Events:** 2026 문화가 흐르는 서울광장 (`seoul-157652`) runs 2026-05-06 to 2026-12-31 at 18:00–19:30. Its schedule names no weekdays, so under the data's rules it counts as every day. [서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들 (`seoul-159756`) runs 2026-10-21 to 2027-02-21, and its schedule lists Friday, 10:00–21:00. Both come from https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04).\n- **Main chain:** 서울광장 concert → 3 min → 주식회사 유림면 (`yurim-myeon-namdaemun`, licensed 1973-12-10, 53 years) → 4 min → 서소문본관 exhibition. That is about 185 m and 213 m in a straight line.\n- **Second chain:** 처가집 (`cheogajip-namdaemun`, licensed 1972-11-30, 54 years) is also within 5 minutes of both events, at 5 min each (about 344 m and 338 m).\n- **Restaurant source:** both restaurants come from https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n- **No other fits:** in the other Jung-gu and Mapo-gu pairs, no restaurant at least 30 years old is within 5 minutes of both events.\n\nWalking times are straight-line distance at 70 m per minute, rounded up. The files don't have the restaurants' opening hours, so check whether they're open that evening. It's also not confirmed that the 서울광장 concert actually runs that day: the listing is a 2026-11-04 snapshot and names no weekdays. Check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008.\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 처가집 on 2026-12-11 (not in data)\", \"Whether the 서울광장 concert (seoul-157652) actually runs on 2026-12-11: its schedule names no weekdays and the listing is a 2026-11-04 snapshot; check https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-157652",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-157652",
+         "cheogajip-namdaemun",
+         "seoul-159756"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        [
+         "seoul-157652",
+         "seoul-159756"
+        ]
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 4,
+       "costUsd": 0.609826,
+       "seconds": 48.6,
+       "turns": 5,
+       "ranAt": "2026-12-11T14:46:20+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "I found the answer by working out the walking distances from the coordinates in the files. The two events are both in Jung-gu (중구), and two restaurants fit. 주식회사 유림면 is the closest.\n\n**Main chain:**\n- **Event 1:** 2026 문화가 흐르는 서울광장 (`seoul-157652`). It runs 2026-05-06 to 2026-12-31 at 18:00–19:30, and its schedule names no weekdays, so it counts as every day, including Friday.\n- **Walk 1:** about 185 m, so **3 min**.\n- **Restaurant:** 주식회사 유림면 (`yurim-myeon-namdaemun`), licensed **1973-12-10**. That is 53 years in business, well over 30.\n- **Walk 2:** about 213 m, so **4 min**.\n- **Event 2:** [서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들 (`seoul-159756`). It runs 2026-10-21 to 2027-02-21, and its schedule lists 금 (Friday) 10:00–21:00.\n\n**Second chain:** 처가집 (`cheogajip-namdaemun`, licensed 1972-11-30) also links the same two events, at 5 min each way. Both walks are just under the 350 m limit (about 344 m and 338 m).\n\nNo other district has two events on that day near one shared restaurant this old. The two Jongno-gu events that start that day, 서울빛초롱축제 and 광화문마켓, have no restaurant within 5 minutes of both.\n\n**Sources:**\n- Events: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)\n- Restaurants: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)\n\nThe files don't include the restaurants' opening hours. Check the restaurant source URL above for those. The museum's schedule says detailed hours are on its homepage, so confirm them at its official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\n\n```json\n{\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"yurim-myeon-namdaemun\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [3, 4]}, {\"hops\": [{\"type\": \"event\", \"id\": \"seoul-157652\", \"nameKo\": \"2026 문화가 흐르는 서울광장\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}, {\"type\": \"restaurant\", \"id\": \"cheogajip-namdaemun\", \"nameKo\": \"처가집\", \"licensedSince\": \"1972-11-30\", \"sourceUrl\": \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"}, {\"type\": \"event\", \"id\": \"seoul-159756\", \"nameKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"sourceUrl\": \"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\"}], \"walkMinutes\": [5, 5]}], \"unknown\": [\"Opening hours of 주식회사 유림면 and 처가집 (not in the data)\", \"Detailed museum hours for seoul-159756 beyond the listed 금 10:00~21:00 (schedule refers to the homepage)\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [
+        [
+         "seoul-157652",
+         "yurim-myeon-namdaemun",
+         "seoul-159756"
+        ],
+        [
+         "seoul-157652",
+         "cheogajip-namdaemun",
+         "seoul-159756"
+        ]
+       ],
+       "problems": [],
+       "truth": [
+        [
+         "seoul-157652",
+         "seoul-159756"
+        ]
+       ],
+       "feasibleInGraph": true,
+       "toolCalls": 5,
+       "costUsd": 0.530969,
+       "seconds": 60.2,
+       "turns": 6,
+       "ranAt": "2026-12-11T14:48:12+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    }
+   },
+   {
+    "id": "b14",
+    "questionEn": "Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.",
+    "kind": "reach",
+    "graph": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "No route fits: the graph has no long-running restaurant within a 10-minute walk of the starting event.\n\n- **The starting event, [DDP] Dream in Light (`seoul-156491`), is on tonight.** It runs 2026-01-09 to 2026-12-31, and its schedule says \"18:00 ~ 22:00, 매 정각마다\" (18:00 to 22:00, every hour on the hour), so it is on this Friday evening. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\n- **The first walk already fails.** Only four restaurants are within the graph's 1,000 m nearby range, and all are 13–14 minutes away, so they are outside your limit:\n  - 오장동흥남집 (`ojangdongheungnamjip-euljiro`, licensed 1968): 882 m, about 13 min\n  - 은주식당 (`eunjusikdang-euljiro`, licensed 1990): 897 m, about 13 min\n  - 오장갈비 (`ojanggalbi-euljiro`, licensed 1967): 912 m, about 14 min\n  - 함흥냉면 (`ojang-dong-hamheung-naengmyeon-euljiro`, licensed 1975): 935 m, about 14 min\n\n  No old restaurant is left out for lacking a location, so nothing closer is missing from the list.\n- **The second walk would fail too.** From these restaurants, the only event within 10 minutes that is still running on 2026-12-11 is none: the 10-minute ones ended in November. The one event still on that evening is the Wayne Thiebaud exhibition (until 20:00), 13–14 minutes away.\n\n```json\n{\"chains\": [], \"unknown\": [\"No restaurant licensed on or before 1996-12-11 is within a 10-minute walk of [DDP] Dream in Light (seoul-156491); the nearest is 오장동흥남집 at 882 m, about 13 min, outside the limit\", \"Walk times are straight-line estimates (70 m per minute), not measured walking routes\", \"retrievedOn date of the event's source was not queried; the Seoul events listing is documented as retrieved 2026-11-04\"]}\n```",
+     "runs": [
+      {
+       "answerText": "No route fits: the graph has no long-running restaurant within a 10-minute walk of the starting event.\n\n- **The starting event, [DDP] Dream in Light (`seoul-156491`), is on tonight.** It runs 2026-01-09 to 2026-12-31, and its schedule says \"18:00 ~ 22:00, 매 정각마다\" (18:00 to 22:00, every hour on the hour), so it is on this Friday evening. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\n- **The first walk already fails.** Only four restaurants are within the graph's 1,000 m nearby range, and all are 13–14 minutes away, so they are outside your limit:\n  - 오장동흥남집 (`ojangdongheungnamjip-euljiro`, licensed 1968): 882 m, about 13 min\n  - 은주식당 (`eunjusikdang-euljiro`, licensed 1990): 897 m, about 13 min\n  - 오장갈비 (`ojanggalbi-euljiro`, licensed 1967): 912 m, about 14 min\n  - 함흥냉면 (`ojang-dong-hamheung-naengmyeon-euljiro`, licensed 1975): 935 m, about 14 min\n\n  No old restaurant is left out for lacking a location, so nothing closer is missing from the list.\n- **The second walk would fail too.** From these restaurants, the only event within 10 minutes that is still running on 2026-12-11 is none: the 10-minute ones ended in November. The one event still on that evening is the Wayne Thiebaud exhibition (until 20:00), 13–14 minutes away.\n\n```json\n{\"chains\": [], \"unknown\": [\"No restaurant licensed on or before 1996-12-11 is within a 10-minute walk of [DDP] Dream in Light (seoul-156491); the nearest is 오장동흥남집 at 882 m, about 13 min, outside the limit\", \"Walk times are straight-line estimates (70 m per minute), not measured walking routes\", \"retrievedOn date of the event's source was not queried; the Seoul events listing is documented as retrieved 2026-11-04\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [],
+       "problems": [],
+       "truth": [],
+       "feasibleInGraph": false,
+       "toolCalls": 4,
+       "costUsd": 0.3812904,
+       "seconds": 25.1,
+       "turns": 6,
+       "ranAt": "2026-12-11T14:45:56+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "No route fits, because the first walk is already too long. The starting event, [DDP] Dream in Light (id `seoul-156491`, source https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04), is on tonight until 22:00. The graph has no restaurant of any licence year within a 10-minute walk of it. The closest is 오장동흥남집 (Ojangdong Heungnamjip, `ojangdongheungnamjip-euljiro`, licensed 1968-03-02). It is 882 m away in a straight line, about 13 minutes on the graph's rough walking estimate, so it is outside your limit. Its source is https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12). The next three closest, 은주식당, 오장갈비 and 함흥냉면, are 13–14 minutes away and also outside the limit. I didn't check the second leg because no route gets past the first stop. Walking times are straight-line estimates at 70 m per minute, not real routes.\n\n```json\n{\"chains\": [], \"unknown\": [\"No restaurant in the graph is within a 10-minute walk of [DDP] Dream in Light (seoul-156491); the nearest, 오장동흥남집 (ojangdongheungnamjip-euljiro, licensed 1968-03-02), is 882 m / about 13 min, outside the limit\", \"Actual walking routes and times: the graph has only straight-line distances and a rough 70 m/min estimate\"]}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [],
+       "problems": [],
+       "truth": [],
+       "feasibleInGraph": false,
+       "toolCalls": 7,
+       "costUsd": 0.354061,
+       "seconds": 31.1,
+       "turns": 9,
+       "ranAt": "2026-12-11T14:47:42+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    },
+    "truth": [],
+    "feasibleInGraph": false,
+    "flat": {
+     "score": 1.0,
+     "nRuns": 2,
+     "checks": {
+      "hopsReal": 2,
+      "legsOk": 2,
+      "everyHopSourced": 2,
+      "answerCorrect": 2
+     },
+     "answerText": "I found no route that fits. **[DDP] Dream in Light** (`seoul-156491`) is on today, Friday 2026-12-11. It runs 2026-01-09 to 2026-12-31, and its schedule (\"18:00 ~ 22:00, 매 정각마다\") names no weekdays, so it counts as every day. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe problem is the first walk. No restaurant licensed on or before 1996-12-11 is within 10 minutes of DDP, which means 700 m in a straight line at 70 m per minute. The closest ones are all in Ojang-dong and Jugyo-dong, which are outside your limit:\n- 오장동흥남집 (licensed 1968-03-02): about 880 m, 13 minutes\n- 함흥냉면 (licensed 1975-02-24): about 900 m\n- 은주식당 (licensed 1990-07-25): about 900 m\n- 오장갈비 (licensed 1967-04-18): about 910 m\n\nTheir source is https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Every other old restaurant in the data is further west. Since the first walk fails, I didn't need to check a second event.\n\n```json\n{\"chains\": [], \"unknown\": []}\n```",
+     "runs": [
+      {
+       "answerText": "I found no route that fits. **[DDP] Dream in Light** (`seoul-156491`) is on today, Friday 2026-12-11. It runs 2026-01-09 to 2026-12-31, and its schedule (\"18:00 ~ 22:00, 매 정각마다\") names no weekdays, so it counts as every day. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe problem is the first walk. No restaurant licensed on or before 1996-12-11 is within 10 minutes of DDP, which means 700 m in a straight line at 70 m per minute. The closest ones are all in Ojang-dong and Jugyo-dong, which are outside your limit:\n- 오장동흥남집 (licensed 1968-03-02): about 880 m, 13 minutes\n- 함흥냉면 (licensed 1975-02-24): about 900 m\n- 은주식당 (licensed 1990-07-25): about 900 m\n- 오장갈비 (licensed 1967-04-18): about 910 m\n\nTheir source is https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Every other old restaurant in the data is further west. Since the first walk fails, I didn't need to check a second event.\n\n```json\n{\"chains\": [], \"unknown\": []}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [],
+       "problems": [],
+       "truth": [],
+       "feasibleInGraph": false,
+       "toolCalls": 2,
+       "costUsd": 0.288835,
+       "seconds": 17.5,
+       "turns": 3,
+       "ranAt": "2026-12-11T14:45:49+0900",
+       "model": "claude-opus-5-5"
+      },
+      {
+       "answerText": "I found no route that fits. The start is fine: [DDP] Dream in Light (`seoul-156491`) runs 2026-01-09 to 2026-12-31, and its schedule is \"18:00 ~ 22:00, 매 정각마다\". That names no weekdays, so it counts as on every day, including Friday 2026-12-11 (source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04). The problem is the first walk. No restaurant licensed on or before 1996-12-11 is within 10 minutes (700 m in a straight line) of the DDP coordinates (37.567357, 127.009780). The closest ones are both outside the limit: 오장동흥남집 (licensed 1968-03-02) is about 880 m away, a 13-minute walk, and 오장갈비 (licensed 1967-04-18) is about 910 m away, 14 minutes. Both come from https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12). Because the first walk already fails, I did not look for the second event.\n\n```json\n{\"chains\": [], \"unknown\": []}\n```",
+       "score": 1.0,
+       "checks": {
+        "hopsReal": true,
+        "legsOk": true,
+        "everyHopSourced": true,
+        "answerCorrect": true
+       },
+       "chains": [],
+       "problems": [],
+       "truth": [],
+       "feasibleInGraph": false,
+       "toolCalls": 2,
+       "costUsd": 0.28735160000000004,
+       "seconds": 17.9,
+       "turns": 3,
+       "ranAt": "2026-12-11T14:47:29+0900",
+       "model": "claude-opus-5-5"
+      }
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "graphAvg": 1.0,
+   "flatAvg": 1.0,
+   "n": 4,
+   "perArm": {
+    "graph": {
+     "avg": 1.0,
+     "nRuns": 8,
+     "passCounts": {
+      "hopsReal": 8,
+      "legsOk": 8,
+      "everyHopSourced": 8,
+      "answerCorrect": 8
+     },
+     "costUsd": 2.96,
+     "seconds": 280.5,
+     "turns": 56,
+     "costUsdPerAnswer": 0.371,
+     "secondsPerAnswer": 35.1,
+     "turnsPerAnswer": 7.0
+    },
+    "flat": {
+     "avg": 1.0,
+     "nRuns": 8,
+     "passCounts": {
+      "hopsReal": 8,
+      "legsOk": 8,
+      "everyHopSourced": 8,
+      "answerCorrect": 8
+     },
+     "costUsd": 4.88,
+     "seconds": 416.4,
+     "turns": 38,
+     "costUsdPerAnswer": 0.609,
+     "secondsPerAnswer": 52.1,
+     "turnsPerAnswer": 4.8
+    }
+   }
   }
  }
 }

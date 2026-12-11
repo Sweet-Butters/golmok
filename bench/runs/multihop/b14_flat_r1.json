@@ -1,0 +1,23 @@
+{
+ "id": "b14",
+ "arm": "flat",
+ "question": "Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.",
+ "prompt": "Today is 2026-12-11 (Friday). Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}, {\"type\": \"restaurant\", \"id\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD\", \"sourceUrl\": \"...\"}, {\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}], \"walkMinutes\": [4, 3]}], \"unknown\": [\"facts you could not confirm\"]}. A chain lists its stops in walking order, alternating event and restaurant, starting and ending with an event; walkMinutes has one number per walk between consecutive stops. Give the record id (as in the data) and the Korean name of every stop, and for every stop the URL of the source that record comes from. Use \"chains\": [] if nothing fits.",
+ "answerText": "I found no route that fits. **[DDP] Dream in Light** (`seoul-156491`) is on today, Friday 2026-12-11. It runs 2026-01-09 to 2026-12-31, and its schedule (\"18:00 ~ 22:00, 매 정각마다\") names no weekdays, so it counts as every day. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nThe problem is the first walk. No restaurant licensed on or before 1996-12-11 is within 10 minutes of DDP, which means 700 m in a straight line at 70 m per minute. The closest ones are all in Ojang-dong and Jugyo-dong, which are outside your limit:\n- 오장동흥남집 (licensed 1968-03-02): about 880 m, 13 minutes\n- 함흥냉면 (licensed 1975-02-24): about 900 m\n- 은주식당 (licensed 1990-07-25): about 900 m\n- 오장갈비 (licensed 1967-04-18): about 910 m\n\nTheir source is https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12. Every other old restaurant in the data is further west. Since the first walk fails, I didn't need to check a second event.\n\n```json\n{\"chains\": [], \"unknown\": []}\n```",
+ "toolCalls": [
+  {
+   "tool": "Grep",
+   "query": "Dream in Light|드림 인 라이트|DDP"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\places.csv"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 3,
+ "costUsd": 0.288835,
+ "seconds": 17.5,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T14:45:49+0900"
+}

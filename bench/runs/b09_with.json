@@ -3,33 +3,45 @@
  "arm": "with",
  "question": "On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). On 2026-12-11, what free festival or concert is on in central Seoul (Jongno-gu or Jung-gu), and which decades-old restaurant (30+ years) is within a 7-minute walk? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "The best match is **2026 서울빛초롱축제** (2026 Seoul Lantern Festival), a free festival along Cheonggyecheon from Cheonggye Plaza to Samilgyo Bridge in Jongno-gu. The graph's English label for it is \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo)\". It runs 2026-12-11 to 2027-01-31, so today is opening day. On Fridays it runs 18:00–23:00. The event facts come from Seoul Open Data Plaza (https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do), retrieved 2026-11-04.\n\nAbout 410 m away, roughly a 6-minute walk, is **남포면옥 (Nampomyeonok)**, a Korean restaurant at 서울특별시 중구 을지로3길 24. It has been licensed since 1968-07-06, which makes it 58 years old. Those facts come from LOCALDATA, Ministry of the Interior and Safety (https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000), retrieved 2026-09-12. 대원집 (Daewonjip, licensed 1969) is another option, also about a 6-minute walk away.\n\nTwo other free events are on today. 2026 광화문마켓 (Gwanghwamun Market) is a festival with no 30+ year restaurant within 7 minutes in the graph. 2026 문화가 흐르는 서울광장 is a concert series at Seoul Plaza, but its listing gives only a time (18:00–19:30) and a date range, so a performance today isn't confirmed.\n\nThe graph has no opening hours, menu, prices or reservation details for 남포면옥. Its licence record is from 2026-09-12, so I can't confirm it is still open today. Check the LOCALDATA URL above, and see the festival's official page for details: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae (Cheonggyegwangjang ~ Samilgyo) (kind: festival)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampomyeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"reservations / English menu\", \"whether the restaurant is still operating on 2026-12-11 (licence data retrieved 2026-09-12)\", \"festival programme details beyond dates, hours, venue and free entry\", \"whether the Seoul Plaza concert series has a performance on 2026-12-11\"]}\n```",
+ "answerText": "I recommend the **2026 Seoul Lantern Festival (2026 서울빛초롱축제)** on Cheonggyecheon (청계천) in Jongno-gu. It's free and starts today, 2026-12-11, running until 2027-01-31. The listing's schedule is \"(일~목) 18:00 ~ 22:00 / (금~토) 18:00 ~ 23:00\", so tonight (a Friday) it runs 18:00–23:00. The English title is machine-translated. The nearest 30+-year restaurant is **La Cantina (라칸티나)** (English name machine-translated): 374 m away in a straight line, about 6 minutes' walk. Its licence date is 1986-06-25, which makes it 40 years in business. Nampo Myeonok (남포면옥, licensed 1968) and Daewonjip (대원집, licensed 1969) are also about 6 minutes away. Cheonggyecheon is a long stream, so the distance is measured from the listing's single map point, not from wherever you enter the festival.\n\nThere's also a free concert series, **2026 Culture Flows at Seoul Plaza (2026 문화가 흐르는 서울광장)**, in Jung-gu, on 2026-05-06 – 2026-12-31 at 18:00–19:30. Yurim Myeon (주식회사 유림면, licensed 1973-12-10) is about 3 minutes' walk from it.\n\n**Sources:**\n- Event facts: Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). Official event page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\n- Restaurant facts: Jung-gu licence record, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)\n\nThe graph doesn't have opening hours, menus, prices or reservations for these restaurants. A licence date also doesn't prove the place is still open today.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"2026 Seoul Lantern Festival\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"Cheonggyecheon (청계천)\"}, \"restaurant\": {\"name\": \"La Cantina\", \"nameKo\": \"라칸티나\", \"licensedSince\": \"1986-06-25\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"reservations\", \"whether the restaurant is still operating today\", \"actual walking route time (the 6 minutes is estimated from a 374 m straight line from the listing's single map point)\"]}\n```",
  "toolCalls": [
   {
-   "tool": "get_schema",
-   "query": null
+   "tool": "read_cypher",
+   "query": "WITH date($date) AS day\nMATCH (e:Event)-[:IN_DISTRICT]->(d:District), (e)-[:OF_KIND]->(k:Kind)\nWHERE e.startDate <= day AND day <= e.endDate\n  AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\n  AND (d.name IN ['Jongno-gu','Jung-gu'] OR d.nameKo IN ['종로구','중구'])\nRETURN e.id, e.title, e.titleEn, k.name, k.nameKo, d.name, e.startDate, e.endDate, e.isFree, e.fee, e.schedule, e.latestTimeByDay, keys(e) AS ks\nLIMIT 50"
   },
   {
    "tool": "read_cypher",
-   "query": "WITH date('2026-12-11') AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE d.name IN ['Jongno-gu','Jung-gu'] AND e.startDate <= day AND day <= e.endDate\nOPTIONAL MATCH (e)-[:OF_KIND]->(k:Kind)\nRETURN e.id, e.nameKo, e.name, e.kind, k.name, e.free, e.startDate, e.endDate, v.nameKo, v.name, d.name LIMIT 100"
+   "query": "MATCH (e:Event)-[:IN_DISTRICT]->(d:District) MATCH (e)-[:OF_KIND]->(k:Kind) RETURN keys(e) AS ek, properties(d) AS d, properties(k) AS k LIMIT 3"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (e:Event)-[n:NEAR]->(r:Restaurant)\nWHERE e.id IN ['seoul-159960','seoul-159958','seoul-157652'] AND n.walkMin <= 7\nRETURN e.id, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, r.category, n.meters, n.walkMin ORDER BY e.id, n.meters LIMIT 50"
+   "query": "WITH date($date) AS day RETURN day, day.dayOfWeek AS dow, day.weekday AS wd LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (e:Event)-[s:SOURCED_FROM]->(src:Source)\nWHERE e.id IN ['seoul-159960','seoul-159958','seoul-157652']\nRETURN e.id, e.schedule, e.officialUrl, e.location, src.url, src.name, s.retrievedOn, s.fields LIMIT 20"
+   "query": "MATCH (e:Event)-[r]->(x) RETURN type(r) AS t, labels(x) AS l, count(*) AS n LIMIT 20"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (r:Restaurant)-[s:SOURCED_FROM]->(src:Source)\nWHERE r.id IN ['nampo-myeonok-euljiro','daewonjip-euljiro','la-cantina-euljiro','yurim-myeon-namdaemun']\nRETURN r.id, r.addressKo, r.lastCheckedOn, r.nameSource, src.url, src.name, s.retrievedOn, s.fields LIMIT 30"
+   "query": "MATCH (e:Event) RETURN properties(e) AS p LIMIT 1"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date($date) AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE e.startDate <= day AND day <= e.endDate\n  AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\nRETURN e.id, e.nameKo, e.nameEn, e.nameEnSource, e.kind, e.kindKo, e.free, d.name, d.nameKo, v.name, v.nameKo, e.startDate, e.endDate, e.schedule, e.latestTimeByDay\nLIMIT 50"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event)-[n:NEAR]->(r:Restaurant)\nWHERE e.id IN ['seoul-159960','seoul-159958','seoul-157652'] AND n.walkMin <= 7 AND r.yearsInBusiness >= 30\nOPTIONAL MATCH (r)-[sf:SOURCED_FROM]->(s:Source)\nRETURN e.id, r.name, r.nameKo, r.nameEnSource, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin, collect(s.url + ' | ' + toString(sf.retrievedOn) + ' | ' + toString(sf.fields)) AS src\nORDER BY n.meters LIMIT 30"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event)-[sf:SOURCED_FROM]->(s:Source)\nWHERE e.id IN ['seoul-159960','seoul-159958','seoul-157652']\nRETURN e.id, e.officialUrl, s.url, sf.retrievedOn, sf.fields LIMIT 10"
   }
  ],
  "model": "claude-opus-5-5",
- "numTurns": 7,
- "costUsd": 0.2986116,
- "seconds": 25.9,
+ "numTurns": 10,
+ "costUsd": 0.5001768,
+ "seconds": 33.5,
  "exitCode": 0,
- "ranAt": "2026-12-11T11:58:51+0900"
+ "ranAt": "2026-12-11T14:48:21+0900"
 }

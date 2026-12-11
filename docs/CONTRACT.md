@@ -205,6 +205,49 @@ Optional `summary.perArm` (efficiency, totals over all questions, from `bench/ru
 Each arm entry in `questions[]` also carries `turns`. Caveats to show with it: one run per question, the arms ran at
 different times, the with arm took more turns.
 
+Round 3 adds to each arm entry in `questions[]`: `ranAt` (ISO time of that run); and to `summary.perArm.<arm>`:
+`ranFrom`, `ranTo` (ISO times) and `notesVersion` (string: which agent notes that arm ran under). The with arm was
+re-run in round 3 under the current `AGENT_NOTES.md`; `bench.json` holds only the new run.
+
+### bench.json `multihop` (optional, round 3)
+A second, separate mini-bench: questions whose answer is one or more walking chains (event → restaurant → event,
+repeated). Two arms only, keyed **`graph`** and **`flat`** (not `with`/`flat`). Absent when it has not been run.
+```json
+"multihop": {
+  "date": "2026-12-11", "checks": ["hopsReal", "legsOk", "everyHopSourced", "answerCorrect"],
+  "arms": ["graph", "flat"],
+  "armNames": {"graph": "Graph (Golmok over MCP)", "flat": "Flat files (same data, Read/Grep)"},
+  "ranFrom": "2026-12-11T15:00:00+0900", "ranAt": "2026-12-11T15:20:00+0900", "models": ["claude-opus-5-5"],
+  "questions": [
+    {"id": "b11", "questionEn": "...", "kind": "route",          // route | reach | shared
+     "truth": 2,                                                  // route: fewest legs; reach: [eventId,...];
+                                                                  // shared: [[eventId, eventId], ...]; [] / null = nothing fits
+     "feasibleInGraph": true,
+     "graph": {"score": 1.0, "nRuns": 2, "checks": {"hopsReal": 2, "legsOk": 2, "everyHopSourced": 2, "answerCorrect": 2},
+               "answerText": "<first run's answer>",
+               "runs": [{"answerText": "...", "score": 1.0,
+                         "checks": {"hopsReal": true, "legsOk": true, "everyHopSourced": true, "answerCorrect": true},
+                         "chains": [["seoul-159756", "yurim-myeon-namdaemun", "seoul-157652", "daewonjip-euljiro", "seoul-159960"]],
+                         "problems": [], "truth": 2, "feasibleInGraph": true, "toolCalls": 7,
+                         "costUsd": 0.47, "seconds": 43.6, "turns": 9, "ranAt": "...", "model": "claude-opus-5-5"}]},
+     "flat": {...same shape...}}
+  ],
+  "summary": {"graphAvg": 1.0, "flatAvg": 1.0, "n": 4,
+              "perArm": {"graph": {"avg": 1.0, "nRuns": 8, "passCounts": {"hopsReal": 8, ...},
+                                   "costUsd": 3.1, "seconds": 270.0, "turns": 54,
+                                   "costUsdPerAnswer": 0.39, "secondsPerAnswer": 34.1, "turnsPerAnswer": 6.8},
+                         "flat": {...}}}
+}
+```
+In `questions[].<arm>`, `score` is the mean over runs and `checks` counts passing runs (integers, out of `nRuns`);
+inside `runs[]`, `checks` are booleans. `chains` are the stops the scorer matched, as source ids (prefix
+`Event:` / `Place:` to get `graph.json` node ids: even positions are events, odd positions restaurants).
+`problems` lists, in plain English, why a check failed (empty when all pass). Checks: `hopsReal` every stop is a real
+record and stops alternate event/restaurant; `legsOk` every walk is within the question's limit by the graph's
+`NEAR.walkMin` (stated minutes within 1), every restaurant is old enough, every event is on (that evening, where
+asked); `everyHopSourced` every stop cites a source URL of that record; `answerCorrect` the route has the fewest legs /
+all reachable events are listed / the pair is right / the agent declines when nothing fits.
+
 ## mcp_session.json (optional)
 ```json
 {"contractVersion": 1, "client": "Claude Code", "steps": [
