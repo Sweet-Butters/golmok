@@ -6,15 +6,15 @@
 
 ![Live site at 1440x900: switching to All of Seoul and choosing Explore around Hongdae pairs Jang Bo-yun's solo exhibition at Gallery Jiha with Janggane Gamjatang, 171 m and 3 estimated walking minutes away, with the event and restaurant licence source links under the pair](docs/img/hero-all-of-seoul-hongdae.gif)
 
-**294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · 1 Relate file · Python / CLI / MCP / browser**
-
-![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun, NEAR Cheongsongok restaurant at a 2-minute estimated walk, and both are SOURCED_FROM Seoul Open Data Plaza and LOCALDATA; below, the Verification receipt that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
-
-*The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source, plus the Verification receipt attached to the event.*
-
-Colours: **amber diamond** = Event · **violet square** = Venue · **rose circle** = restaurant (Place) · **sky-blue tag** = Source · **green receipt** = Verification. Dimmed nodes are other answers.
+**294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · one schema, same Cypher in Python / CLI / MCP / browser**
 
 We built it because foreign visitors at our TripPups meetups and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
+
+![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun and NEAR Cheongsongok restaurant at a 2-minute estimated walk; the event is SOURCED_FROM Seoul Open Data Plaza and the restaurant from LOCALDATA. Below the graph, a receipt card from the same page with an added label: the Verification that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
+
+*The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source. The graph view does not draw Verification nodes, so the receipt card underneath is the same page's receipt panel, stacked into one image with an added `(:Verification)-[:VERIFIES]->(:Event)` label.*
+
+Colours: **amber diamond** = Event · **violet square** = Venue · **rose circle** = restaurant (Place) · **sky-blue tag** = Source. Dimmed nodes are other answers. The **green-edged card** is the Verification receipt (green in the diagrams below), not a graph node.
 
 ## Try an evening in Seoul
 
@@ -59,11 +59,11 @@ These are **AI-run simulations, not 100 users or visitor reviews**. They ran acr
 
 The event, its venue, nearby restaurants, source records and verification receipts live in **one portable `.rl` file**. An evening walk follows those relationships across several stops and brings each stop's sources with it. A receipt can change the eligible route without replacing the underlying facts.
 
-![Data model: Event HELD_AT Venue, NEAR Restaurant (meters, walkMin), OF_KIND Kind and SOURCED_FROM Source; Restaurant IN_AREA Area, PART_OF District; Venue IN_DISTRICT District; Verification VERIFIES a fact and USED_SOURCE a Source](docs/img/data-model.svg)
+![Data model: Event HELD_AT Venue, NEAR Restaurant (meters, walkMin), OF_KIND Kind, SIMILAR_TO Event and SOURCED_FROM Source; Restaurant (also labelled Place) SOURCED_FROM Source and IN_AREA Area; Area PART_OF District; Venue IN_DISTRICT District; Verification VERIFIES an Event and USED_SOURCE a Source](docs/img/data-model.svg)
 
 The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and browser WASM**. The browser executes queries against a native store; it is not just displaying precomputed answers. This makes the graph both a traveller-facing tool and a data layer another agent can use.
 
-![Architecture: Seoul Open Data events and LOCALDATA licensed restaurants build one Relate file, data/golmok.rl, read by Python, the relate CLI, read-only --safe MCP and browser WASM; an agent re-check writes a Verification node and the next query reroutes the walk from 23 to 28 estimated minutes](docs/img/architecture.svg)
+![Architecture: Seoul Open Data events and LOCALDATA licensed restaurants build one Relate file, data/golmok.rl, read by Python, the relate CLI, read-only --safe MCP and browser WASM; an official-page re-check adds a Verification node and the next query reroutes the walk from 23 to 28 estimated minutes](docs/img/architecture.svg)
 
 **Relate features used** (each in this repository's code):
 
