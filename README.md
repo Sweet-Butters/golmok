@@ -567,6 +567,12 @@ restaurant licence data, Korea Tourism Organization TourAPI, and the SEMAS centu
 data.go.kr / data.seoul.go.kr. No Naver or Kakao fields, photos or personal-contact fields are in the graph dataset. The README separately includes consented project photos described above.
 Details, exact license wording and what was excluded: [DATA_SOURCES.md](DATA_SOURCES.md).
 
+**Source links that do not open.** LOCALDATA blocks direct links; the same licence dataset: [data.go.kr/data/15045016](https://www.data.go.kr/data/15045016/fileData.do).
+The restaurant licence `Source` nodes keep the `file.localdata.go.kr` download URLs used at collection time (2026-09-12),
+and those now return 403 Forbidden to browsers. Two Visit Seoul attraction pages (Hongdae R1 Red Culture Market, R2
+Busking Street) now return 404; only place names were taken from them. The stored `Source` nodes are unchanged; the web
+UI shows the same note next to these links.
+
 ## Third-party tools and AI use
 
 - relate-db 1.6.0 and the relate CLI 1.6.0 (Apache-2.0), fastembed 0.9.1 with

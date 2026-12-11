@@ -1,7 +1,7 @@
 import "./style.css";
 import {
   type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm, type Bench,
-  loadData, walkOf, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
+  loadData, walkOf, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText, linkNote,
 } from "./data";
 import { highlightCypher } from "./cypher";
 import { GraphView } from "./graph";
@@ -176,7 +176,7 @@ function renderAgentSays() {
     <div class="as-src">Sources:
       ${evSrc ? link(evSrc.url, `${esc(evSrc.publisher)}`) + ` <span class="muted">event listing, retrieved ${esc(fmtDay(evSrc.retrievedOn))}</span>` : ""}
       ${official ? ` · ${link(official, "the event's page")} <span class="muted">(Seoul culture portal)</span>` : ""}
-      ${plSrc ? ` · ${link(plSrc.url, esc(plSrc.publisher.replace(/ \(.*\)$/, "")))} <span class="muted">licence record file, ${esc(fmtDay(plSrc.retrievedOn))}</span>` : ""}
+      ${plSrc ? ` · ${link(plSrc.url, esc(plSrc.publisher.replace(/ \(.*\)$/, "")))} <span class="muted">licence record file, ${esc(fmtDay(plSrc.retrievedOn))}</span>${linkNote(plSrc.url)}` : ""}
     </div>
     ${receiptCards(D, a, String(q.params?.date ?? demoDate()))}
     ${exclusionNotice(D, String(q.params?.date ?? demoDate()))}
@@ -802,7 +802,7 @@ function renderReceipts() {
         ${sourceKind(s) ? `<div class="rcpt-backs">${esc(sourceKind(s)!)} · Golmok re-checks it every ${recheckOf(s)} days</div>` : ""}
         ${backs.length ? `<div class="rcpt-backs">for ${backs.map((n) => `<span style="color:${colorOf(n.label)}">${esc(names(n).en)}</span>`).join(", ")}</div>` : ""}
         ${fl.length ? `<div class="rcpt-fields">${fl.map((f) => `<span class="fchip">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
-        <div class="rcpt-meta">retrieved <b>${esc(s.retrievedOn)}</b> · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//, ""))}</a></div>
+        <div class="rcpt-meta">retrieved <b>${esc(s.retrievedOn)}</b> · <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https?:\/\//, ""))}</a>${linkNote(s.url)}</div>
       </div>`;
     })
     .join("");
@@ -866,6 +866,7 @@ function renderSources() {
         return `<div class="asrc${isStale ? " stale" : ""}">
           <div class="asrc-top"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.publisher)}</a>
             <span class="muted mono">retrieved ${esc(s.retrievedOn)} · ${age} d</span>
+            ${linkNote(s.url)}
             ${isStale ? `<span class="flag warn" title="Older than this source's ${lim}-day re-check period: confirm on the linked page">check: older than ${lim} days</span>` : `<span class="flag ok" title="Within this source's ${lim}-day re-check period">current (within ${lim} days)</span>`}</div>
           ${fl.length ? `<div class="asrc-fields">${fl.map((f) => `<span class="fchip sm">${esc(prettyField(f))}</span>`).join("")}</div>` : ""}
         </div>`;

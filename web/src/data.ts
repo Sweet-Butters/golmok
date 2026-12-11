@@ -224,6 +224,20 @@ export function hopText(e: GEdge): string {
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
+/** Public licence dataset page for the LOCALDATA files (data.go.kr 15045016, general restaurants). */
+export const LICENCE_DATASET = "https://www.data.go.kr/data/15045016/fileData.do";
+/** Source pages known to fail for visitors (checked 2026-12-12). The stored Source nodes keep the original URL. */
+const DEAD_VISITSEOUL = ["/48932", "/48933"];
+
+/** A short note to show next to a source link that does not open for visitors, or "" when the link works. */
+export function linkNote(url: string): string {
+  if (/^https?:\/\/file\.localdata\.go\.kr\//.test(url))
+    return ` <span class="link-note">LOCALDATA blocks direct links; the same licence dataset: <a href="${LICENCE_DATASET}" target="_blank" rel="noopener noreferrer">data.go.kr/data/15045016</a></span>`;
+  if (/^https?:\/\/english\.visitseoul\.net\//.test(url) && DEAD_VISITSEOUL.some((id) => url.endsWith(id)))
+    return ` <span class="link-note">This Visit Seoul page now returns 404 (checked 2026-12-12); the place name was taken from it on the retrieval date.</span>`;
+  return "";
+}
+
 /** "license_date, name_ko" | ["license_date"] → ["license date", "name ko"]; [] when absent. */
 export function fieldList(f: SourceRef["fields"]): string[] {
   if (f == null) return [];

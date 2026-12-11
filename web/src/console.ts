@@ -1,5 +1,5 @@
 // "Try your own Cypher": an editable, read-only Cypher console on Relate WASM over the full exported graph.
-import { type Data, type GNode, colorOf, esc, hopText, names } from "./data";
+import { type Data, type GNode, colorOf, esc, hopText, linkNote, names } from "./data";
 import { highlightCypher } from "./cypher";
 import { ResultGraph, type ResultEls } from "./graph";
 import { runRelate } from "./engine";
@@ -116,7 +116,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     }
     if (typeof v === "object") { const t = JSON.stringify(v); return `<span class="mono">${esc(t.length > 160 ? t.slice(0, 159) + "…" : t)}</span>`; }
     const t = String(v);
-    if (/^https?:\/\//.test(t)) return `<a href="${esc(t)}" target="_blank" rel="noopener noreferrer">${esc(t.replace(/^https?:\/\//, "").slice(0, 60))}</a>`;
+    if (/^https?:\/\//.test(t)) return `<a href="${esc(t)}" target="_blank" rel="noopener noreferrer">${esc(t.replace(/^https?:\/\//, "").slice(0, 60))}</a>${linkNote(t)}`;
     return esc(t.length > 160 ? t.slice(0, 159) + "…" : t);
   };
 
