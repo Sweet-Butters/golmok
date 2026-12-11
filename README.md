@@ -1,6 +1,6 @@
 # Golmok
 
-**Introducing Golmok:** ask in English for an evening in Seoul. Find an event, a long-running local restaurant nearby, and the official sources behind the plan.
+**Introducing Golmok:** find an evening in Seoul, in English. Explore an event, a long-running local restaurant nearby, and the official sources behind the plan.
 
 **[Try the live site](https://golmok-seoul.vercel.app)** · **[Watch the 1:54 demo](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Connect an agent](#use-it-from-an-agent-mcp)
 
@@ -14,7 +14,7 @@ Open the site and switch to **All of Seoul**. Around Hongdae, Golmok pairs Jang 
 
 The website runs a **7.26 MB native Relate browser store** containing **294 events and 4,247 long-running restaurants near them**. The full local store holds **109,260 restaurants**; the browser loads the smaller Tonight subset. Both use the same schema and queries. [Scale, selection rules and measurements](docs/scale.md).
 
-The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not establish continuous operation. The site starts in **Demo (with receipts)**; re-check receipts and multi-stop walks are available there only.
+The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not establish continuous operation. The site starts in **Demo**; re-check receipts and multi-stop walks are available there only.
 
 ## Why Golmok?
 
