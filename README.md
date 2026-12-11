@@ -248,7 +248,7 @@ Real output (trimmed):
 5. 2026 문화가 흐르는 서울광장  [concert, free, score 0.736]
    2026-05-06 .. 2026-12-31  18:00 ~ 19:30
    path: (Event)-[:HELD_AT]->(Venue 서울광장)-[:IN_DISTRICT]->(Jung-gu)
-         (Event)-[:NEAR 186 m, 3 min]->(Restaurant Jusikhoesa Yurimmyeon 주식회사 유림면, licensed 1973-12-10, 53 yrs)
+         (Event)-[:NEAR 186 m, 3 min]->(Restaurant Yurim Myeon 주식회사 유림면, licensed 1973-12-10, 53 yrs)
    source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04)
    source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12)
 ```
