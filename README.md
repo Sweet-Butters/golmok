@@ -21,17 +21,17 @@
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/img/strip-mmca-user-test.jpg" width="100%" alt="Nine people from our community posing in the MMCA Seoul lobby during a test of an earlier Golmok version, 2026-11-22"></td>
-<td width="33%" valign="top"><img src="docs/img/strip-rating-4.6.png" width="100%" alt="5 travellers tried the live site: 4.6 out of 5 on Would you use this when travelling in Seoul? Three 5s, two 4s, 2026-12-12"></td>
+<td width="33%" valign="top"><img src="docs/img/strip-rating-4.6.png" width="100%" alt="5 travellers tried the live site: 4.6 out of 5 on Would you use this when travelling in Seoul? Three 5s, two 4s, 2026-12-12 (KST)"></td>
 <td width="33%" valign="top"><img src="docs/img/strip-police-campaign.jpg" width="100%" alt="A TripPups member and a local police officer holding a TripPups campaign sign asking foreign visitors to share their inconveniences in Korea"></td>
 </tr>
 <tr>
 <td valign="top"><sub><b>Golmok user test (earlier version)</b>: MMCA Seoul meetup, 2026-11-22</sub></td>
-<td valign="top"><sub>Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12</sub></td>
+<td valign="top"><sub>Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12 (KST)</sub></td>
 <td valign="top"><sub>Police campaign with our community at Sinchon Station, 2026-11-28 · Contacts at Mapo Police Station encouraged active promotion</sub></td>
 </tr>
 </table>
 
-We built it because visitors in TripPups, our meetup community of foreign travellers in Seoul, kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
+We built it because visitors in TripPups, our meetup community of foreign travellers in Seoul, kept telling us about Korean-only booking pages and language barriers. On 2026-12-12 (KST), five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 Contacts at Mapo Police Station encouraged active promotion, and we are in discussions with the Seoul Metropolitan Government about visitor pilots. Separately, we ran [100 AI-run simulations](#what-we-learned-from-100-travel-scenarios) based on the travellers we met.
 
@@ -49,7 +49,7 @@ Open the site and switch to **All of Seoul**. Around Hongdae, Golmok pairs Jang 
 
 The website runs on a **7.26 MB Relate store in the browser**, with **294 events and the 4,247 long-running restaurants near them**. The full local store holds **109,260 restaurants**; the browser loads the smaller Tonight subset. Both use the same schema and queries. [Scale, selection rules and measurements](docs/scale.md).
 
-The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not establish continuous operation. The site starts in **Demo**; re-check receipts and multi-stop walks are only available there.
+The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not prove the restaurant has been open ever since. The site starts in **Demo**; re-check receipts and multi-stop walks are only available there.
 
 ## Why Golmok?
 
@@ -129,7 +129,7 @@ Golmok started during the contest period. An early Golmok prototype was tested w
 
 ### What's next
 
-We are in discussions with the Seoul Metropolitan Government about visitor pilots. Our contacts at Mapo Police Station have encouraged us to actively promote Golmok.
+We are in discussions with the Seoul Metropolitan Government about visitor pilots. Contacts at Mapo Police Station encouraged active promotion.
 
 Next, we want to observe foreign visitors using All of Seoul at TripPups meetups, record which sources they open using our [validation protocol](docs/user-validation.md), and extend receipts beyond Demo. Golmok can also supply the shared evidence layer for GolmokCall, our earlier night-economy concept with fictional shops.
 

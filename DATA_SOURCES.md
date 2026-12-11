@@ -1,6 +1,6 @@
 # Data sources and licenses
 
-Golmok contains a filtered subset of public data. Terms for the demo subset were read on the dataset pages on 2026-12-11. The Seoul-wide source added on 2026-12-12 is listed separately below.
+Golmok contains a filtered subset of public data. Terms for the demo subset were read on the dataset pages on 2026-12-11. The Seoul-wide source added on 2026-12-12 (KST) is listed separately below.
 The MIT license in `LICENSE` covers the code only. The data keeps the terms of its source.
 
 | Data in the graph | Source | Provider | Terms (quoted from the page) | Retrieved |
