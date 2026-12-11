@@ -9,8 +9,8 @@ import { createHash } from "node:crypto";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "data");
 const CONTRACT = 1;
-const LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source"];
-const TYPES = ["HELD_AT", "IN_DISTRICT", "OF_KIND", "NEAR", "IN_AREA", "PART_OF", "HAS_HERITAGE", "HAS_STOP", "SOURCED_FROM", "SIMILAR_TO"];
+const LABELS = ["Event", "Venue", "District", "Kind", "Place", "Area", "Heritage", "Course", "Source", "Verification"];
+const TYPES = ["HELD_AT", "IN_DISTRICT", "OF_KIND", "NEAR", "IN_AREA", "PART_OF", "HAS_HERITAGE", "HAS_STOP", "SOURCED_FROM", "SIMILAR_TO", "VERIFIES", "USED_SOURCE"];
 const QIDS = ["tonight", "extend_course", "trust_audit"];
 
 const errors = [];
@@ -59,6 +59,7 @@ const graph = load("graph.json");
 const questions = load("questions.json");
 const meta = load("meta.json");
 const session = load("mcp_session.json", true);
+const verifySession = load("verify_session.json", true);
 const bench = load("bench.json", true);
 const vectors = load("vectors.json", true);
 
@@ -67,7 +68,7 @@ const edgeIds = new Set();
 if (graph) {
   if (!Array.isArray(graph.nodes)) err("graph.json: nodes must be an array");
   if (!Array.isArray(graph.edges)) err("graph.json: edges must be an array");
-  for (const [i, n] of (graph.nodes || []).entries()) {
+  for (const [i, n] of [...(graph.nodes || []), ...(graph.verifications?.nodes || [])].entries()) {
     const at = `graph.json nodes[${i}] (${n?.id})`;
     if (!isStr(n.id)) { err(`${at}: id required`); continue; }
     if (nodeIds.has(n.id)) err(`${at}: duplicate id`);
@@ -85,7 +86,7 @@ if (graph) {
       else for (const [k, v] of Object.entries(n.props)) if (!isScalar(v)) err(`${at}: props.${k} is not scalar`);
     }
   }
-  for (const [i, e] of (graph.edges || []).entries()) {
+  for (const [i, e] of [...(graph.edges || []), ...(graph.verifications?.edges || [])].entries()) {
     const at = `graph.json edges[${i}] (${e?.id})`;
     if (!isStr(e.id)) { err(`${at}: id required`); continue; }
     if (edgeIds.has(e.id)) err(`${at}: duplicate id`);
@@ -140,10 +141,11 @@ if (meta) {
   if (meta.indexes != null && !Array.isArray(meta.indexes)) err("meta.json: indexes must be an array");
 }
 
-if (session) {
-  if (!Array.isArray(session.steps)) err("mcp_session.json: steps must be an array");
-  for (const [i, s] of (session.steps || []).entries()) {
-    const at = `mcp_session.json steps[${i}]`;
+for (const [file, transcript] of [["mcp_session.json", session], ["verify_session.json", verifySession]]) {
+  if (!transcript) continue;
+  if (!Array.isArray(transcript.steps)) err(`${file}: steps must be an array`);
+  for (const [i, s] of (transcript.steps || []).entries()) {
+    const at = `${file} steps[${i}]`;
     if (!["user", "assistant", "tool_call", "tool_result"].includes(s.role)) err(`${at}: unknown role ${s.role}`);
     if ((s.role === "user" || s.role === "assistant") && typeof s.text !== "string") err(`${at}: text required`);
     if (s.role === "tool_call" && !isStr(s.tool)) err(`${at}: tool required`);

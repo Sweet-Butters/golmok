@@ -1,5 +1,5 @@
 // One Relate WASM worker for the page: "Run live" and "Try your own Cypher" share it,
-// so the engine and graph load once (on the first click, never on page load).
+// so the engine and native store open once (on the first click, never on page load).
 import type { WorkerIn, WorkerOut } from "./relate-worker";
 
 export type RunResult = Extract<WorkerOut, { type: "result" }>;

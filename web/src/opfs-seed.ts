@@ -41,7 +41,12 @@ export function buildCatalog(entries: { slot: number; name: string }[]) {
 async function writeWhole(dir: FileSystemDirectoryHandle, name: string, bytes: Uint8Array) {
   const file = await dir.getFileHandle(name, { create: true }) as SyncFile;
   if (typeof file.createSyncAccessHandle !== "function") throw new OpfsUnavailable("OPFS sync access handles are unavailable");
-  const h = await file.createSyncAccessHandle();
+  let h: SyncHandle;
+  try { h = await file.createSyncAccessHandle(); }
+  catch (e) {
+    if (["SecurityError", "NotAllowedError", "NotSupportedError"].includes((e as Error).name)) throw new OpfsUnavailable((e as Error).message);
+    throw e;
+  }
   try {
     h.truncate(0);
     if (h.write(bytes, { at: 0 }) !== bytes.length) throw new Error("Incomplete OPFS write");

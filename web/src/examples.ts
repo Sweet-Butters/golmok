@@ -6,7 +6,7 @@ export interface Example {
   label: string;
   hint: string;
   query: string;
-  /** only offered when vectors.json is present */
+  /** only offered when the store has vector indexes */
   needsVectors?: boolean;
   /** Cypher parameters bound with the query ($date always comes from the date input) */
   params?: Record<string, unknown>;
@@ -80,7 +80,7 @@ LIMIT 10`,
   {
     id: "vector",
     label: "Vector SEARCH",
-    hint: "more like this: stored embeddings from vectors.json, filtered inside SEARCH",
+    hint: "more like this: embeddings preserved in the native clone, filtered inside SEARCH",
     needsVectors: true,
     params: { eventId: "seoul-159756" },
     query: `// Vector SEARCH in your browser, with the embeddings stored in the graph

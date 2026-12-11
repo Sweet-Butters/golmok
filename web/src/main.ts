@@ -196,7 +196,7 @@ function shell() {
   <nav class="topbar" aria-label="Sections">
     <a class="tb-brand" href="#top"><span class="logo" aria-hidden="true"><span></span><span></span><span></span></span>Golmok</a>
     <div class="tabs">
-      <a href="#explore">Explore</a><a href="#console">Try your own Cypher</a>${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#sources">Sources</a><a href="#session">Agent session</a><a href="#relate">How it uses Relate</a>
+      <a href="#explore">Explore</a><a href="#console">Try your own Cypher</a>${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#sources">Sources</a><a href="#session">Agent session</a>${D.verifySession ? `<a href="#recheck">Re-check receipts</a>` : ""}<a href="#relate">How it uses Relate</a>
     </div>
   </nav>
   <header class="hero" id="top">
@@ -516,7 +516,7 @@ function renderBench() {
       <ul class="bl-list">
         <li><b>A receipt on every hop.</b> Each stop on the answer path carries its <code>SOURCED_FROM</code> source and retrieval date, in the same query.</li>
         <li><b>Walk chains in one pattern.</b> Event → restaurant → event chains are one Cypher quantified path (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); with flat files the agent works out every leg by hand.</li>
-        <li><b>One file everywhere.</b> The same <code>${esc(D.meta.storePath)}</code> answers in the CLI, over MCP and in this browser.</li>
+        <li><b>One graph across runtimes.</b> CLI and MCP open <code>${esc(D.meta.storePath)}</code>; this browser opens its Relate-native clone from OPFS.</li>
         <li><b>Safe, read-only MCP.</b> The agent reads the graph through Relate's MCP server with <code>--read-only --safe</code>: no writes, bounded queries.</li>
       </ul>
     </div>
@@ -684,8 +684,8 @@ function renderQuestion() {
           return `<li class="answer" data-rank="${a.rank}" tabindex="0" title="${esc(a.summaryEn)}">
         <div class="rank">${a.rank}</div>
         <div class="abody">
-          ${answerLines(a)}
           ${changedWarning(D, a, String(q.params?.date ?? q.ranAt))}
+          ${answerLines(a)}
           <div class="ameta">${pathChips(a)}
             <span class="srcn">${a.sources.length} receipt${a.sources.length === 1 ? "" : "s"}</span>
             ${stale ? `<span class="stale-pill" title="${stale} of this answer's sources are older than their re-check period (event listings: 14 days). The facts are still the public record; confirm them on the linked page before going.">${stale === 1 ? "1 source to re-check" : `${stale} sources to re-check`}</span>` : ""}

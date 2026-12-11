@@ -14,7 +14,9 @@ export function latestReceipts(D: Data, answer: Answer, date: string): Verificat
   const latest = new Map<string, Verification>();
   for (const v of [...fromGraph, ...(D.questions.verifications ?? []), ...own]) {
     if (!facts.has(v.factId) || v.checkedAt.slice(0, 10) > date.slice(0, 10)) continue;
-    if (!latest.has(v.factId) || v.checkedAt >= latest.get(v.factId)!.checkedAt) latest.set(v.factId, v);
+    const prior = latest.get(v.factId);
+    if (!prior || v.checkedAt > prior.checkedAt) latest.set(v.factId, v);
+    else if (v.checkedAt === prior.checkedAt) latest.set(v.factId, { ...prior, ...v, method: v.method ?? prior.method });
   }
   return [...latest.values()].sort((a, b) => b.checkedAt.localeCompare(a.checkedAt));
 }

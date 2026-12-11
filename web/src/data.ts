@@ -124,7 +124,7 @@ export interface Data {
   session: Session | null;
   verifySession: Session | null;
   bench: Bench | null;
-  /** the store has a vector index (meta.indexes), so the vector SEARCH example is offered; vectors.json loads lazily */
+  /** The native store has a vector index, so offer the vector SEARCH example. */
   hasVectors: boolean;
   nodeById: Map<string, GNode>;
   edgeById: Map<string, GEdge>;
@@ -150,8 +150,7 @@ export async function loadData(): Promise<Data> {
     getJson<Session>("verify_session.json", true).catch(() => null),
   ]);
   const g = graph!;
-  // No request for vectors.json at load time (it is ~0.9 MB): the core's meta.json says whether the store has a
-  // vector index, and the worker fetches the stored embeddings only when a query uses vector SEARCH.
+  // The native clone already contains embeddings; vectors.json is only used by the OPFS-unavailable fallback.
   const hasVectors = (meta!.indexes ?? []).some((i) => i.kind === "vector");
   return {
     hasVectors,
