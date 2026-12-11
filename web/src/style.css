@@ -484,3 +484,12 @@ abbr.mt { font-size: 10.5px; font-weight: 800; color: #fde68a; border: 1px solid
 .cx-path .ko { display: none; }
 .cx-path .cx-node { padding-left: 5px; }
 .qnote { color: var(--muted); font-size: 13px; margin: -4px 0 10px; }
+@media (max-width: 1500px) {
+  .cx-out { grid-template-columns: minmax(0, 1fr); }
+  .cx-table { max-height: 360px; }
+  .cx-graphbox { min-height: 420px; }
+}
+@media (max-width: 760px) {
+  .cx-graphbox { min-height: 360px; }
+  .cx-graph { min-height: 320px; }
+}
