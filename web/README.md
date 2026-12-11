@@ -20,26 +20,61 @@ npm run preview    # serves dist/ on http://localhost:4173
 
 ## Screens
 
-- **Header**: title, plus badges for the Relate version, mode, store path and node/relationship counts. A red MOCK badge appears while the data is mock.
-- **Question cards** (`tonight`, `extend_course`, `trust_audit`): the question in English and Korean, query time, run time and ranked answers.
-- **Graph**: the answer subgraph, laid out by hop. Clicking an answer lights up its path with animated edges and numbered hop labels such as "② 5 min walk". "Whole graph" shows every node, with the selected path lit.
+- **Header**: "Golmok: Seoul tonight, with receipts." plus the elevator pitch, and badges for the Relate version, mode, store path and node/relationship counts. A red MOCK badge appears while the data is mock.
+- **With vs without** (opening view, from `bench.json`): the same questions asked of Claude Code with and without the Golmok MCP server. It shows the average score, pass counts for each check (`ongoing`, `oldRestaurant`, `publicSource`, `verified`) and one example answer pair. A footnote states that the checks favour the Golmok arm by design: they measure checkability, not general knowledge.
+- **Question cards** (`tonight`, `extend_course`, `trust_audit`): the question in English and Korean, query time and ranked answers. Each answer card shows:
+  - the kind in English and the English or romanized name, with the Korean original next to it;
+  - walk time and licence year;
+  - for `extend_course`, the course stop and the route, either "same district as a stop" or "similar to an event once held next to a stop";
+  - for `trust_audit`, the audit line: facts, age and re-check period.
+- **Graph**: the answer subgraph, laid out by hop. Clicking an answer lights up its path with animated edges and numbered hop labels such as "② 2 min walk". `SIMILAR_TO` edges are hidden by default, except when they are on the selected path; a checkbox shows them. "Whole graph" shows every node, with the selected path lit.
+- **Receipts**: for the selected answer, every source with its publisher, retrieval date and age against that source's re-check period, plus the node it backs. When `sources[].fields` is present, the panel also lists which facts came from that source. Without `fields`, that list is hidden.
 - **Map**: the path nodes that have lat/lon, numbered in hop order. Each `NEAR` walk is drawn as an animated line labelled with its walk time.
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
-- **Sources & trust audit**: one row per (answer, source) pair, with the URL, publisher, `retrievedOn` and age. A fact is flagged when its source is older than 30 days at the query's `ranAt`.
-- **Agent session**: `mcp_session.json` rendered as a chat, with `read_cypher` tool calls and results. **▶ Replay** reveals the steps one by one, for filming.
-- **How it uses Relate**: the pipeline in five steps, plus facts from `meta.json`.
+  - **▶ Run live in your browser** loads `graph.json` into an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher. It shows the live row count and timing next to the exported ones. On the real data, all 3 queries return the same number of rows as the export. Loading takes about 0.4 s and each query about 15 ms.
+- **Sources & trust audit**: one row per (answer, source) pair, with the facts that source supplied, its URL, publisher, `retrievedOn`, age and status.
+- **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. **▶ Replay** reveals the steps one by one, for filming.
+- **How it uses Relate**: the pipeline in six steps, plus facts from `meta.json`.
 
 Keys: `1` `2` `3` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
 
 ## Data: from mock to real
 
-The UI reads four files in `web/public/data/` (shape in `docs/CONTRACT.md`):
-`graph.json`, `questions.json`, `meta.json`, and `mcp_session.json` (optional).
+The UI reads these files in `web/public/data/` (shapes in `docs/CONTRACT.md`):
+`graph.json`, `questions.json`, `meta.json`, plus the optional `mcp_session.json` and `bench.json`.
 
-The files in the repo now are **mock** data, made by `node scripts/make-mock.mjs`. All names in them are fictional, and each file has `"mock": true` at the top level, which turns on the MOCK badge and banner.
+The files committed on this branch are **mock** data, made by `node scripts/make-mock.mjs`. All names in them are fictional, and each file has `"mock": true` at the top level, which turns on the MOCK badge, the banner and a "MOCK NUMBERS" ribbon on the benchmark. The mock Cypher also runs in the live WASM button.
 
 To switch to real data:
-1. The core runs `python -m golmok export`. It overwrites the four files and leaves out `"mock"` (or sets it to `false`).
-2. Run `npm run build`. The validator checks the new files, and the site rebuilds with the real results.
+1. The core runs `python -m golmok export`. It overwrites the files and leaves out `"mock"`. When the core branch is merged, these files are replaced.
+2. Run `npm run build`. The validator checks the files against the contract, and the site rebuilds.
 
-The UI only uses fields defined in the contract. Event coordinates fall back to the `HELD_AT` venue when an Event has no lat/lon. The walk label uses `NEAR.props.walkMin`, or `meters` if `walkMin` is missing.
+### bench.json (optional; shape owned by the core contract)
+
+```json
+{"contractVersion": 1, "ranAt": "...", "model": "...", "date": "2026-12-11", "client": "Claude Code",
+ "checks": ["ongoing", "oldRestaurant", "publicSource", "verified"],
+ "questions": [{"id": "b01", "questionEn": "...",
+   "without": {"answerText": "...", "score": 0.0, "checks": {"ongoing": false, "oldRestaurant": false, "publicSource": false, "verified": false}},
+   "with":    {"answerText": "...", "score": 1.0, "checks": {"ongoing": true,  "oldRestaurant": true,  "publicSource": true,  "verified": true}}}],
+ "summary": {"withoutAvg": 0.225, "withAvg": 0.9, "n": 10}}
+```
+- `score` is the share of checks passed (0 to 1).
+- A `checks` value of `null` means the check does not apply. Pass counts are computed per check over the non-null values.
+- The example pair shown is the first question where `with` scores 1 and `without` scores 0.
+- A trailing fenced `json` block in `answerText` is hidden in the UI.
+
+### Optional fields the UI uses when present (display only)
+
+| Where | Field | Used for |
+|---|---|---|
+| `answers[].sources[]` | `fields` (string `"a, b"` or array) | Which facts came from this source (receipts panel, sources table) |
+| `answers[].sources[]` | `recheckDays`, `forNode` | Re-check period; which path node the source backs |
+| `answers[]` | `labelsEn {kind, event, venue, place, course}`, `route`, `status`, `audit` | Answer card labels, `extend_course` route line, `trust_audit` line |
+| `questions[]` | `queryFile` | Cypher panel title |
+| Source node `props` | `recheckDays`, `kind`, `url` | Re-check period fallback (otherwise 30 days) |
+| Place node `props` | `yearsInBusiness`, `licensedSince`, `nameEn`, `extraLabels` | Card labels; extra labels (e.g. `Restaurant`) when rebuilding the graph in WASM |
+| Event node `props` | `kind`, `free` | Card labels |
+| `NEAR` props | `walkMin` (or `meters`) | Walk labels |
+
+Dates shaped like `YYYY-MM-DD` in `graph.json` are loaded as Cypher `date` values in the live WASM run. An Event without lat/lon falls back to its `HELD_AT` venue on the map.

@@ -60,7 +60,7 @@ export class MapView {
         .bindTooltip(`<b>${i + 1}. ${esc(n.name)}</b>${n.nameKo ? `<br>${esc(n.nameKo)}` : ""}<br><span class="tt-label">${esc(n.label)}</span>`, {
           direction: "top",
           offset: [0, -14],
-          permanent: k === 0 && (n.label === "Event" || n.label === "Place"),
+          permanent: k === 0 && (n.label === "Event" || n.label === "Place") && a.path.nodeIds.findIndex((x) => this.d.nodeById.get(x)?.label === n.label) === i,
           className: "hop-tt",
         })
         .addTo(this.path);

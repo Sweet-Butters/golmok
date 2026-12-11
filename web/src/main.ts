@@ -242,6 +242,15 @@ const firstOf = (a: Answer, label: string): GNode | undefined =>
 /** Structured English-first lines for an answer: kind, event, place (romanized) with Korean originals. */
 function answerLines(a: Answer): string {
   const A = a as unknown as Record<string, unknown>;
+  const audit = A.audit as Record<string, unknown> | undefined;
+  if (audit && typeof audit === "object") {
+    const src = a.sources[0];
+    const due = audit.needsRecheck === true || (typeof audit.staleFacts === "number" && audit.staleFacts > 0);
+    const n = (k: string) => (typeof audit[k] === "number" ? (audit[k] as number) : null);
+    return `<div class="al"><span class="kpill" style="--c:${colorOf("Source")}">${esc(String(audit.sourceKind ?? "source"))}</span><span class="nm">${esc(src?.publisher ?? "Source")}</span></div>
+      <div class="al sub"><span class="walk ${due ? "due" : "okk"}">${due ? "re-check due" : "fresh"}</span>
+        <span>${n("facts") ?? "?"} facts · ${n("oldestDays") ?? "?"} days old · re-check every ${n("recheckDays") ?? "?"} days${n("staleFacts") ? ` · <b class="bad-text">${n("staleFacts")} stale</b>` : ""}</span></div>`;
+  }
   const L = (A.labelsEn ?? {}) as Record<string, string | undefined>;
   const edges = a.path.edgeIds.map((id) => D.edgeById.get(id)).filter(Boolean) as NonNullable<ReturnType<typeof D.edgeById.get>>[];
   const sim = edges.find((e) => e.type === "SIMILAR_TO");
@@ -517,7 +526,12 @@ function runLive() {
       lo.innerHTML = `<div class="live-err"><b>Live run failed.</b> The exported results above are unchanged.<pre class="json">${esc(msg)}</pre></div>`;
       return;
     }
-    const cols = m.columns.slice(0, 7);
+    // show the columns that tell rows apart (skip ids, prefer values that vary), in query order
+    const key = (v: unknown) => JSON.stringify(v ?? null);
+    const named = m.columns.filter((c) => !/Id$/.test(c));
+    const varies = (c: string) => new Set(m.rows.map((r) => key(r[c]))).size > 1;
+    const pickSet = new Set([...named.filter(varies), ...named.filter((c) => !varies(c))].slice(0, 7));
+    const cols = m.columns.filter((c) => pickSet.has(c));
     const cell = (v: unknown) => {
       const t = v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v);
       return esc(t.length > 70 ? t.slice(0, 69) + "…" : t);
@@ -562,7 +576,8 @@ function stepHtml(s: SessionStep, i: number) {
       ${Object.keys(rest).length ? `<pre class="json">${esc(JSON.stringify(rest, null, 2))}</pre>` : ""}
     </div></div>`;
   }
-  const out = typeof s.output === "string" ? s.output : JSON.stringify(s.output, null, 2);
+  let out = typeof s.output === "string" ? s.output : JSON.stringify(s.output, null, 2);
+  try { out = JSON.stringify(JSON.parse(out), null, 1); } catch { /* not JSON: show as is */ }
   return `<div class="msg tool" data-i="${i}"><div class="tool-card result">
     <div class="tool-head"><span class="tag ok">result</span><span class="mono tname">${esc(s.tool)}</span></div>
     <pre class="json">${esc(out)}</pre></div></div>`;

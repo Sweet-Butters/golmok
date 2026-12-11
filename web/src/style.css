@@ -203,7 +203,7 @@ pre.cypher code { background: none; padding: 0; font-size: inherit; }
 .tag { background: #4c1d95; color: #ede9fe; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 6px; padding: 2px 8px; }
 .tag.ok { background: #14532d; color: #bbf7d0; }
 .tname { color: #fff; font-weight: 700; }
-pre.json { margin: 0; font: 13.5px/1.5 var(--mono); color: #a5f3fc; background: #0a1020; border-radius: 8px; padding: 10px 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+pre.json { margin: 0; font: 13.5px/1.5 var(--mono); color: #a5f3fc; background: #0a1020; border-radius: 8px; padding: 10px 12px; max-height: 200px; overflow: auto; white-space: pre-wrap; }
 
 /* ---------- relate ---------- */
 #relate h2 { margin-bottom: 14px; }
@@ -339,7 +339,7 @@ footer { color: var(--muted); font-size: 13px; padding: 10px 32px 28px; }
 }
 
 /* ---------- scope update 2 ---------- */
-.al .ko { color: #e2e8f0; font-size: 15px; font-weight: 500; background: #1b2540; border-radius: 5px; padding: 0 6px; }
+.al .ko { color: #e2e8f0; font-size: 14.5px; font-weight: 500; background: #1b2540; border-radius: 5px; padding: 0 6px; }
 .al.via { font-size: 13.5px; color: var(--muted); }
 .via-k { color: #94a3b8; font-weight: 800; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.06em; }
 .kpill.status { --c: #38bdf8; }
@@ -349,3 +349,5 @@ footer { color: var(--muted); font-size: 13px; padding: 10px 32px 28px; }
 .ex-text { font-size: 14.5px; line-height: 1.45; margin-top: 6px; max-height: 128px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent); mask-image: linear-gradient(180deg, #000 75%, transparent); }
 .ex-ans.with .ex-text b { color: #86efac; }
 .bench-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+.al .walk.due { background: #7f1d1d; color: #fecaca; }
+.al .walk.okk { background: #14532d; color: #bbf7d0; }
