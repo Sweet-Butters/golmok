@@ -375,12 +375,12 @@ Get-Content -Raw -Encoding UTF8 queries/01_tonight.cypher | relate query --datab
 
 (`relate query` matters: plain `relate --database … < file` prints help and exits 0. `--param` values are JSON, so
 a date string needs its quotes; a missing parameter is an error. Each file's parameters are in `queries/params.json`.)
-`python -m golmok query` returns the same 8 rows, one field per line. Expected `relate` output (first rows, trimmed):
+`python -m golmok query` returns the same 6 rows, one field per line. Expected `relate` output (first rows, trimmed):
 
 ```
-rows[6]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,placeId,restaurant,restaurantKo,restaurantNameSource,years,licensedSince,meters,walkMin,...
-  seoul-159756,[SeMA Seosomun] Lynn Hershman Leeson: My [I]s,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,화-목 10:00~20:00 / 금 10:00~21:00 …,21:00,v_ccb3d259,Seoul Museum of Art Seosomun Main Building,서울시립미술관 서소문본관,cheongsongok-namdaemun,Cheongsongok,청송옥,machine-translated,53,1973-03-03,89,2,...
-  seoul-157652,2026 Culture Flows at Seoul Plaza,2026 문화가 흐르는 서울광장,concert,18:00 ~ 19:30,19:30,v_67eebd92,Seoul Plaza,서울광장,yurim-myeon-namdaemun,Yurim Myeon,주식회사 유림면,machine-translated,53,1973-12-10,186,3,...
+rows[6]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,placeId,restaurant,restaurantKo,restaurantNameSource,years,licensedSince,meters,walkMin,eve
+  seoul-159756,[SeMA Seosomun] Lynn Hershman Leeson: My [I]s,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고,21:00,v_ccb3d259,Seoul Museum of Art Seosomun Main Building,서울시립미술관 서소문본관,cheongsongok-namdaemun,Cheongsongok,청송옥,machine-translated,53,1973-
+  seoul-159756,[SeMA Seosomun] Lynn Hershman Leeson: My [I]s,[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들,exhibition,화-목 10:00~20:00 / 금 10:00~21:00 *상세 시간은 홈페이지 참고,21:00,v_ccb3d259,Seoul Museum of Art Seosomun Main Bui
 ```
 
 The other queries: `02_extend_course.cypher`, `03_trust_audit.cypher`, `04_more_like_this.cypher` (vector `SEARCH`
