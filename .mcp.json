@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "golmok": {
+      "command": "relate",
+      "args": ["serve", "--mcp", "stdio", "--database", "data/golmok.rl", "--read-only", "--safe"],
+      "env": {"RELATE_TELEMETRY": "0"}
+    }
+  }
+}
