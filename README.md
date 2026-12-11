@@ -1,6 +1,6 @@
 # Golmok
 
-**Ask what's on in Seoul tonight. Get an answer in English, with links to official sources.**
+**Introducing Golmok:** ask what's on in Seoul tonight, and get an answer in English with links to official sources.
 
 **Our mission:** Make Seoul's nights easy to enjoy for every visitor, whatever language they speak.
 
@@ -10,7 +10,7 @@
 
 **[Live demo](https://golmok-seoul.vercel.app)** · **[Video, 1:54](https://youtu.be/LOFWqSHKsWU)** · [Run locally](#setup-and-run) · [Use it from an agent](#use-it-from-an-agent-mcp)
 
-**Why trust this**
+**Why Golmok?**
 
 - **Built from the field:** Golmok grew out of conversations with foreign visitors at TripPups meetups, Seoul street events and in our WhatsApp community.
 - **Tested with people:** Visitors tried an early prototype on Nov 22, 2026 (MMCA) and Nov 25, 2026 (Sindang). Those records were lost. For this build, an AI agent simulated [five visitors](docs/user-scenarios.md) based on them. These are simulations, not measured visitor results.
