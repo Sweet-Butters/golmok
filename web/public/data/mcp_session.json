@@ -1,0 +1,53 @@
+{
+  "contractVersion": 1,
+  "mock": true,
+  "client": "Claude Code",
+  "steps": [
+    {
+      "role": "user",
+      "text": "I'm near Insadong tonight. Is there a free gugak show, and somewhere old-school to eat within a short walk? Give me sources."
+    },
+    {
+      "role": "assistant",
+      "text": "I'll query the Golmok graph through the Relate MCP server: free traditional-music events today, then 30+ year-old restaurants within a 7-minute walk."
+    },
+    {
+      "role": "tool_call",
+      "tool": "read_cypher",
+      "input": {
+        "query": "MATCH (e:Event)-[:HELD_AT]->(v:Venue)\nMATCH (e)-[:OF_KIND]->(k:Kind)\nWHERE k.name IN ['Traditional music', 'Exhibition']\n  AND e.free = true\n  AND date(e.startDate) <= date($date) <= date(e.endDate)\nMATCH (e)-[n:NEAR]->(p:Place)-[:SOURCED_FROM]->(s:Source)\nWHERE n.walkMin <= 7 AND p.yearsOpen >= 30\nRETURN e, v, p, s, n.walkMin AS walkMin,\n       1.0 - n.walkMin / 10.0 + p.yearsOpen / 200.0 AS score\nORDER BY score DESC\nLIMIT 5;",
+        "params": {
+          "date": "2026-12-11"
+        }
+      }
+    },
+    {
+      "role": "tool_result",
+      "tool": "read_cypher",
+      "output": "[\n  {\n    \"event\": \"Gugak by Moonlight (mock)\",\n    \"venue\": \"Moonlit Hanok Hall (mock)\",\n    \"place\": \"Grandma Kim's Noodle Corner (mock)\",\n    \"since\": 1978,\n    \"walkMin\": 3,\n    \"score\": 0.86\n  },\n  {\n    \"event\": \"Haegeum Duo Late Set (mock)\",\n    \"venue\": \"Ikseon Small Stage (mock)\",\n    \"place\": \"Three Brothers Dumpling House (mock)\",\n    \"since\": 1984,\n    \"walkMin\": 3,\n    \"score\": 0.79\n  },\n  {\n    \"event\": \"Winter Pansori Sampler (mock)\",\n    \"venue\": \"Streamside Arts Annex (mock)\",\n    \"place\": \"Stone Bridge Rice Soup (mock)\",\n    \"since\": 1972,\n    \"walkMin\": 3,\n    \"score\": 0.72\n  }\n]"
+    },
+    {
+      "role": "assistant",
+      "text": "Best match: **Gugak by Moonlight (mock)** at Moonlit Hanok Hall (mock) (free, 19:30). Afterwards walk 3 minutes to **Grandma Kim's Noodle Corner (mock)**, open since 1978. Let me check how fresh those sources are."
+    },
+    {
+      "role": "tool_call",
+      "tool": "read_cypher",
+      "input": {
+        "query": "MATCH (p:Place {name: $name})-[:SOURCED_FROM]->(s:Source)\nRETURN s.publisher, s.url, s.retrievedOn",
+        "params": {
+          "name": "Grandma Kim's Noodle Corner (mock)"
+        }
+      }
+    },
+    {
+      "role": "tool_result",
+      "tool": "read_cypher",
+      "output": "[\n  {\n    \"s.publisher\": \"Mock Long-Running Shops Registry\",\n    \"s.url\": \"https://example.org/mock/registry/jongno\",\n    \"s.retrievedOn\": \"2026-11-28\"\n  }\n]"
+    },
+    {
+      "role": "assistant",
+      "text": "Source: Mock Long-Running Shops Registry, retrieved 2026-11-28 (13 days ago — fresh). The event listing comes from Mock City Culture Calendar, retrieved yesterday. Both facts came from one local Relate file, data/golmok.rl."
+    }
+  ]
+}

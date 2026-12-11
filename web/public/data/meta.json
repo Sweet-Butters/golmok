@@ -1,0 +1,47 @@
+{
+  "contractVersion": 1,
+  "mock": true,
+  "relateVersion": "1.6.0",
+  "mode": "single file",
+  "storePath": "data/golmok.rl",
+  "builtAt": "2026-12-11T15:00:00+09:00",
+  "counts": {
+    "nodes": 57,
+    "relationships": 143,
+    "byLabel": {
+      "District": 2,
+      "Kind": 3,
+      "Area": 3,
+      "Source": 10,
+      "Venue": 6,
+      "Event": 12,
+      "Place": 16,
+      "Heritage": 3,
+      "Course": 2
+    },
+    "byType": {
+      "IN_DISTRICT": 22,
+      "HELD_AT": 12,
+      "OF_KIND": 12,
+      "SOURCED_FROM": 33,
+      "SIMILAR_TO": 4,
+      "IN_AREA": 16,
+      "HAS_HERITAGE": 4,
+      "HAS_STOP": 7,
+      "PART_OF": 3,
+      "NEAR": 30
+    }
+  },
+  "indexes": [
+    {
+      "name": "event_embedding",
+      "kind": "vector",
+      "dims": 384
+    },
+    {
+      "name": "place_name",
+      "kind": "range"
+    }
+  ],
+  "embeddingModel": "mock-embedding-model"
+}

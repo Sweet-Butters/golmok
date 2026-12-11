@@ -1,0 +1,1797 @@
+{
+  "contractVersion": 1,
+  "mock": true,
+  "nodes": [
+    {
+      "id": "District:Jongno-gu",
+      "label": "District",
+      "name": "Jongno-gu",
+      "nameKo": "종로구",
+      "props": {}
+    },
+    {
+      "id": "District:Jung-gu",
+      "label": "District",
+      "name": "Jung-gu",
+      "nameKo": "중구",
+      "props": {}
+    },
+    {
+      "id": "Kind:traditional_music",
+      "label": "Kind",
+      "name": "Traditional music",
+      "nameKo": "전통음악",
+      "props": {}
+    },
+    {
+      "id": "Kind:exhibition",
+      "label": "Kind",
+      "name": "Exhibition",
+      "nameKo": "전시",
+      "props": {}
+    },
+    {
+      "id": "Kind:craft",
+      "label": "Kind",
+      "name": "Craft workshop",
+      "nameKo": "공예",
+      "props": {}
+    },
+    {
+      "id": "Area:insadong",
+      "label": "Area",
+      "name": "Insadong lanes (mock)",
+      "nameKo": "인사동 골목",
+      "props": {}
+    },
+    {
+      "id": "Area:ikseon",
+      "label": "Area",
+      "name": "Ikseon hanok block (mock)",
+      "nameKo": "익선동",
+      "props": {}
+    },
+    {
+      "id": "Area:euljiro",
+      "label": "Area",
+      "name": "Euljiro print alleys (mock)",
+      "nameKo": "을지로",
+      "props": {}
+    },
+    {
+      "id": "Source:s_001",
+      "label": "Source",
+      "name": "Mock City Culture Calendar — events/2026-12",
+      "props": {
+        "url": "https://example.org/mock/events/2026-12",
+        "publisher": "Mock City Culture Calendar",
+        "retrievedOn": "2026-12-10"
+      }
+    },
+    {
+      "id": "Source:s_002",
+      "label": "Source",
+      "name": "Mock Arts Council Listings — listings/winter",
+      "props": {
+        "url": "https://example.org/mock/listings/winter",
+        "publisher": "Mock Arts Council Listings",
+        "retrievedOn": "2026-12-09"
+      }
+    },
+    {
+      "id": "Source:s_003",
+      "label": "Source",
+      "name": "Mock Long-Running Shops Registry — registry/jongno",
+      "props": {
+        "url": "https://example.org/mock/registry/jongno",
+        "publisher": "Mock Long-Running Shops Registry",
+        "retrievedOn": "2026-11-28"
+      }
+    },
+    {
+      "id": "Source:s_004",
+      "label": "Source",
+      "name": "Mock Long-Running Shops Registry — registry/jung",
+      "props": {
+        "url": "https://example.org/mock/registry/jung",
+        "publisher": "Mock Long-Running Shops Registry",
+        "retrievedOn": "2026-10-02"
+      }
+    },
+    {
+      "id": "Source:s_005",
+      "label": "Source",
+      "name": "Mock Future Heritage Board — heritage/list",
+      "props": {
+        "url": "https://example.org/mock/heritage/list",
+        "publisher": "Mock Future Heritage Board",
+        "retrievedOn": "2026-09-14"
+      }
+    },
+    {
+      "id": "Source:s_006",
+      "label": "Source",
+      "name": "Mock Walking Tour Office — courses/old-alleys",
+      "props": {
+        "url": "https://example.org/mock/courses/old-alleys",
+        "publisher": "Mock Walking Tour Office",
+        "retrievedOn": "2026-11-20"
+      }
+    },
+    {
+      "id": "Source:s_007",
+      "label": "Source",
+      "name": "Mock Neighborhood Gazette — stories/noodle-houses",
+      "props": {
+        "url": "https://example.org/mock/stories/noodle-houses",
+        "publisher": "Mock Neighborhood Gazette",
+        "retrievedOn": "2026-08-30"
+      }
+    },
+    {
+      "id": "Source:s_008",
+      "label": "Source",
+      "name": "Mock Open Street Survey — survey/ikseon",
+      "props": {
+        "url": "https://example.org/mock/survey/ikseon",
+        "publisher": "Mock Open Street Survey",
+        "retrievedOn": "2026-12-05"
+      }
+    },
+    {
+      "id": "Venue:v_010",
+      "label": "Venue",
+      "name": "Moonlit Hanok Hall (mock)",
+      "nameKo": "달빛 한옥홀",
+      "lat": 37.5745,
+      "lon": 126.9862,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Venue:v_011",
+      "label": "Venue",
+      "name": "Lantern Courtyard Gallery (mock)",
+      "nameKo": "등불 마당 갤러리",
+      "lat": 37.5768,
+      "lon": 126.9851,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Venue:v_012",
+      "label": "Venue",
+      "name": "Ikseon Small Stage (mock)",
+      "nameKo": "익선 작은무대",
+      "lat": 37.5739,
+      "lon": 126.9905,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Venue:v_013",
+      "label": "Venue",
+      "name": "Old Press Hall (mock)",
+      "nameKo": "옛 인쇄홀",
+      "lat": 37.5662,
+      "lon": 126.9915,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Venue:v_014",
+      "label": "Venue",
+      "name": "Streamside Arts Annex (mock)",
+      "nameKo": "물길 예술관",
+      "lat": 37.569,
+      "lon": 126.988,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Event:evt_0123",
+      "label": "Event",
+      "name": "Gugak by Moonlight (mock)",
+      "nameKo": "달빛 국악의 밤",
+      "lat": 37.5745,
+      "lon": 126.9862,
+      "props": {
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-20",
+        "free": true,
+        "kind": "traditional music",
+        "startTime": "19:30"
+      }
+    },
+    {
+      "id": "Event:evt_0124",
+      "label": "Event",
+      "name": "Paper Lantern Stories (mock)",
+      "nameKo": "종이등 이야기전",
+      "lat": 37.5768,
+      "lon": 126.9851,
+      "props": {
+        "startDate": "2026-12-01",
+        "endDate": "2027-01-15",
+        "free": true,
+        "kind": "exhibition",
+        "startTime": "10:00"
+      }
+    },
+    {
+      "id": "Event:evt_0125",
+      "label": "Event",
+      "name": "Haegeum Duo Late Set (mock)",
+      "nameKo": "해금 듀오 심야공연",
+      "lat": 37.5739,
+      "lon": 126.9905,
+      "props": {
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-11",
+        "free": true,
+        "kind": "traditional music",
+        "startTime": "20:00"
+      }
+    },
+    {
+      "id": "Event:evt_0126",
+      "label": "Event",
+      "name": "Letterpress Memories (mock)",
+      "nameKo": "활판 기억전",
+      "lat": 37.5662,
+      "lon": 126.9915,
+      "props": {
+        "startDate": "2026-11-20",
+        "endDate": "2026-12-31",
+        "free": true,
+        "kind": "exhibition",
+        "startTime": "11:00"
+      }
+    },
+    {
+      "id": "Event:evt_0127",
+      "label": "Event",
+      "name": "Winter Pansori Sampler (mock)",
+      "nameKo": "겨울 판소리 맛보기",
+      "lat": 37.569,
+      "lon": 126.988,
+      "props": {
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-13",
+        "free": true,
+        "kind": "traditional music",
+        "startTime": "18:00"
+      }
+    },
+    {
+      "id": "Event:evt_0128",
+      "label": "Event",
+      "name": "Knot & Thread Workshop (mock)",
+      "nameKo": "매듭 공방",
+      "lat": 37.5768,
+      "lon": 126.9851,
+      "props": {
+        "startDate": "2026-12-12",
+        "endDate": "2026-12-12",
+        "free": false,
+        "kind": "craft",
+        "startTime": "14:00"
+      }
+    },
+    {
+      "id": "Event:evt_0129",
+      "label": "Event",
+      "name": "Celadon Shadows (mock)",
+      "nameKo": "청자 그림자전",
+      "lat": 37.5745,
+      "lon": 126.9862,
+      "props": {
+        "startDate": "2026-12-05",
+        "endDate": "2026-12-28",
+        "free": false,
+        "kind": "exhibition",
+        "startTime": "10:00"
+      }
+    },
+    {
+      "id": "Event:evt_0130",
+      "label": "Event",
+      "name": "Daegeum at Dusk (mock)",
+      "nameKo": "해질녘 대금",
+      "lat": 37.5739,
+      "lon": 126.9905,
+      "props": {
+        "startDate": "2026-12-18",
+        "endDate": "2026-12-18",
+        "free": true,
+        "kind": "traditional music",
+        "startTime": "17:30"
+      }
+    },
+    {
+      "id": "Place:p_045",
+      "label": "Place",
+      "name": "Grandma Kim's Noodle Corner (mock)",
+      "nameKo": "김할머니 국수집",
+      "lat": 37.5751,
+      "lon": 126.9876,
+      "props": {
+        "since": 1978,
+        "yearsOpen": 48,
+        "signatureDish": "knife-cut noodles",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_046",
+      "label": "Place",
+      "name": "Three Brothers Dumpling House (mock)",
+      "nameKo": "삼형제 만두집",
+      "lat": 37.5733,
+      "lon": 126.9893,
+      "props": {
+        "since": 1984,
+        "yearsOpen": 42,
+        "signatureDish": "steamed dumplings",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_047",
+      "label": "Place",
+      "name": "Old Kettle Ox-Bone Soup (mock)",
+      "nameKo": "옛주전자 곰탕",
+      "lat": 37.5729,
+      "lon": 126.9918,
+      "props": {
+        "since": 1969,
+        "yearsOpen": 57,
+        "signatureDish": "ox-bone soup",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_048",
+      "label": "Place",
+      "name": "Inkwell Mung-Bean Pancakes (mock)",
+      "nameKo": "잉크병 빈대떡",
+      "lat": 37.5669,
+      "lon": 126.9902,
+      "props": {
+        "since": 1975,
+        "yearsOpen": 51,
+        "signatureDish": "mung-bean pancakes",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_049",
+      "label": "Place",
+      "name": "Pressman's Cold Noodles (mock)",
+      "nameKo": "인쇄공 냉면",
+      "lat": 37.5657,
+      "lon": 126.9928,
+      "props": {
+        "since": 1981,
+        "yearsOpen": 45,
+        "signatureDish": "cold buckwheat noodles",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_050",
+      "label": "Place",
+      "name": "Lantern Alley Tofu Stew (mock)",
+      "nameKo": "등불골목 순두부",
+      "lat": 37.5761,
+      "lon": 126.984,
+      "props": {
+        "since": 1988,
+        "yearsOpen": 38,
+        "signatureDish": "soft tofu stew",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_051",
+      "label": "Place",
+      "name": "Stone Bridge Rice Soup (mock)",
+      "nameKo": "돌다리 국밥",
+      "lat": 37.5698,
+      "lon": 126.9866,
+      "props": {
+        "since": 1972,
+        "yearsOpen": 54,
+        "signatureDish": "rice soup",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_052",
+      "label": "Place",
+      "name": "Teahouse of Nine Windows (mock)",
+      "nameKo": "아홉창 찻집",
+      "lat": 37.5776,
+      "lon": 126.9858,
+      "props": {
+        "since": 1983,
+        "yearsOpen": 43,
+        "signatureDish": "jujube tea",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_053",
+      "label": "Place",
+      "name": "Blue Gate Bibimbap (mock)",
+      "nameKo": "푸른대문 비빔밥",
+      "lat": 37.5742,
+      "lon": 126.984,
+      "props": {
+        "since": 1979,
+        "yearsOpen": 47,
+        "signatureDish": "brass-bowl bibimbap",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_054",
+      "label": "Place",
+      "name": "Night Market Sundae Stall (mock)",
+      "nameKo": "야시장 순대",
+      "lat": 37.5703,
+      "lon": 126.9897,
+      "props": {
+        "since": 1990,
+        "yearsOpen": 36,
+        "signatureDish": "blood sausage",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_055",
+      "label": "Place",
+      "name": "Ikseon Courtyard Kalguksu (mock)",
+      "nameKo": "익선마당 칼국수",
+      "lat": 37.5744,
+      "lon": 126.9912,
+      "props": {
+        "since": 1986,
+        "yearsOpen": 40,
+        "signatureDish": "clam noodle soup",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_056",
+      "label": "Place",
+      "name": "Printer's Rest Pork Bone Stew (mock)",
+      "nameKo": "인쇄쉼터 감자탕",
+      "lat": 37.5652,
+      "lon": 126.9897,
+      "props": {
+        "since": 1977,
+        "yearsOpen": 49,
+        "signatureDish": "pork bone stew",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Heritage:fh_0412",
+      "label": "Heritage",
+      "name": "Future Heritage F-0412 (mock)",
+      "nameKo": "미래유산 F-0412",
+      "props": {
+        "designated": 2014,
+        "category": "lifestyle"
+      }
+    },
+    {
+      "id": "Heritage:fh_0518",
+      "label": "Heritage",
+      "name": "Future Heritage F-0518 (mock)",
+      "nameKo": "미래유산 F-0518",
+      "props": {
+        "designated": 2016,
+        "category": "lifestyle"
+      }
+    },
+    {
+      "id": "Heritage:fh_0733",
+      "label": "Heritage",
+      "name": "Future Heritage F-0733 (mock)",
+      "nameKo": "미래유산 F-0733",
+      "props": {
+        "designated": 2019,
+        "category": "industry"
+      }
+    },
+    {
+      "id": "Course:c_01",
+      "label": "Course",
+      "name": "Old Alleys Walk (mock)",
+      "nameKo": "옛골목 산책",
+      "props": {
+        "lengthKm": 2.4,
+        "stops": 4
+      }
+    },
+    {
+      "id": "Course:c_02",
+      "label": "Course",
+      "name": "Print & Pancake Trail (mock)",
+      "nameKo": "인쇄와 빈대떡 길",
+      "props": {
+        "lengthKm": 1.8,
+        "stops": 3
+      }
+    },
+    {
+      "id": "Source:s_009",
+      "label": "Source",
+      "name": "Mock Market Association — markets/members",
+      "props": {
+        "url": "https://example.org/mock/markets/members",
+        "publisher": "Mock Market Association",
+        "retrievedOn": "2026-11-02"
+      }
+    },
+    {
+      "id": "Source:s_010",
+      "label": "Source",
+      "name": "Mock Food Columnists Guild — columns/winter-soups",
+      "props": {
+        "url": "https://example.org/mock/columns/winter-soups",
+        "publisher": "Mock Food Columnists Guild",
+        "retrievedOn": "2026-12-01"
+      }
+    },
+    {
+      "id": "Venue:v_015",
+      "label": "Venue",
+      "name": "Hillside Reading Room (mock)",
+      "nameKo": "언덕 열람실",
+      "lat": 37.58,
+      "lon": 126.9875,
+      "props": {
+        "capacity": 170
+      }
+    },
+    {
+      "id": "Event:evt_0131",
+      "label": "Event",
+      "name": "Folk Song Open Mic (mock)",
+      "nameKo": "민요 오픈마이크",
+      "lat": 37.58,
+      "lon": 126.9875,
+      "props": {
+        "startDate": "2026-12-14",
+        "endDate": "2026-12-14",
+        "free": true,
+        "kind": "traditional music",
+        "startTime": "19:00"
+      }
+    },
+    {
+      "id": "Event:evt_0132",
+      "label": "Event",
+      "name": "Hanji Print Fair (mock)",
+      "nameKo": "한지 판화전",
+      "lat": 37.5662,
+      "lon": 126.9915,
+      "props": {
+        "startDate": "2026-12-02",
+        "endDate": "2026-12-09",
+        "free": true,
+        "kind": "exhibition",
+        "startTime": "10:00"
+      }
+    },
+    {
+      "id": "Event:evt_0133",
+      "label": "Event",
+      "name": "Brass Bowl Making Demo (mock)",
+      "nameKo": "유기 만들기 시연",
+      "lat": 37.569,
+      "lon": 126.988,
+      "props": {
+        "startDate": "2026-12-11",
+        "endDate": "2026-12-11",
+        "free": false,
+        "kind": "craft",
+        "startTime": "15:00"
+      }
+    },
+    {
+      "id": "Event:evt_0134",
+      "label": "Event",
+      "name": "Gayageum Winter Recital (mock)",
+      "nameKo": "가야금 겨울 독주회",
+      "lat": 37.58,
+      "lon": 126.9875,
+      "props": {
+        "startDate": "2026-12-19",
+        "endDate": "2026-12-19",
+        "free": false,
+        "kind": "traditional music",
+        "startTime": "19:30"
+      }
+    },
+    {
+      "id": "Place:p_057",
+      "label": "Place",
+      "name": "Hilltop Barley Rice Table (mock)",
+      "nameKo": "언덕 보리밥",
+      "lat": 37.5805,
+      "lon": 126.9866,
+      "props": {
+        "since": 1980,
+        "yearsOpen": 46,
+        "signatureDish": "barley rice set",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_058",
+      "label": "Place",
+      "name": "Corner Fish-Cake Stand (mock)",
+      "nameKo": "모퉁이 어묵",
+      "lat": 37.569,
+      "lon": 126.9921,
+      "props": {
+        "since": 1989,
+        "yearsOpen": 37,
+        "signatureDish": "fish cakes",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_059",
+      "label": "Place",
+      "name": "Copper Pot Bulgogi (mock)",
+      "nameKo": "구리솥 불고기",
+      "lat": 37.5716,
+      "lon": 126.9858,
+      "props": {
+        "since": 1974,
+        "yearsOpen": 52,
+        "signatureDish": "copper-pot bulgogi",
+        "category": "restaurant"
+      }
+    },
+    {
+      "id": "Place:p_060",
+      "label": "Place",
+      "name": "Midnight Porridge Kitchen (mock)",
+      "nameKo": "자정 죽집",
+      "lat": 37.5675,
+      "lon": 126.9874,
+      "props": {
+        "since": 1985,
+        "yearsOpen": 41,
+        "signatureDish": "pine-nut porridge",
+        "category": "restaurant"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "IN_DISTRICT:Venue:v_010->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_010",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Venue:v_011->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_011",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Venue:v_012->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_012",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Venue:v_013->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_013",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Venue:v_014->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_014",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0123->Venue:v_010",
+      "type": "HELD_AT",
+      "source": "Event:evt_0123",
+      "target": "Venue:v_010",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0123->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0123",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0123->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0123",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0124->Venue:v_011",
+      "type": "HELD_AT",
+      "source": "Event:evt_0124",
+      "target": "Venue:v_011",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0124->Kind:exhibition",
+      "type": "OF_KIND",
+      "source": "Event:evt_0124",
+      "target": "Kind:exhibition",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0124->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0124",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0125->Venue:v_012",
+      "type": "HELD_AT",
+      "source": "Event:evt_0125",
+      "target": "Venue:v_012",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0125->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0125",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0125->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0125",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0126->Venue:v_013",
+      "type": "HELD_AT",
+      "source": "Event:evt_0126",
+      "target": "Venue:v_013",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0126->Kind:exhibition",
+      "type": "OF_KIND",
+      "source": "Event:evt_0126",
+      "target": "Kind:exhibition",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0126->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0126",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0127->Venue:v_014",
+      "type": "HELD_AT",
+      "source": "Event:evt_0127",
+      "target": "Venue:v_014",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0127->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0127",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0127->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0127",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0128->Venue:v_011",
+      "type": "HELD_AT",
+      "source": "Event:evt_0128",
+      "target": "Venue:v_011",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0128->Kind:craft",
+      "type": "OF_KIND",
+      "source": "Event:evt_0128",
+      "target": "Kind:craft",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0128->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0128",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0129->Venue:v_010",
+      "type": "HELD_AT",
+      "source": "Event:evt_0129",
+      "target": "Venue:v_010",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0129->Kind:exhibition",
+      "type": "OF_KIND",
+      "source": "Event:evt_0129",
+      "target": "Kind:exhibition",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0129->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0129",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0130->Venue:v_012",
+      "type": "HELD_AT",
+      "source": "Event:evt_0130",
+      "target": "Venue:v_012",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0130->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0130",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0130->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0130",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "SIMILAR_TO:Event:evt_0123->Event:evt_0125",
+      "type": "SIMILAR_TO",
+      "source": "Event:evt_0123",
+      "target": "Event:evt_0125",
+      "props": {
+        "score": 0.91
+      }
+    },
+    {
+      "id": "SIMILAR_TO:Event:evt_0125->Event:evt_0127",
+      "type": "SIMILAR_TO",
+      "source": "Event:evt_0125",
+      "target": "Event:evt_0127",
+      "props": {
+        "score": 0.87
+      }
+    },
+    {
+      "id": "SIMILAR_TO:Event:evt_0124->Event:evt_0129",
+      "type": "SIMILAR_TO",
+      "source": "Event:evt_0124",
+      "target": "Event:evt_0129",
+      "props": {
+        "score": 0.84
+      }
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_045->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_045",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_045->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_045",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_045->Source:s_003",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_045",
+      "target": "Source:s_003",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_046->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_046",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_046->Area:ikseon",
+      "type": "IN_AREA",
+      "source": "Place:p_046",
+      "target": "Area:ikseon",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_046->Source:s_003",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_046",
+      "target": "Source:s_003",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_047->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_047",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_047->Area:ikseon",
+      "type": "IN_AREA",
+      "source": "Place:p_047",
+      "target": "Area:ikseon",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_047->Source:s_003",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_047",
+      "target": "Source:s_003",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_048->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_048",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_048->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_048",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_048->Source:s_004",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_048",
+      "target": "Source:s_004",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_049->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_049",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_049->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_049",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_049->Source:s_004",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_049",
+      "target": "Source:s_004",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_050->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_050",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_050->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_050",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_050->Source:s_003",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_050",
+      "target": "Source:s_003",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_051->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_051",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_051->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_051",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_051->Source:s_007",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_051",
+      "target": "Source:s_007",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_052->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_052",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_052->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_052",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_052->Source:s_003",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_052",
+      "target": "Source:s_003",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_053->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_053",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_053->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_053",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_053->Source:s_007",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_053",
+      "target": "Source:s_007",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_054->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_054",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_054->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_054",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_054->Source:s_008",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_054",
+      "target": "Source:s_008",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_055->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_055",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_055->Area:ikseon",
+      "type": "IN_AREA",
+      "source": "Place:p_055",
+      "target": "Area:ikseon",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_055->Source:s_008",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_055",
+      "target": "Source:s_008",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_056->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_056",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_056->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_056",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_056->Source:s_004",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_056",
+      "target": "Source:s_004",
+      "props": {}
+    },
+    {
+      "id": "HAS_HERITAGE:Place:p_045->Heritage:fh_0412",
+      "type": "HAS_HERITAGE",
+      "source": "Place:p_045",
+      "target": "Heritage:fh_0412",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Heritage:fh_0412->Source:s_005",
+      "type": "SOURCED_FROM",
+      "source": "Heritage:fh_0412",
+      "target": "Source:s_005",
+      "props": {}
+    },
+    {
+      "id": "HAS_HERITAGE:Place:p_047->Heritage:fh_0518",
+      "type": "HAS_HERITAGE",
+      "source": "Place:p_047",
+      "target": "Heritage:fh_0518",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Heritage:fh_0518->Source:s_005",
+      "type": "SOURCED_FROM",
+      "source": "Heritage:fh_0518",
+      "target": "Source:s_005",
+      "props": {}
+    },
+    {
+      "id": "HAS_HERITAGE:Place:p_048->Heritage:fh_0733",
+      "type": "HAS_HERITAGE",
+      "source": "Place:p_048",
+      "target": "Heritage:fh_0733",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Heritage:fh_0733->Source:s_005",
+      "type": "SOURCED_FROM",
+      "source": "Heritage:fh_0733",
+      "target": "Source:s_005",
+      "props": {}
+    },
+    {
+      "id": "HAS_HERITAGE:Place:p_051->Heritage:fh_0733",
+      "type": "HAS_HERITAGE",
+      "source": "Place:p_051",
+      "target": "Heritage:fh_0733",
+      "props": {}
+    },
+    {
+      "id": "HAS_STOP:Course:c_01->Place:p_052",
+      "type": "HAS_STOP",
+      "source": "Course:c_01",
+      "target": "Place:p_052",
+      "props": {
+        "order": 1
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_01->Place:p_050",
+      "type": "HAS_STOP",
+      "source": "Course:c_01",
+      "target": "Place:p_050",
+      "props": {
+        "order": 2
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_01->Place:p_053",
+      "type": "HAS_STOP",
+      "source": "Course:c_01",
+      "target": "Place:p_053",
+      "props": {
+        "order": 3
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_01->Venue:v_010",
+      "type": "HAS_STOP",
+      "source": "Course:c_01",
+      "target": "Venue:v_010",
+      "props": {
+        "order": 4
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_02->Venue:v_013",
+      "type": "HAS_STOP",
+      "source": "Course:c_02",
+      "target": "Venue:v_013",
+      "props": {
+        "order": 1
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_02->Place:p_056",
+      "type": "HAS_STOP",
+      "source": "Course:c_02",
+      "target": "Place:p_056",
+      "props": {
+        "order": 2
+      }
+    },
+    {
+      "id": "HAS_STOP:Course:c_02->Place:p_049",
+      "type": "HAS_STOP",
+      "source": "Course:c_02",
+      "target": "Place:p_049",
+      "props": {
+        "order": 3
+      }
+    },
+    {
+      "id": "PART_OF:Area:insadong->District:Jongno-gu",
+      "type": "PART_OF",
+      "source": "Area:insadong",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "PART_OF:Area:ikseon->District:Jongno-gu",
+      "type": "PART_OF",
+      "source": "Area:ikseon",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "PART_OF:Area:euljiro->District:Jung-gu",
+      "type": "PART_OF",
+      "source": "Area:euljiro",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Course:c_01->Source:s_006",
+      "type": "SOURCED_FROM",
+      "source": "Course:c_01",
+      "target": "Source:s_006",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Course:c_02->Source:s_006",
+      "type": "SOURCED_FROM",
+      "source": "Course:c_02",
+      "target": "Source:s_006",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Venue:v_015->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Venue:v_015",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0131->Venue:v_015",
+      "type": "HELD_AT",
+      "source": "Event:evt_0131",
+      "target": "Venue:v_015",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0131->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0131",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0131->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0131",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0132->Venue:v_013",
+      "type": "HELD_AT",
+      "source": "Event:evt_0132",
+      "target": "Venue:v_013",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0132->Kind:exhibition",
+      "type": "OF_KIND",
+      "source": "Event:evt_0132",
+      "target": "Kind:exhibition",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0132->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0132",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0133->Venue:v_014",
+      "type": "HELD_AT",
+      "source": "Event:evt_0133",
+      "target": "Venue:v_014",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0133->Kind:craft",
+      "type": "OF_KIND",
+      "source": "Event:evt_0133",
+      "target": "Kind:craft",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0133->Source:s_002",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0133",
+      "target": "Source:s_002",
+      "props": {}
+    },
+    {
+      "id": "HELD_AT:Event:evt_0134->Venue:v_015",
+      "type": "HELD_AT",
+      "source": "Event:evt_0134",
+      "target": "Venue:v_015",
+      "props": {}
+    },
+    {
+      "id": "OF_KIND:Event:evt_0134->Kind:traditional_music",
+      "type": "OF_KIND",
+      "source": "Event:evt_0134",
+      "target": "Kind:traditional_music",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Event:evt_0134->Source:s_001",
+      "type": "SOURCED_FROM",
+      "source": "Event:evt_0134",
+      "target": "Source:s_001",
+      "props": {}
+    },
+    {
+      "id": "SIMILAR_TO:Event:evt_0131->Event:evt_0130",
+      "type": "SIMILAR_TO",
+      "source": "Event:evt_0131",
+      "target": "Event:evt_0130",
+      "props": {
+        "score": 0.82
+      }
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_057->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_057",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_057->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_057",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_057->Source:s_009",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_057",
+      "target": "Source:s_009",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_058->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_058",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_058->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_058",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_058->Source:s_009",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_058",
+      "target": "Source:s_009",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_059->District:Jongno-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_059",
+      "target": "District:Jongno-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_059->Area:insadong",
+      "type": "IN_AREA",
+      "source": "Place:p_059",
+      "target": "Area:insadong",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_059->Source:s_010",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_059",
+      "target": "Source:s_010",
+      "props": {}
+    },
+    {
+      "id": "IN_DISTRICT:Place:p_060->District:Jung-gu",
+      "type": "IN_DISTRICT",
+      "source": "Place:p_060",
+      "target": "District:Jung-gu",
+      "props": {}
+    },
+    {
+      "id": "IN_AREA:Place:p_060->Area:euljiro",
+      "type": "IN_AREA",
+      "source": "Place:p_060",
+      "target": "Area:euljiro",
+      "props": {}
+    },
+    {
+      "id": "SOURCED_FROM:Place:p_060->Source:s_010",
+      "type": "SOURCED_FROM",
+      "source": "Place:p_060",
+      "target": "Source:s_010",
+      "props": {}
+    },
+    {
+      "id": "NEAR:Event:evt_0131->Place:p_057",
+      "type": "NEAR",
+      "source": "Event:evt_0131",
+      "target": "Place:p_057",
+      "props": {
+        "meters": 121,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0132->Place:p_058",
+      "type": "NEAR",
+      "source": "Event:evt_0132",
+      "target": "Place:p_058",
+      "props": {
+        "meters": 395,
+        "walkMin": 7
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0133->Place:p_060",
+      "type": "NEAR",
+      "source": "Event:evt_0133",
+      "target": "Place:p_060",
+      "props": {
+        "meters": 219,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0134->Place:p_057",
+      "type": "NEAR",
+      "source": "Event:evt_0134",
+      "target": "Place:p_057",
+      "props": {
+        "meters": 121,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0127->Place:p_059",
+      "type": "NEAR",
+      "source": "Event:evt_0127",
+      "target": "Place:p_059",
+      "props": {
+        "meters": 435,
+        "walkMin": 8
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0123->Place:p_045",
+      "type": "NEAR",
+      "source": "Event:evt_0123",
+      "target": "Place:p_045",
+      "props": {
+        "meters": 175,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0123->Place:p_053",
+      "type": "NEAR",
+      "source": "Event:evt_0123",
+      "target": "Place:p_053",
+      "props": {
+        "meters": 246,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0123->Place:p_046",
+      "type": "NEAR",
+      "source": "Event:evt_0123",
+      "target": "Place:p_046",
+      "props": {
+        "meters": 380,
+        "walkMin": 7
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0123->Place:p_050",
+      "type": "NEAR",
+      "source": "Event:evt_0123",
+      "target": "Place:p_050",
+      "props": {
+        "meters": 329,
+        "walkMin": 6
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0124->Place:p_052",
+      "type": "NEAR",
+      "source": "Event:evt_0124",
+      "target": "Place:p_052",
+      "props": {
+        "meters": 135,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0124->Place:p_050",
+      "type": "NEAR",
+      "source": "Event:evt_0124",
+      "target": "Place:p_050",
+      "props": {
+        "meters": 155,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0124->Place:p_045",
+      "type": "NEAR",
+      "source": "Event:evt_0124",
+      "target": "Place:p_045",
+      "props": {
+        "meters": 363,
+        "walkMin": 7
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0125->Place:p_046",
+      "type": "NEAR",
+      "source": "Event:evt_0125",
+      "target": "Place:p_046",
+      "props": {
+        "meters": 156,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0125->Place:p_047",
+      "type": "NEAR",
+      "source": "Event:evt_0125",
+      "target": "Place:p_047",
+      "props": {
+        "meters": 200,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0125->Place:p_055",
+      "type": "NEAR",
+      "source": "Event:evt_0125",
+      "target": "Place:p_055",
+      "props": {
+        "meters": 104,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0126->Place:p_048",
+      "type": "NEAR",
+      "source": "Event:evt_0126",
+      "target": "Place:p_048",
+      "props": {
+        "meters": 173,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0126->Place:p_049",
+      "type": "NEAR",
+      "source": "Event:evt_0126",
+      "target": "Place:p_049",
+      "props": {
+        "meters": 159,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0126->Place:p_056",
+      "type": "NEAR",
+      "source": "Event:evt_0126",
+      "target": "Place:p_056",
+      "props": {
+        "meters": 242,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0127->Place:p_051",
+      "type": "NEAR",
+      "source": "Event:evt_0127",
+      "target": "Place:p_051",
+      "props": {
+        "meters": 190,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0127->Place:p_054",
+      "type": "NEAR",
+      "source": "Event:evt_0127",
+      "target": "Place:p_054",
+      "props": {
+        "meters": 260,
+        "walkMin": 5
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0128->Place:p_052",
+      "type": "NEAR",
+      "source": "Event:evt_0128",
+      "target": "Place:p_052",
+      "props": {
+        "meters": 135,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0128->Place:p_050",
+      "type": "NEAR",
+      "source": "Event:evt_0128",
+      "target": "Place:p_050",
+      "props": {
+        "meters": 155,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0129->Place:p_045",
+      "type": "NEAR",
+      "source": "Event:evt_0129",
+      "target": "Place:p_045",
+      "props": {
+        "meters": 175,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0129->Place:p_053",
+      "type": "NEAR",
+      "source": "Event:evt_0129",
+      "target": "Place:p_053",
+      "props": {
+        "meters": 246,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0130->Place:p_055",
+      "type": "NEAR",
+      "source": "Event:evt_0130",
+      "target": "Place:p_055",
+      "props": {
+        "meters": 104,
+        "walkMin": 2
+      }
+    },
+    {
+      "id": "NEAR:Event:evt_0130->Place:p_047",
+      "type": "NEAR",
+      "source": "Event:evt_0130",
+      "target": "Place:p_047",
+      "props": {
+        "meters": 200,
+        "walkMin": 4
+      }
+    },
+    {
+      "id": "NEAR:Venue:v_010->Place:p_045",
+      "type": "NEAR",
+      "source": "Venue:v_010",
+      "target": "Place:p_045",
+      "props": {
+        "meters": 175,
+        "walkMin": 3
+      }
+    },
+    {
+      "id": "NEAR:Place:p_049->Place:p_048",
+      "type": "NEAR",
+      "source": "Place:p_049",
+      "target": "Place:p_048",
+      "props": {
+        "meters": 331,
+        "walkMin": 6
+      }
+    },
+    {
+      "id": "NEAR:Place:p_049->Place:p_054",
+      "type": "NEAR",
+      "source": "Place:p_049",
+      "target": "Place:p_054",
+      "props": {
+        "meters": 725,
+        "walkMin": 13
+      }
+    },
+    {
+      "id": "NEAR:Place:p_045->Place:p_046",
+      "type": "NEAR",
+      "source": "Place:p_045",
+      "target": "Place:p_046",
+      "props": {
+        "meters": 313,
+        "walkMin": 6
+      }
+    }
+  ]
+}
