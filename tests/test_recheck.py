@@ -21,6 +21,7 @@ from golmok.recheck import (CREATE_VERIFICATION, Fetched, Fetcher, StoreLocked, 
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from verifier_guard import check as guard_check  # noqa: E402
+from verifier_guard import check_parameters  # noqa: E402
 
 DB = ROOT / "data" / "golmok.rl"
 RELATE = shutil.which("relate")
@@ -129,6 +130,66 @@ class ClassifyTests(unittest.TestCase):
 
 
 class RecheckTests(unittest.TestCase):
+    def test_changed_and_unreachable_stay_due_with_separate_retry_day(self):
+        from golmok.recheck import STALE_EVENTS
+        with tempfile.TemporaryDirectory() as d:
+            path = store_copy(d)
+            ids = ["seoul-157652", "seoul-159756", "seoul-159958"]
+            self.run_recheck(path, {ids[0]: "404", ids[1]: "timeout"}, ids=ids,
+                             checked_at=lambda: "2026-12-11T12:00:00+09:00")
+            c = relate.connect(str(path), read_only=True)
+            try:
+                explicit = [dict(r) for r in c.execute(STALE_EVENTS, {"ids": ids, "date": "2026-12-11", "limit": 500})]
+                for r in explicit:
+                    if r["id"] == ids[2]:
+                        self.assertEqual((r["ageDays"], r["isDue"]), (0, False))
+                    else:
+                        self.assertEqual((r["ageDays"], r["isDue"], r["retryReady"], r["nextRetry"]),
+                                         (37, True, False, "2026-12-12"))
+                selected = lambda date: [dict(r) for r in c.execute(STALE_EVENTS, {"ids": None, "date": date, "limit": 500})]
+                today, tomorrow = selected("2026-12-11"), selected("2026-12-12")
+                self.assertEqual(len(today), 206)  # 208 due, with 2 deferred attempts
+                self.assertEqual(len(tomorrow), 208)
+                self.assertTrue(set(ids[:2]) <= {r["id"] for r in tomorrow})
+                audit = list(c.execute((ROOT / "queries/03_trust_audit.cypher").read_text(encoding="utf-8").rstrip().rstrip(';'),
+                                       {"date": "2026-12-11"}))
+                ev = next(r for r in audit if r["sourceId"] == EVENT["sourceId"])
+                self.assertEqual(ev["staleFacts"], len(today) + ev["retryDeferredFacts"])
+                # Relevant current evening events with eligible restaurants outrank remote/ended records.
+                first = tomorrow[0]
+                self.assertTrue(first["current"] and first["evening"])
+                self.assertGreater(first["nearRestaurants"], 0)
+            finally:
+                c.close()
+
+    def test_reader_waits_for_writer_then_reads_new_receipt(self):
+        import threading
+        from golmok.db import open_read_only
+        with tempfile.TemporaryDirectory() as d:
+            path = store_copy(d)
+            holder = relate.connect(str(path))
+            try:
+                with self.assertRaisesRegex(StoreLocked, "one writer OR many readers"):
+                    with open_read_only(path, wait_s=0.05):
+                        pass
+                write_verification(holder, make_record(EVENT, Fetched("https://example.org", 200), "confirmed", "lock test"))
+                results = []
+                def read_after_release():
+                    try:
+                        with open_read_only(path, wait_s=2) as reader:
+                            results.append(list(reader.execute("MATCH (v:Verification) RETURN count(v) AS n"))[0]["n"])
+                    except Exception as e:
+                        results.append(e)
+                thread = threading.Thread(target=read_after_release)
+                thread.start()
+                time.sleep(0.15)
+                holder.close()
+                thread.join(timeout=5)
+                self.assertFalse(thread.is_alive())
+                self.assertEqual(results, [1])
+            finally:
+                holder.close()
+
     def run_recheck(self, path: Path, modes: dict, **kw):
         ids = kw.pop("ids", None)
         fetcher = FakeFetcher(modes)
@@ -298,9 +359,18 @@ class VerifierGuardTests(unittest.TestCase):
         for stmt, code in [(CREATE_VERIFICATION, 0), ("MATCH (e:Event) SET e.name = 'x'", 2)]:
             p = subprocess.run([sys.executable, str(ROOT / "scripts/verifier_guard.py")],
                                input=json.dumps({"tool_name": "mcp__golmok_verifier__write_cypher",
-                                                 "tool_input": {"statement": stmt}}),
+                                                 "tool_input": {"statement": stmt, "parameters": make_record(
+                                                     EVENT, Fetched("https://example.org", 200), "confirmed", "test")}}),
                                capture_output=True, text=True, timeout=30)
             self.assertEqual(p.returncode, code, p.stderr)
+
+    def test_receipt_bound_values_are_validated(self):
+        rec = make_record(EVENT, Fetched("https://example.org", 200), "confirmed", "test")
+        self.assertIsNone(check_parameters(rec))
+        for patch in [{"outcome": "invented"}, {"checkedAt": "2026-12-11"}, {"httpStatus": True},
+                      {"httpStatus": None}, {"fieldsChecked": "all fields"}, {"url": "javascript:alert(1)"},
+                      {"extra": "unexpected"}, {"note": None}]:
+            self.assertIsNotNone(check_parameters({**rec, **patch}), patch)
 
     def test_verifier_config(self):
         cfg = json.loads((ROOT / ".mcp.verifier.json").read_text(encoding="utf-8"))["mcpServers"]["golmok_verifier"]

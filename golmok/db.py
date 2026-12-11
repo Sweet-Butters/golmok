@@ -2,12 +2,40 @@
 from __future__ import annotations
 
 import time
+import sys
 from contextlib import contextmanager
 from pathlib import Path
 
 import relate
 
 from .common import DB_PATH, QUERY_DIR, ROOT
+
+
+class StoreLocked(Exception):
+    """A bounded lock wait expired; the caller can report a useful handoff message."""
+
+
+def connect_with_retry(path: Path, *, read_only: bool, wait_s: float = 10.0):
+    deadline = time.monotonic() + max(0, wait_s)
+    delay = 0.05
+    announced = False
+    while True:
+        try:
+            return relate.connect(str(path), read_only=read_only)
+        except Exception as e:
+            if "storage locked" not in str(e).lower():
+                raise
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise StoreLocked(
+                    f"storage locked after waiting {wait_s:g}s. Relate allows one writer OR many readers. "
+                    "Stop the persistent reader MCP before re-checking; close the verifier before restarting readers."
+                ) from None
+            if not announced:
+                print(f"golmok: storage locked; retrying with backoff for up to {wait_s:g}s...", file=sys.stderr)
+                announced = True
+            time.sleep(min(delay, remaining))
+            delay = min(delay * 2, 0.5)
 
 
 def resolve(path: Path) -> Path:
@@ -19,17 +47,7 @@ def open_read_only(path: Path = DB_PATH, wait_s: float = 10.0):
     p = resolve(path)
     if not p.exists():
         raise SystemExit(f"{path} not found. Run: python -m golmok build")
-    # Relate's single-file store is one writer OR many readers. While `recheck` commits a receipt (a few ms) the
-    # store is locked; wait a little instead of failing.
-    deadline = time.monotonic() + wait_s
-    while True:
-        try:
-            conn = relate.connect(str(p), read_only=True)
-            break
-        except Exception as e:
-            if "storage locked" not in str(e).lower() or time.monotonic() >= deadline:
-                raise
-            time.sleep(0.2)
+    conn = connect_with_retry(p, read_only=True, wait_s=wait_s)
     try:
         yield conn
     finally:

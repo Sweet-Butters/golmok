@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .common import AS_OF, DB_PATH, short_hash
+from .db import StoreLocked, connect_with_retry
 
 USER_AGENT = "golmok-recheck/0.1 (+https://github.com/Sweet-Butters/golmok; polite re-check of public listings)"
 TIMEOUT_S = 15
@@ -47,10 +48,6 @@ KST = dt.timezone(dt.timedelta(hours=9))
 EXIT_LOCKED = 5               # same code the relate CLI uses for "storage locked"
 VERIFICATION_LABEL = "Verification"
 VERIFICATION_TYPES = ("VERIFIES", "USED_SOURCE")
-
-
-class StoreLocked(Exception):
-    pass
 
 
 # --- robots.txt (RFC 9309: the most specific group, then the longest matching rule; Allow wins a tie) ---------
@@ -228,16 +225,29 @@ MATCH (e:Event)-[r:SOURCED_FROM]->(s:Source)
 WHERE e.officialUrl IS NOT NULL AND ($ids IS NULL OR e.id IN $ids)
 WITH e, r, s, day,
      COLLECT { MATCH (v:Verification)-[:VERIFIES]->(e) WHERE v.checkedOn <= day
-               RETURN v.checkedOn AS on ORDER BY v.checkedAt DESC LIMIT 1 } AS last
-WITH e, r, s, day, CASE WHEN size(last) > 0 AND last[0] > r.retrievedOn THEN last[0] ELSE r.retrievedOn END AS seen
-WITH e, r, s, duration.inDays(seen, day).days AS ageDays,
+               RETURN v ORDER BY v.checkedAt DESC, v.id DESC LIMIT 1 } AS checks,
+     COLLECT { MATCH (v:Verification)-[:VERIFIES]->(e) WHERE v.checkedOn <= day AND v.outcome = 'confirmed'
+               RETURN toString(v.checkedOn) ORDER BY v.checkedAt DESC, v.id DESC LIMIT 1 } AS confirmed
+WITH e, r, s, day, confirmed, checks[0] AS last
+WITH e, r, s, day, confirmed, last,
+     CASE WHEN last.outcome = 'confirmed' AND last.checkedOn > r.retrievedOn
+          THEN last.checkedOn ELSE r.retrievedOn END AS seen
+WITH e, r, s, day, confirmed, last, seen, duration.inDays(seen, day).days AS ageDays,
      (e.startDate <= day AND day <= e.endDate) AS current,
-     COUNT { (e)-[:NEAR]->(:Restaurant) } AS nearRestaurants
-WHERE $ids IS NOT NULL OR ageDays > s.recheckDays
+     split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] AS lastTime,
+     COUNT { (e)-[n:NEAR]->(p:Restaurant) WHERE n.walkMin <= 10
+               AND duration.between(p.licensedSince, day).years >= 30 } AS nearRestaurants
+WITH *, (ageDays > s.recheckDays OR coalesce(last.outcome IN ['changed', 'unreachable'], false)) AS isDue,
+     (last IS NULL OR last.outcome = 'confirmed' OR day > last.checkedOn) AS retryReady
+WHERE $ids IS NOT NULL OR (isDue AND retryReady)
 RETURN e.id AS id, e.name AS name, e.nameKo AS nameKo, toString(e.startDate) AS startDate,
        toString(e.endDate) AS endDate, e.officialUrl AS url, s.id AS sourceId, s.kind AS sourceKind,
-       s.recheckDays AS recheckDays, r.fields AS fields, toString(r.retrievedOn) AS retrievedOn, ageDays, current
-ORDER BY current DESC, nearRestaurants DESC, ageDays DESC, id
+       s.recheckDays AS recheckDays, r.fields AS fields, toString(r.retrievedOn) AS retrievedOn, ageDays, current,
+       toString(seen) AS freshnessOn, toString(last.checkedOn) AS lastAttempt, confirmed[0] AS lastConfirmed,
+       last.outcome AS latestOutcome, isDue, retryReady,
+       CASE WHEN last.outcome IN ['changed', 'unreachable'] THEN toString(last.checkedOn + duration('P1D')) END AS nextRetry,
+       (current AND lastTime <> '-' AND (lastTime = '?' OR lastTime > '18:00')) AS evening, nearRestaurants
+ORDER BY current DESC, evening DESC, nearRestaurants DESC, ageDays DESC, id
 LIMIT $limit
 """
 
@@ -287,35 +297,13 @@ def _is_locked(e: Exception) -> bool:
 
 def open_writer(path: Path, wait_s: float = 10.0):
     """Open the store as the single writer, retrying while another opener holds it; StoreLocked after wait_s."""
-    import relate
-    deadline = time.monotonic() + wait_s
-    delay = 0.1
-    while True:
-        try:
-            conn = relate.connect(str(path))
-            conn.autocommit = False
-            return conn
-        except Exception as e:
-            if not _is_locked(e):
-                raise
-            if time.monotonic() >= deadline:
-                raise StoreLocked(str(e)) from None
-            time.sleep(delay)
-            delay = min(delay * 2, 1.0)
+    conn = connect_with_retry(path, read_only=False, wait_s=wait_s)
+    conn.autocommit = False
+    return conn
 
 
 def open_reader(path: Path, wait_s: float = 10.0):
-    import relate
-    deadline = time.monotonic() + wait_s
-    while True:
-        try:
-            return relate.connect(str(path), read_only=True)
-        except Exception as e:
-            if not _is_locked(e) or time.monotonic() >= deadline:
-                if _is_locked(e):
-                    raise StoreLocked(str(e)) from None
-                raise
-            time.sleep(0.2)
+    return connect_with_retry(path, read_only=True, wait_s=wait_s)
 
 
 def write_verification(conn, rec: dict) -> str | None:
@@ -366,13 +354,15 @@ def recheck(limit: int = 3, *, date: str = AS_OF, ids: list[str] | None = None, 
                 before = fact_fingerprint(reader)
             finally:
                 reader.close()
-        log(f"recheck: {len(facts)} stale fact(s) on {date} "
-            f"({'event listing, re-check every 14 days' if facts else 'nothing due'})")
+        log(f"recheck: {len(facts)} selected event fact(s) on {date}; confirmed title/date checks refresh after 14 days. "
+            "Changed/unreachable remain due; automatic retry starts the next calendar day. --ids overrides selection.")
         log(f"  store: {Path(db_path).as_posix()}  writer: "
             + ("held for the whole run (--hold-lock)" if hold_lock else "opened only for each commit"))
         results = []
         for i, fact in enumerate(facts, 1):
             log(f"[{i}/{len(facts)}] Event {fact['id']}  {fact['nameKo']}")
+            log(f"      freshness {fact['freshnessOn']}; last attempt {fact['lastAttempt']}; "
+                f"last confirmed {fact['lastConfirmed']}; next retry {fact['nextRetry']}; due={fact['isDue']}")
             log(f"      stored: {fact['startDate']}~{fact['endDate']}  (retrieved {fact['retrievedOn']}, "
                 f"{fact['ageDays']} days ago; re-check every {fact['recheckDays']})")
             fetched = fetcher.fetch(fact["url"])

@@ -423,7 +423,7 @@
     },
     {
       "file": "03_trust_audit.cypher",
-      "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC, o.id   // ties by id, so CLI, MCP and WASM list the same examples\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
+      "cypher": "// queries/03_trust_audit.cypher\n// Trust audit: how old is each fact, and which ones are due for a re-check on $date (e.g. \"2026-12-11\")?\n// Provenance is a relationship (SOURCED_FROM {retrievedOn, fields}), and each Source carries\n// its own re-check period (event listings 14 days, licence records 365, tourism data 180,\n// the author's course curation 365).\n// Re-check receipts: when a fact has a Verification (written by `python -m golmok recheck` or the verifier\n// agent) on or before $date, the latest one counts. 'confirmed' makes the fact as fresh as the check;\n// 'changed' and 'unreachable' do not, so those facts stay due, and 'changed' ones are counted on their own.\nWITH date($date) AS day\nMATCH (o)-[r:SOURCED_FROM]->(s:Source)\nWITH day, s, o, r,\n     COLLECT { MATCH (cv:Verification)-[:VERIFIES]->(o) WHERE cv.checkedOn <= day\n               RETURN cv ORDER BY cv.checkedAt DESC, cv.id DESC LIMIT 1 } AS checks\nWITH day, s, o, r, CASE WHEN size(checks) > 0 THEN checks[0] END AS v\nWITH day, s, o, r, v,\n     CASE WHEN v.outcome = 'confirmed' AND v.checkedOn > r.retrievedOn THEN v.checkedOn ELSE r.retrievedOn END AS seenOn\nWITH day, s, o, r, v, duration.inDays(seenOn, day).days AS ageDays\nORDER BY ageDays DESC, o.id   // ties by id, so CLI, MCP and WASM list the same examples\nWITH s, count(r) AS facts,\n     sum(CASE WHEN ageDays > s.recheckDays OR v.outcome IN ['changed', 'unreachable'] THEN 1 ELSE 0 END) AS staleFacts,\n     sum(CASE WHEN v.outcome IN ['changed', 'unreachable'] AND v.checkedOn >= day THEN 1 ELSE 0 END) AS retryDeferredFacts,\n     sum(CASE WHEN v IS NULL THEN 0 ELSE 1 END) AS checkedFacts,\n     sum(CASE WHEN v.outcome = 'confirmed' THEN 1 ELSE 0 END) AS confirmedFacts,\n     sum(CASE WHEN v.outcome = 'changed' THEN 1 ELSE 0 END) AS changedFacts,\n     sum(CASE WHEN v.outcome = 'unreachable' THEN 1 ELSE 0 END) AS unreachableFacts,\n     max(toString(v.checkedAt)) AS lastCheckedAt,\n     max(ageDays) AS oldestDays, min(ageDays) AS newestDays,\n     min(r.retrievedOn) AS oldest, max(r.retrievedOn) AS newest,\n     collect(DISTINCT labels(o)[0]) AS kinds,\n     collect({id: o.id, label: labels(o)[0], name: o.name, fields: r.fields,\n              retrievedOn: toString(r.retrievedOn)})[0..3] AS examples,\n     collect(CASE WHEN v IS NOT NULL THEN {factId: o.id, label: labels(o)[0], name: o.name, verificationId: v.id,\n                                           outcome: v.outcome, checkedAt: toString(v.checkedAt),\n                                           checker: v.checker, note: v.note, url: v.url,\n                                           fieldsChecked: v.fieldsChecked} END)[0..10] AS receipts\nRETURN s.id AS sourceId, s.publisher AS publisher, s.url AS url, s.kind AS sourceKind,\n       s.recheckDays AS recheckDays, facts, staleFacts, oldestDays, newestDays,\n       toString(oldest) AS oldestRetrieval, toString(newest) AS newestRetrieval,\n       staleFacts > 0 OR changedFacts > 0 AS needsRecheck, kinds, examples,\n       checkedFacts, confirmedFacts, changedFacts, unreachableFacts, retryDeferredFacts, lastCheckedAt, receipts\nORDER BY needsRecheck DESC, facts DESC\nLIMIT 10;\n",
       "params": {
         "date": "2026-12-11"
       },
@@ -446,6 +446,7 @@
         "confirmedFacts",
         "changedFacts",
         "unreachableFacts",
+        "retryDeferredFacts",
         "lastCheckedAt",
         "receipts"
       ],
@@ -493,12 +494,14 @@
           "confirmedFacts": 7,
           "changedFacts": 1,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 1,
           "lastCheckedAt": "2026-12-11T15:22:43+09:00",
           "receipts": [
             {
               "checkedAt": "2026-12-11T15:20:54+09:00",
               "checker": "script",
               "factId": "seoul-157652",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "2026 Culture Flows at Seoul Plaza",
               "note": "title found, but the page lists 2026-05-06~2026-10-21; the graph has 2026-05-06~2026-12-31",
@@ -510,6 +513,7 @@
               "checkedAt": "2026-12-11T15:22:38+09:00",
               "checker": "agent",
               "factId": "seoul-156491",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "[DDP] Dream in Light",
               "note": "Page shows the title '[DDP] Dream in Light' and the single date range 2026-01-09~2026-12-31, matching the graph.",
@@ -521,6 +525,7 @@
               "checkedAt": "2026-12-11T15:22:40+09:00",
               "checker": "agent",
               "factId": "seoul-158568",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "[Mapo Culture Foundation] 11th Mapo M Classic Festival",
               "note": "Page shows the title '[마포문화재단] 제11회 마포 M 클래식 축제' and the single date range 2026-06-04~2026-12-23, matching the graph.",
@@ -532,6 +537,7 @@
               "checkedAt": "2026-12-11T15:21:02+09:00",
               "checker": "script",
               "factId": "seoul-158657",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "[Seoul Museum of History] Taehwagwan: A Space Connecting Time",
               "note": "title and dates 2026-06-26~2027-03-07 are on the official page",
@@ -543,6 +549,7 @@
               "checkedAt": "2026-12-11T15:22:43+09:00",
               "checker": "agent",
               "factId": "seoul-159624",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "[Seoul Design Foundation] Hyundai Card Culture Project 31: Wayne Thiebaud Exhibition [The Order of Things]",
               "note": "Page shows the full title of the Wayne Thiebaud exhibition and the single date range 2026-09-19~2027-02-21, matching the graph.",
@@ -554,6 +561,7 @@
               "checkedAt": "2026-12-11T15:20:56+09:00",
               "checker": "script",
               "factId": "seoul-159756",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "[SeMA Seosomun] Lynn Hershman Leeson: My [I]s",
               "note": "title and dates 2026-10-21~2027-02-21 are on the official page",
@@ -565,6 +573,7 @@
               "checkedAt": "2026-12-11T15:20:58+09:00",
               "checker": "script",
               "factId": "seoul-159958",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "2026 Seoul Lantern Festival",
               "note": "title and dates 2026-12-11~2027-01-31 are on the official page",
@@ -576,6 +585,7 @@
               "checkedAt": "2026-12-11T15:21:04+09:00",
               "checker": "script",
               "factId": "seoul-159960",
+              "fieldsChecked": "nameKo, startDate, endDate",
               "label": "Event",
               "name": "2026 Gwanghwamun Market",
               "note": "title and dates 2026-12-11~2027-01-10 are on the official page",
@@ -628,6 +638,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -674,6 +685,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -720,6 +732,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -766,6 +779,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -812,6 +826,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -858,6 +873,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -897,6 +913,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -936,6 +953,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         },
@@ -968,6 +986,7 @@
           "confirmedFacts": 0,
           "changedFacts": 0,
           "unreachableFacts": 0,
+          "retryDeferredFacts": 0,
           "lastCheckedAt": null,
           "receipts": []
         }

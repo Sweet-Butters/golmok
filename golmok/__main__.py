@@ -32,7 +32,7 @@ def _print_table(res: list[dict]) -> None:
             print(f"  {k}: {v}")
 
 
-def main(argv=None) -> int:
+def _main(argv=None) -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(encoding="utf-8")
@@ -43,6 +43,10 @@ def main(argv=None) -> int:
     b = sub.add_parser("build", help="rebuild data/golmok.rl from data/source")
     b.add_argument("--no-embed", action="store_true", help="skip embeddings, vector indexes and SIMILAR_TO")
     sub.add_parser("stats", help="node and relationship counts")
+    ca = sub.add_parser("candidates", help="show event re-check selection and retry policy without fetching")
+    ca.add_argument("--date", default=AS_OF)
+    ca.add_argument("--ids", nargs="+")
+    ca.add_argument("--limit", type=int, default=3)
     q = sub.add_parser("query", help="run a .cypher file read-only")
     q.add_argument("file")
     q.add_argument("--param", action="append", default=[], metavar="NAME=VALUE",
@@ -78,6 +82,18 @@ def main(argv=None) -> int:
     if args.cmd == "build":
         from .build import build
         build(embed=not args.no_embed)
+    elif args.cmd == "candidates":
+        from .db import open_read_only, read_query, rows, statement
+        from .recheck import STALE_EVENTS
+        with open_read_only() as conn:
+            selected = rows(conn, STALE_EVENTS, {"date": args.date, "ids": args.ids, "limit": args.limit})
+            audit = rows(conn, statement(read_query("03_trust_audit.cypher")), {"date": args.date})
+        events = [r for r in audit if "Event" in r["kinds"]]
+        print(json.dumps({"scope": "event title and dates only", "date": args.date,
+                          "due": sum(r["staleFacts"] for r in events),
+                          "retryDeferred": sum(r["retryDeferredFacts"] for r in events),
+                          "retryPolicy": "changed/unreachable: next calendar day; explicit --ids bypasses delay",
+                          "selected": selected}, ensure_ascii=False, indent=1))
     elif args.cmd == "stats":
         from .build import graph_counts
         from .db import open_read_only
@@ -143,6 +159,15 @@ def main(argv=None) -> int:
                 print(f"    {r['note']}")
                 print(f"    HTTP {r['httpStatus']}  {r['checkedUrl']}")
     return 0
+
+
+def main(argv=None) -> int:
+    from .db import StoreLocked
+    try:
+        return _main(argv)
+    except StoreLocked as e:
+        print(f"golmok: {e}", file=sys.stderr)
+        return 5
 
 
 if __name__ == "__main__":

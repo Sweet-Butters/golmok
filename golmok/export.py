@@ -207,6 +207,10 @@ def q_audit(res: list[dict]) -> list[dict]:
         if r["checkedFacts"]:
             verdict += (f" ({r['checkedFacts']} re-checked: {r['confirmedFacts']} confirmed, {r['changedFacts']} "
                         f"changed, {r['unreachableFacts']} unreachable)")
+        if r.get("retryDeferredFacts"):
+            verdict += f"; {r['retryDeferredFacts']} still due, automatic retry tomorrow"
+        if r["sourceKind"] == "event listing":
+            verdict += "; confirmed refresh applies to title/dates only; schedule and other fields retain snapshot age"
         out.append({
             "rank": i,
             "summaryEn": (f"{r['publisher']} ({r['sourceKind']}, re-check every {r['recheckDays']} days): "
