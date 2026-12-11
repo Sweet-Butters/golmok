@@ -8,7 +8,22 @@
 
 **294 events · 4,247 long-running restaurants in the browser · 109,260 in the full local store · one schema, same Cypher in Python / CLI / MCP / browser**
 
-We built it because foreign visitors at meetups of TripPups, our meetup community of foreign travellers in Seoul, and in our WhatsApp community kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
+### Built with real travellers
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/img/strip-mmca-user-test.jpg" width="100%" alt="Nine people from our community posing in the MMCA Seoul lobby during a test of an earlier Golmok version, 2026-11-22"></td>
+<td width="33%" valign="top"><img src="docs/img/strip-rating-4.6.png" width="100%" alt="5 travellers tried the live site: 4.6 out of 5 on Would you use this when travelling in Seoul? Three 5s, two 4s, 2026-12-12"></td>
+<td width="33%" valign="top"><img src="docs/img/strip-police-campaign.jpg" width="100%" alt="A community member and a local police officer holding a campaign sign asking foreign visitors to share their inconveniences in Korea; QR code and logos blurred"></td>
+</tr>
+<tr>
+<td valign="top"><b>Golmok user test (earlier version)</b>: MMCA Seoul meetup, 2026-11-22</td>
+<td valign="top">Five travellers rated the live site <b>4.6 / 5</b>, 2026-12-12</td>
+<td valign="top">Street campaign with our community and local police officers, Sinchon area, 2026-11-28</td>
+</tr>
+</table>
+
+We built it because visitors in TripPups, our meetup community of foreign travellers in Seoul, kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
 ![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun and NEAR Cheongsongok restaurant at a 2-minute estimated walk; the event is SOURCED_FROM Seoul Open Data Plaza and the restaurant from LOCALDATA. Below the graph, a receipt card from the same page with an added label: the Verification that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
 
@@ -95,7 +110,7 @@ Our November 2026 TripPups community conversations describe Korean-only booking 
 | **Golmok user test (earlier version)**: MMCA Seoul meetup, 2026-11-22 | **TripPups field work**: Hongdae street booth, 2026-11-01 |
 | ![Sindang restaurant owner reviewing the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept with fictional shops](docs/real_world/golmokcall_concept_demo.jpg) |
 | **Golmok user test (earlier version)**: Sindang, 2026-11-25 | GolmokCall concept, December 2026: fictional shops |
-| ![Foreign-visitor campaign with local police at Sinchon Station](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
+| ![Foreign-visitor campaign with local police at Sinchon Station](docs/img/police-campaign-sinchon-redacted.jpg) | |
 | Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28 | |
 
 All photos are ours and used with the consent of the people shown, including the unblurred faces in the Sinchon campaign photo.
