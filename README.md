@@ -33,6 +33,8 @@
 
 We built it because visitors in TripPups, our meetup community of foreign travellers in Seoul, kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
+Contacts at Mapo Police Station encouraged active promotion, and we are in discussions with the Seoul Metropolitan Government about visitor pilots. Separately, an AI agent ran [100 simulations](#what-we-learned-from-100-travel-scenarios) based on the travellers we met.
+
 ![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun and NEAR Cheongsongok restaurant at a 2-minute estimated walk; the event is SOURCED_FROM Seoul Open Data Plaza and the restaurant from LOCALDATA. Below the graph, a receipt card from the same page with an added label: the Verification that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
 
 *The answer path from the live site's graph view: Event —NEAR→ restaurant, each —SOURCED_FROM→ its public source. The graph view does not draw Verification nodes, so the receipt card underneath is the same page's receipt panel, stacked into one image with an added `(:Verification)-[:VERIFIES]->(:Event)` label.*
@@ -45,21 +47,21 @@ Open the site and switch to **All of Seoul**. Around Hongdae, Golmok pairs Jang 
 
 ![All of Seoul on mobile: Gallery Jiha and Janggane Gamjatang, 171 m apart](docs/screenshots/all-seoul-hongdae.png)
 
-The website runs a **7.26 MB native Relate browser store** containing **294 events and 4,247 long-running restaurants near them**. The full local store holds **109,260 restaurants**; the browser loads the smaller Tonight subset. Both use the same schema and queries. [Scale, selection rules and measurements](docs/scale.md).
+The website runs on a **7.26 MB Relate store in the browser**, with **294 events and the 4,247 long-running restaurants near them**. The full local store holds **109,260 restaurants**; the browser loads the smaller Tonight subset. Both use the same schema and queries. [Scale, selection rules and measurements](docs/scale.md).
 
-The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not establish continuous operation. The site starts in **Demo**; re-check receipts and multi-stop walks are available there only.
+The demo uses **2026-12-11**, a fixed date rather than today's live listings. Official source pages may be in Korean. Restaurant hours remain unknown; walking times are estimates, and a licence date does not establish continuous operation. The site starts in **Demo**; re-check receipts and multi-stop walks are only available there.
 
 ## Why Golmok?
 
-Seoul has plenty to do. Finding an evening out can still mean piecing together Korean event pages, restaurant listings and dates that no longer agree. We heard these difficulties at TripPups meetups, street events and in our WhatsApp community.
+Seoul has plenty to do. Finding an evening out can still mean piecing together Korean event pages, restaurant listings and dates that no longer agree. We heard about these problems at TripPups meetups, at street events and in our WhatsApp community.
 
 - **A plan you can investigate:** connect an evening event to a nearby restaurant instead of starting with disconnected listings.
 - **Sources you can follow:** public records stay attached to the facts they support. Unknown hours, prices and booking requirements remain unknown.
 - **Answers that respond to new evidence:** when an official page disagrees with a listing, a re-check receipt changes which events Golmok recommends.
-- **Tested with people:** visitors tried an earlier Golmok prototype at MMCA on 2026-11-22 and in Sindang on 2026-11-25. Those records were lost. The five-member live-site rating above is the current real-user evidence.
+- **Tested with people:** visitors tried an earlier Golmok prototype at MMCA on 2026-11-22 and in Sindang on 2026-11-25. Those records were lost. The rating above, from five travellers who tried the live site, is our current evidence from real users.
 - **One graph for people and agents:** the browser, Python, the Relate CLI and read-only MCP run the same Cypher, so an agent can inspect the evidence behind the answer you see.
 
-Our mission is to make Seoul's nights easy to enjoy for every visitor, whatever language they speak. Golmok currently helps with discovery; booking and Korean phone-number barriers remain beyond its scope.
+Our mission is to make Seoul's nights easy to enjoy for every visitor, whatever language they speak. For now, Golmok helps people find things to do. It does not yet solve booking or the need for a Korean phone number.
 
 ## A receipt changes the answer
 
@@ -77,7 +79,7 @@ This is a real re-check from the curated demo. The official page itself contains
 |---|---|
 | ![Real people: 5 travellers from our meetup community of foreign travellers in Seoul tried the live site and rated it 4.6 out of 5 on the question Would you use this when travelling in Seoul?](docs/img/card-real-people-4.6.png) | ![AI-run simulations: in 100 simulated travellers, 83 found an event-and-restaurant outing candidate for their date and area in the full local Seoul-wide store; broader criteria, not a match to every preference](docs/img/card-ai-simulations-83.png) |
 
-Separately from the five real members, an AI agent ran **100 composite travel scenarios** based on the kinds of travellers we met. **83% found event-and-restaurant candidates for their date and area** in the full local Seoul-wide store's Tonight search. This measures candidate discovery under broader rules, not satisfaction or a match to every preference.
+Separately from the five real travellers, an AI agent ran **100 composite travel scenarios** based on the kinds of travellers we met. **83% found event-and-restaurant candidates for their date and area** in a Tonight search of the full local store, which covers all of Seoul. This measures candidate discovery under broader rules, not satisfaction or a match to every preference.
 
 - **P001 — an exhibition near Euljiro:** for 2026-12-12, the search found exhibition-and-restaurant candidates, including a pair within the scenario's five-minute walking limit.
 - **P002 — live music near Hongdae:** for 2026-12-18, it found nearby event-and-restaurant candidates, but they missed the scenario's music interest. A nearby option is only useful if it also fits what someone wants to do.
@@ -104,13 +106,13 @@ The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and bro
 - [x] **MCP with `--read-only --safe`**: [`.mcp.json`](.mcp.json)
 - [x] **Relate WASM in the browser** (`@relate/relate-wasm` 1.6.0): [`web/src/relate-worker.ts`](web/src/relate-worker.ts)
 
-A flat-file agent can answer these small questions too. Our benchmarks do not establish an overall accuracy advantage: one-hop scores were 0.925 for flat files and 0.9 for graph; multi-hop scores were 1.0 for both, with lower measured cost and latency for graph in that run. Relate's value here is the connected query, evidence and portable execution. [Graph patterns](docs/submission-evidence.md#why-a-graph-not-sql-or-flat-files) · [Bench methods and results](docs/submission-evidence.md#does-it-help-two-small-benches) · [Relate implementation](docs/submission-evidence.md#how-it-uses-relate).
+A flat-file agent can answer these small questions too. Our benchmarks do not establish an overall accuracy advantage: one-hop scores were 0.925 for flat files and 0.9 for graph; multi-hop scores were 1.0 for both, with lower measured cost and latency for graph in that run. Relate's value here is connected queries, evidence that stays with each answer, and one file that runs the same queries everywhere. [Graph patterns](docs/submission-evidence.md#why-a-graph-not-sql-or-flat-files) · [Bench methods and results](docs/submission-evidence.md#does-it-help-two-small-benches) · [Relate implementation](docs/submission-evidence.md#how-it-uses-relate).
 
 ## Built from the field
 
 ![Redacted TripPups messages about Korean booking, language and phone-number barriers](docs/real_world/whatsapp_foreign_visitors_problems_202611.jpg)
 
-Our November 2026 TripPups community conversations describe Korean-only booking pages, language barriers and services requiring Korean phone numbers. Those experiences shaped the discovery problem Golmok tackles.
+Our November 2026 TripPups community conversations describe Korean-only booking pages, language barriers and services requiring Korean phone numbers. Golmok starts with one part of that problem: finding something to do and somewhere to eat.
 
 | | |
 |---|---|

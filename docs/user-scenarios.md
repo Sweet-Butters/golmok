@@ -1,6 +1,6 @@
 # User scenarios on the current build (agent-run)
 
-> 5 anonymized composite personas based on the foreign visitors at our TripPups meetup (2026-11-22). Every task was run by an AI agent on the current build on 2026-12-12; scenario results, not measured visitor data. The in-person tests' records were lost.
+> We wrote five anonymized composite personas based on the foreign visitors at our TripPups meetup (2026-11-22). An AI agent ran every task on the current build on 2026-12-12. These are scenario results, not measured visitor data. The in-person tests' records were lost.
 
 ## Five personas from our TripPups meetup
 

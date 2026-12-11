@@ -2,13 +2,13 @@
 
 > **AI-RUN SIMULATIONS, NOT REAL USERS OR MEASURED VISITOR DATA.** These 100 anonymized composite personas were generated from the kinds of foreign travellers we met at TripPups meetups, street events and our WhatsApp community. An AI agent wrote their questions and ran the software. They are not 100 participants, interviews, survey responses or actual visits.
 
-The separate real-user evidence remains unchanged: five TripPups members rated the live site **4.6/5 on 2026-12-12**. That rating is not an outcome of these simulations. The earlier [five composites](user-scenarios.md) and [their CSV](personas.csv) are also unchanged.
+Our real-user evidence is separate: five TripPups members rated the live site **4.6/5 on 2026-12-12**. That rating is not an outcome of these simulations. The earlier [five composites](user-scenarios.md) and [their CSV](personas.csv) are also unchanged.
 
 ## What worked, and what needs work
 
 **83% found an outing candidate for their date and area** in the broader Seoul-wide store's Tonight search. This is candidate discovery across 100 AI-run scenarios, not a positive-review rate or evidence that every personal preference was met. These queries ran on the full local store across the scenario dates; the website's smaller Tonight subset uses the fixed demo date, 2026-12-11.
 
-- **What worked — P001, an exhibition outing near Euljiro:** for 2026-12-12, the Seoul-wide search found exhibition-and-restaurant candidates, including a pair meeting this scenario's five-minute walking limit. It gave the simulated traveller a concrete plan to investigate with public sources, rather than only a list of disconnected places.
+- **What worked — P001, an exhibition outing near Euljiro:** for 2026-12-12, the Seoul-wide search found exhibition-and-restaurant candidates, including a pair meeting this scenario's five-minute walking limit. The simulated traveller got a concrete plan to check against public sources, not just a list of unrelated places.
 - **What needs work — P002, live music near Hongdae:** for 2026-12-18, the Seoul-wide search found local event-and-restaurant candidates, but they did not match the scenario's music interest. Finding something nearby is useful; matching what the traveller actually wants still needs work.
 
 These are interpretations of the recorded scenario results, not quotations or reviews from real travellers. Restaurant hours, prices and booking remain unknown. The full method and results below preserve the narrower checks as well as the broader candidate-discovery measure.
