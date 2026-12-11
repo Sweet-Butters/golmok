@@ -9,6 +9,8 @@
     python -m golmok recheck --limit 3          # re-check stale facts, write Verification receipts (single writer)
     python -m golmok probe <url> --expect TEXT  # fetch one official page politely, no store access
     python -m golmok facts-check --against HEAD # facts in data/golmok.rl == facts in the committed store?
+    python -m golmok audit                      # queries/03_trust_audit.cypher as a compact table (read-only)
+    python -m golmok receipts                   # queries/07_receipts.cypher as a compact list (read-only)
 """
 from __future__ import annotations
 
@@ -67,6 +69,10 @@ def main(argv=None) -> int:
     pr.add_argument("--expect", action="append", default=[], help="text that should be on the page (repeatable)")
     fc = sub.add_parser("facts-check", help="compare the fact fingerprint of the store with a git revision")
     fc.add_argument("--against", default="HEAD", help="git revision of data/golmok.rl (default HEAD)")
+    for name, desc in (("audit", "trust audit (queries/03) as a compact table, read-only"),
+                       ("receipts", "re-check receipts (queries/07) as a compact list, read-only")):
+        x = sub.add_parser(name, help=desc)
+        x.add_argument("--date", default=AS_OF)
     args = ap.parse_args(argv)
 
     if args.cmd == "build":
@@ -114,6 +120,28 @@ def main(argv=None) -> int:
         res = facts_check(args.against)
         print(json.dumps(res, ensure_ascii=False, indent=1))
         return 0 if res["factsUnchanged"] else 1
+    elif args.cmd in ("audit", "receipts"):
+        from .db import open_read_only, read_query, rows, statement
+        fname = "03_trust_audit.cypher" if args.cmd == "audit" else "07_receipts.cypher"
+        with open_read_only() as conn:
+            res = rows(conn, statement(read_query(fname)), {"date": args.date})
+        print(f"queries/{fname}  date={args.date}  (opened read-only)")
+        if args.cmd == "audit":
+            print(f"{'source kind':<18}{'facts':>6}{'stale':>7}{'checked':>9}{'confirmed':>11}{'changed':>9}"
+                  f"{'unreach.':>10}  last check")
+            for r in res:
+                print(f"{r['sourceKind']:<18}{r['facts']:>6}{r['staleFacts']:>7}{r['checkedFacts']:>9}"
+                      f"{r['confirmedFacts']:>11}{r['changedFacts']:>9}{r['unreachableFacts']:>10}  "
+                      f"{r['lastCheckedAt'] or '-'}")
+        else:
+            if not res:
+                print("(no receipts yet)")
+            for r in res:
+                print(f"{r['checkedAt']}  {r['checker']:<6} {r['outcome'].upper():<11} {r['factLabel']} {r['factId']}"
+                      f"  {r['factNameKo'] or r['factName']}")
+                print(f"    stored {r['storedDates']}  (source {r['source']}, retrieved {r['retrievedOn']})")
+                print(f"    {r['note']}")
+                print(f"    HTTP {r['httpStatus']}  {r['checkedUrl']}")
     return 0
 
 
