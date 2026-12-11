@@ -1,6 +1,6 @@
 import "./style.css";
 import {
-  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm,
+  type Data, type Question, type Answer, type SessionStep, type SourceRef, type GNode, type BenchArm, type Bench,
   loadData, walkOf, ageDays, STALE_DAYS, LABEL_ORDER, colorOf, esc, fieldList, prettyField, names, yearsOf, sinceOf, hopText,
 } from "./data";
 import { highlightCypher } from "./cypher";
@@ -327,7 +327,15 @@ function renderBench() {
   const b = D.bench;
   const box = app.querySelector("#bench");
   if (!b || !box) return;
-  const qs = b.questions;
+  // multi-hop questions (bench.json `multihop` section, or ids b11+ / a `multihop` field) are shown on their own,
+  // so the 10 one-hop questions keep their own averages
+  const isMH = (q: Bench["questions"][number]) => !!q.multihop || (/^b\d+$/.test(q.id) && +q.id.slice(1) >= 11);
+  const mhSec = b.multihop && typeof b.multihop === "object" && !Array.isArray(b.multihop) ? (b.multihop as Record<string, unknown>) : null;
+  const mhQs = [
+    ...((Array.isArray(mhSec?.questions) ? mhSec!.questions : Array.isArray(b.multihop) ? b.multihop : []) as Bench["questions"]),
+    ...b.questions.filter(isMH),
+  ];
+  const qs = b.questions.filter((q) => !isMH(q));
   const hasFlat = qs.some((q) => q.flat && typeof q.flat === "object") || typeof b.summary?.flatAvg === "number";
   // armNames: {"without": "Without Golmok (no tools)", …} → title + sub; arms may also be an object of {label, description}
   const armMeta = (k: string): { label?: string; description?: string } => {
@@ -337,7 +345,7 @@ function renderBench() {
     return (a && typeof a === "object" ? a : {}) as { label?: string; description?: string };
   };
   const arms: { key: ArmKey; title: string; sub: string }[] = [
-    { key: "without", title: armMeta("without").label ?? "Claude alone", sub: armMeta("without").description ?? "without Golmok: no MCP, no web access" },
+    { key: "without", title: "Claude alone", sub: armMeta("without").description ?? "no tools: no MCP, no web access" },
     ...(hasFlat ? [{ key: "flat" as const, title: armMeta("flat").label ?? "Flat files", sub: armMeta("flat").description ?? "the same records as plain files, no graph" }] : []),
     { key: "with", title: armMeta("with").label ?? "With Golmok", sub: armMeta("with").description ?? `Relate MCP (read-only) on ${D.meta.storePath}` },
   ];
@@ -431,7 +439,44 @@ function renderBench() {
     return bits.length ? `<div class="bm-cell ${k} effort">${bits.join(" · ")}</div>` : `<div class="bm-cell ${k} effort muted">—</div>`;
   };
   const hasEffort = arms.some((a) => costOf(a.key) != null || secOf(a.key) != null);
-  // the honest headline: accuracy is about the same with flat files; say what only the graph gives
+  /** Multi-hop questions: graph and flat files side by side (no "Claude alone" arm needed here). */
+  function multihopHtml(): string {
+    const S = ((mhSec?.summary ?? b!.summary?.multihop ?? {}) as Record<string, unknown>);
+    const mhArms = (["with", "flat"] as const).filter((k) => mhQs.some((q) => arm(q, k)));
+    const mAvg = (k: ArmKey) => {
+      const v = S[`${k}Avg`];
+      if (typeof v === "number") return v;
+      const xs = mhQs.map((q) => arm(q, k)?.score).filter((x): x is number => typeof x === "number");
+      return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
+    };
+    const mPer = (k: ArmKey, f: string, qf: string) => {
+      const v = ((S.perArm as Record<string, Record<string, unknown>> | undefined)?.[k] ?? {})[f];
+      if (typeof v === "number") return v;
+      const xs = mhQs.map((q) => (arm(q, k) as Record<string, unknown> | undefined)?.[qf]).filter((x): x is number => typeof x === "number");
+      return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
+    };
+    const g = mAvg("with"), f = mAvg("flat");
+    const verdictTxt = g == null || f == null ? "" : Math.abs(g - f) < 0.005 ? "the same for the graph and flat files" : g > f ? "higher with the graph" : "higher with flat files";
+    const title = (k: ArmKey) => arms.find((x) => x.key === k)?.title ?? k;
+    const bar = (k: ArmKey, v: number | null | undefined) => v == null ? `<span class="muted">—</span>` :
+      `<div class="bm-cell ${k}"><span class="bm-track"><i style="width:${Math.round(v * 100)}%"></i></span><span class="bm-num">${fmtScore(v)}</span></div>`;
+    const effortTxt = (k: ArmKey) => {
+      const c = mPer(k, "costUsdPerAnswer", "costUsd"), sec = mPer(k, "secondsPerAnswer", "seconds"), t = mPer(k, "turnsPerAnswer", "turns");
+      return [c != null ? `$${c.toFixed(2)}` : "", sec != null ? `${sec.toFixed(0)} s` : "", t != null ? `${t.toFixed(1)} turns` : ""].filter(Boolean).join(" · ");
+    };
+    const mhNotes = ([] as string[]).concat(typeof mhSec?.notes === "string" ? [mhSec.notes as string] : Array.isArray(mhSec?.notes) ? (mhSec!.notes as unknown[]).map(String) : []);
+    return `<div class="mh">
+      <div class="mh-head"><h3>Multi-hop: graph vs flat files, same records</h3><span class="hint">${mhQs.length} question${mhQs.length === 1 ? "" : "s"} · walking chains of event → restaurant → event</span></div>
+      ${verdictTxt ? `<p class="mh-verdict">Average score is <b>${esc(verdictTxt)}</b> (${g != null ? fmtScore(g) : "—"} vs ${f != null ? fmtScore(f) : "—"}).</p>` : ""}
+      <div class="mh-grid" style="--arms:${mhArms.length}">
+        <div class="mh-row mh-arms"><div></div>${mhArms.map((k) => `<div class="side ${k}"><div class="side-title">${esc(title(k))}</div><div class="side-sub">${esc(effortTxt(k) || arms.find((x) => x.key === k)?.sub || "")}</div></div>`).join("")}</div>
+        <div class="mh-row mh-avg"><div class="bm-label"><b>Average score</b></div>${mhArms.map((k) => `<div class="bm-cell ${k} big"><span class="bm-num big">${mAvg(k) == null ? "—" : fmtScore(mAvg(k)!)}</span></div>`).join("")}</div>
+        ${mhQs.map((q) => `<div class="mh-row"><div class="bm-label"><span class="mono muted">${esc(q.id)}</span> <span class="mh-q" title="${esc(q.questionEn)}">${esc(q.questionEn)}</span></div>${mhArms.map((k) => bar(k, arm(q, k)?.score)).join("")}</div>`).join("")}
+      </div>
+      ${mhNotes.map((n) => `<p class="bench-note">${esc(n)}</p>`).join("")}
+    </div>`;
+  }
+  // the honest headline: what only the graph gives first, then accuracy parity
   let verdict = "";
   if (hasFlat) {
     const fa = avg("flat"), wa = avg("with"), na = avg("without");
@@ -442,9 +487,19 @@ function renderBench() {
       cmp(secOf("with"), secOf("flat"), "took more time", "took less time", (x) => `${x.toFixed(0)} s`),
       cmp(turnsOf("with"), turnsOf("flat"), "used more turns", "used fewer turns", (x) => x.toFixed(1)),
     ].filter(Boolean);
-    verdict = `<div class="bench-verdict">
-      <p><b>Accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fmtScore(fa)} vs ${fmtScore(wa)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? fmtScore(na) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
-      <p><b>What only the graph gives:</b> a receipt on every hop of the answer path (<code>SOURCED_FROM</code> with the retrieval date); multi-hop walk chains in one Cypher pattern (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); the same file in the CLI, over MCP and in this browser; and a model-free path for agents (stored <code>SIMILAR_TO</code> links and embeddings, no model call).</p>
+    verdict = `<div class="bench-lead">
+      <p class="bl-title">What only the graph gives</p>
+      <ul class="bl-list">
+        <li><b>A receipt on every hop.</b> Each stop on the answer path carries its <code>SOURCED_FROM</code> source and retrieval date, in the same query.</li>
+        <li><b>Multi-hop walks in one pattern.</b> Event → restaurant → event chains are one Cypher quantified path (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); with flat files the agent writes the recursion by hand.</li>
+        <li><b>One file everywhere.</b> The same <code>${esc(D.meta.storePath)}</code> answers in the CLI, over MCP and in this browser.</li>
+        <li><b>A model-free path.</b> Stored <code>SIMILAR_TO</code> links and embeddings, so an agent needs no model call to find similar events.</li>
+      </ul>
+      ${mhQs.length ? "" : `<p class="bl-note">Not measured on a bench yet: the ${qs.length} questions below are all one hop (event → restaurant), so they test the data more than the connections.</p>`}
+    </div>
+    ${mhQs.length ? multihopHtml() : ""}
+    <div class="bench-verdict">
+      <p><b>On the ${qs.length} one-hop questions, accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fmtScore(fa)} vs ${fmtScore(wa)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of Claude alone (${na != null ? fmtScore(na) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
     </div>`;
   }
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : fmtScore(v)}</span></div>`; };

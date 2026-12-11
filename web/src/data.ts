@@ -53,6 +53,8 @@ export interface Bench {
   /** optional honest footnotes from the core (string or list) */
   notes?: string | string[];
   arms?: Record<string, { label?: string; description?: string; [k: string]: unknown }>;
+  /** optional (round 3): multi-hop questions, graph vs flat; an object {questions, summary, notes} or a list of questions */
+  multihop?: unknown;
   [k: string]: unknown;
 }
 export interface Answer {
