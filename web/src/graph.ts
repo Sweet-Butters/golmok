@@ -111,7 +111,6 @@ export class GraphView {
       container: el,
       minZoom: 0.2,
       maxZoom: 2.5,
-      wheelSensitivity: 0.25,
       style: GRAPH_STYLE,
     });
     this.cy.on("tap", "node", (ev) => this.onNodeClick(ev.target.id()));
@@ -284,7 +283,7 @@ export interface ResultEls {
 export class ResultGraph {
   private cy: Core;
   constructor(el: HTMLElement) {
-    this.cy = cytoscape({ container: el, minZoom: 0.15, maxZoom: 2.2, wheelSensitivity: 0.25, style: GRAPH_STYLE });
+    this.cy = cytoscape({ container: el, minZoom: 0.15, maxZoom: 2.2, style: GRAPH_STYLE });
     this.cy.on("mouseover", "node", (ev) => ev.target.style("label", ev.target.data("full")));
     this.cy.on("mouseout", "node", (ev) => ev.target.removeStyle("label"));
   }

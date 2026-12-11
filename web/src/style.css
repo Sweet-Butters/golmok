@@ -399,6 +399,7 @@ abbr.mt { font-size: 10.5px; font-weight: 800; color: #fde68a; border: 1px solid
 .cx-status.err b { color: #fecaca; }
 .cx-status.err pre { margin: 6px 0; color: #fecaca; max-height: 160px; }
 .cx-out { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+.cx-out[hidden] { display: none; }
 .cx-out.nograph { grid-template-columns: minmax(0, 1fr); }
 .cx-table { max-height: 470px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
 .cx-table th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
@@ -669,3 +670,17 @@ ul.bl-list b { color: #fff; }
 .verify-chat { max-height: 650px; overflow: auto; padding: 10px 0; }
 .verify-chat .msg { max-width: 100%; }
 .verify-chat pre, .verify-chat .tc-args { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Receipt policy is visible next to the recommendation, with immutable details one click away. */
+.excluded-events { border: 1px solid #805d24; border-radius: 8px; padding: 8px 12px; margin: 10px 0; color: #ffe0a0; font-size: 13px; }
+.excluded-events summary { cursor: pointer; font-weight: 700; }
+.excluded-events p, .verification-scope { margin: 7px 0; font-size: 12px; line-height: 1.5; }
+.agent-says .verification { padding: 8px; font-size: 12px; }
+.agent-says .verification-meta { overflow-wrap: anywhere; }
+.agent-says h4 { font-size: 12px; margin: 8px 0; }
+@media (max-width: 760px) {
+  .store-status { order: 7; width: 100%; }
+  .store-info { width: 100%; }
+  .as-path { gap: 8px; }
+  .ap-link .ap-walk { font-size: 11px; padding: 2px 5px; }
+}

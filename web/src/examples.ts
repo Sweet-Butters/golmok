@@ -23,16 +23,30 @@ export const EXAMPLES: Example[] = [
 // Cypher 25 SHORTEST + quantified path pattern: the per-hop rule sits inside the pattern.
 // Try other ids, e.g. $to = 'myeongdonggyoja-myeongdong' or 'hadongkwan-myeongdong'.
 WITH date($date) AS day
+WITH day, COLLECT {
+  MATCH (cv:Verification)-[:VERIFIES]->(fact:Event)
+  WHERE cv.checkedOn <= day
+  WITH fact, cv ORDER BY cv.checkedAt DESC, cv.id DESC
+  WITH fact, collect(cv)[0] AS latest
+  WHERE latest.outcome IN ['changed', 'unreachable']
+  RETURN fact.id
+} AS excluded
 MATCH p = SHORTEST 1 (a:Place {id: $from})
       ((x)-[n:NEAR]-(y) WHERE n.walkMin <= 10
          AND (y:Place OR (y.startDate <= day AND day <= y.endDate
-                          AND split(y.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'))){1,4}
+                          AND NOT y.id IN excluded
+                          AND split(y.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'
+                          AND (split(y.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'
+                               OR split(y.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00')))){1,4}
       (b:Place {id: $to})
 RETURN p, [x IN nodes(p) | x.name] AS stops,
        [r IN relationships(p) | r.walkMin] AS legMinutes,
        reduce(m = 0, r IN relationships(p) | m + r.walkMin) AS walkMin,
        [x IN nodes(p) | COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source)
-                                  RETURN s.publisher + ' · ' + toString(sf.retrievedOn) }] AS receipts`,
+                                  RETURN s.publisher + ' · ' + toString(sf.retrievedOn) }] AS receipts,
+       [x IN nodes(p) | COLLECT { MATCH (v:Verification)-[:VERIFIES]->(x) WHERE v.checkedOn <= day
+          RETURN {outcome: v.outcome, checkedAt: toString(v.checkedAt), fieldsChecked: v.fieldsChecked}
+          ORDER BY v.checkedAt DESC, v.id DESC LIMIT 1 }] AS latestChecks`,
   },
   {
     id: "keyword",

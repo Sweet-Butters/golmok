@@ -188,6 +188,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
     const query = ta.value.trim();
     if (!query) return;
     runBtn.disabled = true;
+    out.hidden = true;
     status.hidden = false;
     status.className = "cx-status";
     status.innerHTML = `<span class="spinner"></span><span class="lt">Starting…</span>`;
@@ -206,6 +207,7 @@ export function mountConsole(root: HTMLElement, D: Data, demoDate: string, nameH
       const ours = /^This console is read-only|^vectors\.json is not available/.test(msg);
       status.innerHTML = `<b>Query failed.</b> <span class="muted">${ours ? "Console:" : "Relate's message:"}</span><pre class="json">${esc(msg)}</pre>${/read access mode|read-only/i.test(msg) ? "" : `<span class="muted">Tip: labels are Event, Venue, Place (also :Restaurant / :Attraction), Source, Course, Area, District, Kind, Heritage. Dates are Cypher dates: compare with <code>date($date)</code>.</span>`}`;
       out.hidden = true;
+      root.querySelector(".cx-table")!.replaceChildren();
       return;
     }
     const total = ((performance.now() - t0) / 1000).toFixed(1);

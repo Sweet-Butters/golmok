@@ -29,6 +29,7 @@ export interface Graph {
 export interface Verification {
   id: string; factId: string; outcome: "confirmed" | "changed" | "unreachable";
   checkedAt: string; checker: string; method?: string; note: string; url: string;
+  fieldsChecked?: string;
 }
 export interface SourceRef {
   url: string;

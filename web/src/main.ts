@@ -9,7 +9,7 @@ import { MapView } from "./map";
 import { runRelate } from "./engine";
 import { mountConsole } from "./console";
 import { mountStoreUi, modeText, storeWording } from "./store-ui";
-import { changedWarning, receiptCards } from "./receipts";
+import { changedWarning, receiptCards, exclusionNotice, latestReceipts } from "./receipts";
 
 const app = document.getElementById("app")!;
 const fmt = new Intl.NumberFormat("en-US");
@@ -97,7 +97,7 @@ function ageHtml(s: SourceRef, ref: string): { due: boolean; html: string } {
   const kind = sourceKind(s) ?? "this source";
   const due = age > lim;
   const tip = `Retrieved ${s.retrievedOn}, ${age} days before the question date. Golmok re-checks ${kind}s every ${lim} days${due ? ", so confirm this one on the linked page before relying on it" : ""}.`;
-  return { due, html: `<span class="flag ${due ? "warn" : "ok"}" title="${esc(tip)}">${age} days old · ${due ? "check before going" : "current"}</span>` };
+  return { due, html: `<span class="flag ${due ? "warn" : "ok"}" title="${esc(tip)}">Source snapshot: ${age} days old · ${due ? "re-check other fields" : "within source period"}</span>` };
 }
 
 /* ---------- coverage ---------- */
@@ -139,7 +139,8 @@ function renderAgentSays() {
   const box = app.querySelector<HTMLElement>(".agent-says");
   if (!box) return;
   const q = D.questions.questions.find((x) => x.id === "tonight") ?? D.questions.questions[0];
-  const a = q?.answers[0];
+  const a = q?.answers.find(a => !latestReceipts(D, a, String(q.params?.date ?? demoDate()))
+    .some(v => D.nodeById.get(v.factId)?.label === "Event" && v.outcome !== "confirmed"));
   const ev = a && firstOf(a, "Event"), place = a && firstOf(a, "Place"), venue = a && firstOf(a, "Venue");
   if (!q || !a || !ev || !place) { box.remove(); app.querySelector(".hero")?.classList.add("solo"); return; }
   const A = a as unknown as Record<string, unknown>;
@@ -162,7 +163,7 @@ function renderAgentSays() {
   const Kind = kind.charAt(0).toUpperCase() + kind.slice(1);
   box.innerHTML = `
     <div class="as-k">What the agent tells a visitor <span class="muted">· ${esc(day)}</span></div>
-    <p class="as-text">${free ? `A free ${esc(kind)}` : `${esc(Kind)}`} is on tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, open until ${esc(until)}` : ""}.
+    <p class="as-text">The snapshot lists ${free ? `a free ${esc(kind)}` : `${esc(Kind)}`} tonight at <b>${esc(venueEn ?? "the venue")}</b>${until ? `, until ${esc(until)}` : ""}.
       <b>${esc(placeEn)}</b>${since ? `, a restaurant licensed in ${esc(since)},` : ""} is ${walkMin != null ? `an estimated ${walkMin}-minute walk` : "a short walk"} away${meters != null ? ` (${fmt.format(meters)} m)` : ""}.
       Opening hours aren't in the public record, so check before you go.</p>
     <div class="as-path" role="img" aria-label="${esc(`${free ? "Free " : ""}${kind}, ${walkMin ?? "?"} min walk, ${placeEn} since ${since ?? "?"}, sourced from ${evSrc?.publisher ?? "public records"}`)}">
@@ -177,12 +178,14 @@ function renderAgentSays() {
       ${official ? ` · ${link(official, "the event's page")} <span class="muted">(Seoul culture portal)</span>` : ""}
       ${plSrc ? ` · ${link(plSrc.url, esc(plSrc.publisher.replace(/ \(.*\)$/, "")))} <span class="muted">licence record file, ${esc(fmtDay(plSrc.retrievedOn))}</span>` : ""}
     </div>
+    ${receiptCards(D, a, String(q.params?.date ?? demoDate()))}
+    ${exclusionNotice(D, String(q.params?.date ?? demoDate()))}
     <div class="as-foot"><a href="#q=${esc(q.id)}" class="as-see">▶ Follow this path in the graph</a>
       <span class="muted">Written from the top row of <span class="mono">${esc(String((q as unknown as Record<string, unknown>).queryFile ?? q.cypher.match(/queries\/[\w.-]+\.cypher/)?.[0] ?? q.id))}</span>; every fact is a field of that row.</span></div>`;
   box.querySelector(".as-see")?.addEventListener("click", (e) => {
     e.preventDefault();
     if (curQ.id !== q.id) selectQuestion(q.id);
-    selectAnswer(q.answers[0]);
+    selectAnswer(a);
     document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
   });
 }
@@ -217,7 +220,7 @@ function shell() {
         ${D.isMock ? `<span class="badge mock" title="These files are placeholders until the core exports real data">MOCK DATA</span>` : ""}
         ${snap.events ? `<span class="badge snap" title="${esc(typeof m.dataNote === "string" ? m.dataNote : `When the event listings were downloaded from Seoul Open Data. Restaurant and place records were retrieved ${snap.places ?? "earlier"}.`)}"><b>Data snapshot</b> event listings of ${esc(fmtDay(snap.events))}</span>` : ""}
         <span class="badge snap" title="Every question takes the date as a parameter ($date), so the answers are reproducible during judging. It is not today's date."><b>Demo date</b> ${esc(fmtDay(demo))} <span class="muted">· a query parameter</span></span>
-        <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> nodes · <b>${fmt.format(m.counts.relationships)}</b> relationships</span>
+        <span class="badge"><b>${fmt.format(m.counts.nodes)}</b> fact nodes + <b>${m.verificationCount ?? 0}</b> verification nodes · <b>${fmt.format(m.counts.relationships)}</b> fact relationships</span>
         <span class="badge"><b>Relate</b> ${esc(m.relateVersion)} · ${esc(m.mode)} <span class="mono">${esc(m.storePath)}</span></span>
       </div>
       <div class="store-status"></div>
@@ -297,7 +300,7 @@ function shell() {
     <section id="recheck" class="panel">
       <h2>Re-check with receipts</h2>
       <p class="lead">A verifier fetches the official page and adds a Verification receipt. Facts stay as published; a changed receipt warns that the page disagrees.</p>
-      <p>One writer at a time: the single-file store allows one writer or many readers. Readers opening after commit and writer close see the receipts. The verifier MCP session holds the writer lock until it exits; read-only MCP cannot start during it. The browser sees the committed, exported clone after it is refreshed.</p>
+      <p>One writer OR many readers. Stop the persistent reader MCP → run and close the verifier → restart the reader MCP. Python CLI reads retry brief lock conflicts for up to 10 seconds, then exit 5 with handoff instructions. Stock Relate MCP has no such wrapper. The browser sees new receipts after export and clone refresh.</p>
       <p>The verifier guard hook refuses fact edits and non-receipt writes; <code>facts-check</code> compares facts before and after. The recorded agent never attempted a forbidden write, so the hook did not fire in that run. Checks cover official event titles and dates, not opening hours or availability.</p>
       <div class="verify-session-meta"></div><div class="verify-chat"></div>
     </section>
@@ -670,6 +673,7 @@ function renderQuestion() {
     <p class="qbig">${esc(q.questionEn)}</p>
     ${q.questionKo ? `<p class="qko">${esc(q.questionKo)}</p>` : ""}
     ${typeof (q as unknown as Record<string, unknown>).dataNote === "string" ? `<p class="qnote">${esc((q as unknown as Record<string, unknown>).dataNote)}</p>` : ""}
+    ${q.id !== "trust_audit" ? exclusionNotice(D, String(q.params?.date ?? demoDate())) : `<p class="qnote">Confirmed refresh applies to event title and dates only. Other source fields retain their snapshot age. Changed/unreachable remain due; automatic retry starts the next calendar day.</p>`}
     <div class="stats">
       <div class="stat"><div class="v">${q.elapsedMs}<small> ms</small></div><div class="k">query time</div></div>
       <div class="stat"><div class="v">${q.answers.length}</div><div class="k">answers</div></div>

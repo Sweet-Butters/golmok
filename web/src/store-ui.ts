@@ -21,7 +21,7 @@ export async function queryExports(): Promise<QueryExport[]> {
   return JSON.parse(new TextDecoder().decode(buffer)).queries;
 }
 export async function mountStoreUi(root: HTMLElement, D: Data) {
-  root.innerHTML = `<span class="badge store-badge">store: loading lock…</span><button class="btn verify-store">Verify</button><div class="store-verdict" role="status" aria-live="polite"></div>`;
+  root.innerHTML = `<button class="btn verify-store">Verify query parity</button><details class="store-info"><summary>Browser store details</summary><span class="badge store-badge">store: loading lock…</span></details><div class="store-verdict" role="status" aria-live="polite"></div>`;
   const badge = root.querySelector<HTMLElement>(".store-badge")!;
   try {
     const response = await fetch("./store/golmok/store.lock.json");
@@ -37,7 +37,7 @@ export async function mountStoreUi(root: HTMLElement, D: Data) {
   const verdict = root.querySelector<HTMLElement>(".store-verdict")!;
   button.onclick = async () => {
     button.disabled = true;
-    verdict.textContent = "Verifying all exported questions…";
+    verdict.textContent = "Comparing all four displayed questions with the CLI export…";
     verdict.dataset.state = "running";
     const results: string[] = [];
     try {
@@ -52,7 +52,7 @@ export async function mountStoreUi(root: HTMLElement, D: Data) {
         if (!same) throw new Error(`Rows differ: ${q.title}`);
       }
       verdict.dataset.state = "passed";
-      verdict.innerHTML = `<b>✓ Verified: all ${results.length} questions match the export, including every row and its order.</b><br>${results.map(esc).join("<br>")}`;
+      verdict.innerHTML = `<b>✓ Verified: all ${results.length} displayed questions match the export, including every row and its order.</b><br>Query parity only; this does not verify current event availability.<br>${results.map(esc).join("<br>")}`;
     } catch (e) {
       verdict.dataset.state = "failed";
       verdict.innerHTML = `<b>Verification failed: ${esc(String(e))}</b><br>${results.map(esc).join("<br>")}`;

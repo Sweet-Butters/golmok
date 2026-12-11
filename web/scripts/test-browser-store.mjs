@@ -67,8 +67,9 @@ const browser = await chromium.launch({ executablePath, headless: true });
 try {
   report.chromium = browser.version();
   const page = await browser.newPage({ viewport: { width: 1500, height: 1000 } });
-  const pageErrors = [], requests = [];
+  const pageErrors = [], consoleErrors = [], requests = [];
   page.on('pageerror', e => pageErrors.push(e.message));
+  page.on('console', e => { if (e.type() === 'error') consoleErrors.push(e.text()); });
   page.on('request', r => requests.push(r.url()));
   await page.addInitScript(() => {
     window.__workerResults = [];
@@ -112,39 +113,81 @@ try {
     await page.waitForFunction(n => window.__workerResults.length > n, before, { timeout: 60_000 });
     const actual = await page.evaluate(() => window.__workerResults.at(-1));
     const query = await page.locator('.cx-text').inputValue();
-    const q = exported.find(q => query.trim() === q.cypher.trim());
+    const normalized = s => s.replace(/\r\n/g, '\n').trim();
+    const q = exported.find(q => normalized(query) === normalized(q.cypher));
     // Extra exploratory examples have their bound params shown beside the editor.
     const params = q?.params ?? { date: '2026-12-11', ...(id === 'walk_between' ? { from: 'cheongsongok-namdaemun', to: 'nampo-myeonok-euljiro' } : {}), ...(id === 'keyword' ? { keyword: '축제' } : {}), ...(id === 'vector' ? { eventId: 'seoul-159756' } : {}) };
     matches(actual, cliQuery(query, params), `chip ${id}`);
     report.chips.push({ id, rows: actual.totalRows, ms: actual.wallMs });
   }
   assert.ok(!requests.some(u => /data\/vectors\.json/.test(u)), 'OPFS must never fetch fallback embeddings');
+  // A successful table must disappear after either syntax failure or write refusal.
+  await page.locator('.cx-text').fill('MATCH (e:Event) RETURN e.name AS name');
+  let previous = await page.evaluate(() => window.__workerResults.length);
+  await page.click('.cx-run');
+  await page.waitForFunction(n => window.__workerResults.length > n, previous);
+  await page.waitForFunction(() => document.querySelectorAll('.cx-table tbody tr').length === 200);
+  assert.equal(await page.locator('.cx-out').isVisible(), true);
+  await page.locator('.cx-text').fill('THIS IS NOT CYPHER');
+  previous = await page.evaluate(() => window.__workerResults.length);
+  await page.click('.cx-run');
+  await page.waitForFunction(n => window.__workerResults.length > n, previous);
+  await page.waitForSelector('.cx-status.err');
+  assert.equal(await page.locator('.cx-out').isVisible(), false);
+  assert.equal(await page.locator('.cx-table tbody tr').count(), 0);
   // Read-only guard must reject writes; the opened clone must retain its counts.
   await page.locator('.cx-text').fill('CREATE (:Event {id: "forbidden"})');
   const before = await page.evaluate(() => window.__workerResults.length);
   await page.click('.cx-run');
   await page.waitForFunction(n => window.__workerResults.length > n, before);
   assert.match((await page.evaluate(() => window.__workerResults.at(-1))).message, /read-only/);
+  assert.equal(await page.locator('.cx-out').isVisible(), false);
+  await page.locator('.cx-text').fill('MATCH (n) RETURN count(n) AS nodes');
+  previous = await page.evaluate(() => window.__workerResults.length);
+  await page.click('.cx-run');
+  await page.waitForFunction(n => window.__workerResults.length > n, previous);
+  await page.waitForSelector('.cx-status.ok');
+  assert.equal(await page.locator('.cx-out').isVisible(), true);
+  assert.match(await page.locator('.cx-table').innerText(), new RegExp(String(lock.nodes)));
+  report.consoleRecovery = '200 rows -> syntax error -> write refusal: table hidden and cleared; next valid read succeeds';
   assert.equal(await page.locator('#recheck .verify-chat .msg').count() > 0, true);
   assert.match(await page.locator('#recheck').innerText(), /one writer|One writer/);
-  // The changed receipt is visible on the answer and in the selected receipts panel.
+  // The concert is absent from recommendations, but its immutable fact and receipt remain inspectable.
   await page.evaluate(() => { location.hash = '#q=tonight'; });
-  await page.waitForSelector('.answer .changed-warning');
-  const changed = page.locator('.answer').filter({ has: page.locator('.changed-warning') }).first();
-  await changed.click();
-  assert.match(await page.locator('.receipts .verification.changed').innerText(), /2026-10-21/);
-  assert.match(await page.locator('.receipts .verification.changed').innerText(), /http-get|robots/);
+  await page.waitForFunction(() => document.querySelector('.qdetail .qlabel .mono')?.textContent === 'tonight');
+  assert.equal(await page.locator('.answer .changed-warning').count(), 0);
+  assert.doesNotMatch(await page.locator('.answers').innerText(), /Culture Flows at Seoul Plaza/);
+  assert.match(await page.locator('.qdetail .excluded-events summary').innerText(), /Excluded after re-check: 1/);
+  await page.locator('.qdetail .excluded-events summary').click();
+  assert.match(await page.locator('.qdetail .verification.changed').innerText(), /2026-10-21/);
+  assert.match(await page.locator('.qdetail .verification.changed').innerText(), /2026-12-31/);
+  await page.evaluate(() => { location.hash = '#q=walk_chain'; });
+  await page.waitForFunction(() => document.querySelector('.qdetail .qlabel .mono')?.textContent === 'walk_chain');
+  const market = page.locator('.answer').filter({ hasText: 'Gwanghwamun Market' });
+  await market.click();
+  assert.match(await market.innerText(), /28 min/);
+  assert.match(await market.innerText(), /Lantern Festival/);
+  assert.doesNotMatch(await market.innerText(), /Culture Flows at Seoul Plaza/);
+  assert.match(await page.locator('.receipts').innerText(), /title & dates only/);
+  report.receiptRouting = 'Concert excluded; stored dates still visible; market route now 28 min via Lantern Festival';
   if (shots) {
     mkdirSync(shots, { recursive: true });
-    await page.locator('.hero').screenshot({ path: join(shots, '32_rl_store_in_browser.png') });
-    await changed.locator('.changed-warning').scrollIntoViewIfNeeded();
+    await page.locator('.store-info summary').click();
+    await page.locator('.hero').screenshot({ path: join(shots, '50_after_hero_parity.png') });
+    await page.locator('.qdetail .excluded-events summary').click();
     await page.setViewportSize({ width: 1500, height: 1400 });
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('.explore-grid').getBoundingClientRect().top + window.scrollY - 80, behavior: 'instant' }));
-    await page.locator('.explore-grid').screenshot({ path: join(shots, '33_receipts_changed_warning.png') });
-    await page.locator('#recheck').screenshot({ path: join(shots, '34_recheck_section.png') });
-    report.screenshots = ['32_rl_store_in_browser.png', '33_receipts_changed_warning.png', '34_recheck_section.png'];
+    await page.locator('.explore-grid').screenshot({ path: join(shots, '50_after_receipt_route.png') });
+    report.screenshots = ['50_after_hero_parity.png', '50_after_receipt_route.png'];
   }
   assert.deepEqual(pageErrors, [], 'page errors');
+  assert.deepEqual(consoleErrors, [], 'console errors');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390, 'mobile overflow');
+  const order = await page.evaluate(() => ['.hero h1', '.agent-says', '.store-status'].map(s => document.querySelector(s).getBoundingClientRect().top));
+  assert.ok(order[0] < order[1] && order[1] < order[2], 'mobile headline and visitor answer precede store details');
+  report.mobile = '390 px: no document overflow; headline and visitor answer before store proof';
   // Simulate an unavailable OPFS API only in a fresh test context's worker.
   const fallback = await browser.newPage();
   await fallback.route('**/relate-worker-*.js', async route => {
@@ -156,7 +199,7 @@ try {
   await fallback.waitForFunction(() => ['passed', 'failed'].includes(document.querySelector('.store-verdict')?.dataset.state), null, { timeout: 60_000 });
   assert.equal(await fallback.locator('.store-verdict').getAttribute('data-state'), 'passed', await fallback.locator('.store-verdict').innerText());
   assert.equal(await fallback.locator('.store-badge').getAttribute('data-mode'), 'fallback');
-  assert.match(await fallback.locator('.store-badge').innerText(), /fallback: rebuilt from export/);
+  assert.match(await fallback.locator('.store-badge').textContent(), /fallback: rebuilt from export/);
   report.fallback.push('OPFS unavailable: labelled rebuild; all four exported questions identical');
   const corrupt = await browser.newPage();
   await corrupt.route('**/store/golmok/graph.json', async route => {
@@ -168,6 +211,8 @@ try {
   await corrupt.waitForFunction(() => document.querySelector('.store-verdict')?.dataset.state === 'failed', null, { timeout: 60_000 });
   assert.match(await corrupt.locator('.store-verdict').innerText(), /checksum mismatch/);
   report.corruption = 'Checksum mismatch fails visibly without falling back';
-  if (shots) writeFileSync(join(shots, 'c02_browser_validation.json'), JSON.stringify(report, null, 2) + '\n');
+  report.pageErrors = pageErrors;
+  report.consoleErrors = consoleErrors;
+  if (shots) writeFileSync(join(shots, '50_browser_validation.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 } finally { await browser.close(); }
