@@ -64,7 +64,7 @@ function shell() {
         </div>
         <div class="panel gpanel">
           <div class="phead">
-            <h3>Graph <span class="muted">· answer subgraph</span></h3>
+            <h3>Graph <span class="muted gscope">· answer subgraph</span></h3>
             <div class="seg" role="group" aria-label="Graph scope">
               <button data-mode="answers" class="on">Answer paths</button><button data-mode="full">Whole graph</button>
             </div>
@@ -167,6 +167,7 @@ function renderQuestion() {
       <div class="stat"><div class="v small">${esc(fmtTime(q.ranAt))}</div><div class="k">ran at</div></div>
     </div>`;
   const ol = app.querySelector(".answers")!;
+  ol.scrollTop = 0;
   ol.innerHTML = q.answers.length
     ? q.answers
         .map((a) => {
@@ -201,7 +202,13 @@ function renderLegend() {
 
 function selectAnswer(a: Answer | null) {
   curA = a;
-  app.querySelectorAll<HTMLElement>(".answer").forEach((li) => li.classList.toggle("on", !!a && li.dataset.rank === String(a.rank)));
+  const ol = app.querySelector<HTMLElement>(".answers")!;
+  app.querySelectorAll<HTMLElement>(".answer").forEach((li) => {
+    const on = !!a && li.dataset.rank === String(a.rank);
+    li.classList.toggle("on", on);
+    if (on && (li.offsetTop < ol.scrollTop || li.offsetTop + li.offsetHeight > ol.scrollTop + ol.clientHeight))
+      ol.scrollTo({ top: li.offsetTop - 8, behavior: "smooth" });
+  });
   graph.highlight(a);
   map.highlight(a);
   renderSources();
@@ -359,6 +366,7 @@ function wire() {
     b.addEventListener("click", () => {
       app.querySelectorAll(".gpanel .seg button").forEach((x) => x.classList.toggle("on", x === b));
       graph.setMode(b.dataset.mode as "answers" | "full");
+      app.querySelector(".gscope")!.textContent = b.dataset.mode === "full" ? "· whole graph, answer path lit" : "· answer subgraph";
       graph.showQuestion(curQ);
       graph.highlight(curA);
     }),

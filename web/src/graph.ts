@@ -35,25 +35,28 @@ export class GraphView {
           style: {
             "background-color": "data(color)",
             shape: "data(shape)" as any,
-            width: 34,
-            height: 34,
+            width: 32,
+            height: 32,
             label: "data(short)",
             color: "#e2e8f0",
-            "font-size": 13,
+            "font-size": 14,
             "font-family": "Inter, Segoe UI, system-ui, sans-serif",
             "text-valign": "bottom",
             "text-margin-y": 6,
             "text-wrap": "wrap",
-            "text-max-width": "150px",
+            "text-max-width": "135px",
             "text-outline-color": "#0b1220",
             "text-outline-width": 3,
             "border-width": 2,
             "border-color": "#0b1220",
+            "z-index-compare": "manual",
+            "z-index": 5,
             "transition-property": "opacity, width, height, border-width",
             "transition-duration": 250,
           } as any,
         },
-        { selector: "node.ctx", style: { width: 18, height: 18, "font-size": 10, opacity: 0.55 } as any },
+        { selector: "node.ctx", style: { width: 16, height: 16, label: "", opacity: 0.5 } as any },
+        { selector: "node.full", style: { width: 26, height: 26, "font-size": 12 } as any },
         {
           selector: "edge",
           style: {
@@ -64,6 +67,8 @@ export class GraphView {
             "arrow-scale": 0.9,
             "curve-style": "bezier",
             opacity: 0.7,
+            "z-index-compare": "manual",
+            "z-index": 1,
             "transition-property": "opacity, width, line-color",
             "transition-duration": 250,
           } as any,
@@ -72,7 +77,7 @@ export class GraphView {
         { selector: "edge.faded", style: { opacity: 0.08 } as any },
         {
           selector: "node.hl",
-          style: { width: 50, height: 50, "border-color": "#f8fafc", "border-width": 4, "font-size": 15, "font-weight": 700, opacity: 1, "z-index": 10 } as any,
+          style: { width: 46, height: 46, "border-color": "#f8fafc", "border-width": 4, "font-size": 16, "font-weight": 700, opacity: 1, "z-index": 10 } as any,
         },
         {
           selector: "edge.hl",
@@ -151,7 +156,9 @@ export class GraphView {
       perCol.set(c, [...(perCol.get(c) ?? []), id]);
     }
     const pos: Record<string, { x: number; y: number }> = {};
-    for (const [c, ids] of perCol) ids.forEach((id, i) => (pos[id] = { x: c * 260, y: (i - (ids.length - 1) / 2) * 110 }));
+    // odd columns are staggered so an edge that skips a column never runs through a node
+    const dx = perCol.size >= 5 ? 175 : 200;
+    for (const [c, ids] of perCol) ids.forEach((id, i) => (pos[id] = { x: c * dx, y: (i - (ids.length - 1) / 2) * 115 + (c % 2 ? 80 : 0) }));
 
     this.cy.elements().remove();
     this.cy.add(els);
@@ -168,7 +175,7 @@ export class GraphView {
       if (this.fullPositions) {
         this.cy.layout({ name: "preset", positions: (n: any) => this.fullPositions![n.id()], fit: true, padding: 30 } as any).run();
       } else {
-        const l = this.cy.layout({ name: "cose", animate: false, nodeRepulsion: () => 9000, idealEdgeLength: () => 70, numIter: 1500, padding: 30 } as any);
+        const l = this.cy.layout({ name: "cose", animate: false, nodeRepulsion: () => 60000, idealEdgeLength: () => 110, nodeOverlap: 40, gravity: 0.6, numIter: 2500, padding: 30, randomize: true } as any);
         l.run();
         this.fullPositions = {};
         this.cy.nodes().forEach((n) => { this.fullPositions![n.id()] = { ...n.position() }; });
@@ -177,6 +184,7 @@ export class GraphView {
     const f = new Set(focus);
     this.cy.nodes().forEach((n) => {
       n.toggleClass("ctx", !f.has(n.id()));
+      n.toggleClass("full", f.has(n.id()));
     });
   }
 
@@ -198,7 +206,22 @@ export class GraphView {
     });
     nodes.removeClass("faded").addClass("hl");
     edges.removeClass("faded").addClass("hl");
-    cy.animate({ fit: { eles: nodes.union(edges), padding: this.mode === "full" ? 120 : 70 }, duration: 450, easing: "ease-in-out-cubic" } as any);
+    if (this.mode === "full") {
+      cy.animate({ fit: { eles: cy.elements(), padding: 30 }, duration: 450 } as any);
+      this.animateDash(edges);
+      return;
+    }
+    // fit the path, but clamp zoom so labels stay readable and short paths don't blow up
+    const bb = nodes.union(edges).boundingBox({});
+    const pad = 60;
+    const z = Math.max(0.35, Math.min((cy.width() - 2 * pad) / Math.max(bb.w, 1), (cy.height() - 2 * pad) / Math.max(bb.h, 1), 1.35));
+    const pan = { x: cy.width() / 2 - z * (bb.x1 + bb.w / 2), y: cy.height() / 2 - z * (bb.y1 + bb.h / 2) };
+    cy.animate({ zoom: z, pan, duration: 450, easing: "ease-in-out-cubic" } as any);
+    this.animateDash(edges);
+  }
+
+  private animateDash(edges: cytoscape.EdgeCollection) {
+    window.clearInterval(this.dashTimer);
     this.dashTimer = window.setInterval(() => {
       this.offset = (this.offset - 2) % 1000;
       edges.style("line-dash-offset", this.offset);
