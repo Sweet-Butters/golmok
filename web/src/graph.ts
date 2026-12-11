@@ -98,6 +98,7 @@ const GRAPH_STYLE: any[] = [
 
 export class GraphView {
   private cy: Core;
+  private selected: Answer | null = null;
   private dashTimer = 0;
   private offset = 0;
   private fullPositions: Record<string, { x: number; y: number }> | null = null;
@@ -221,6 +222,8 @@ export class GraphView {
 
   highlight(a: Answer | null) {
     const cy = this.cy;
+    this.selected = a;
+    cy.stop();
     this.pathEdges = new Set(a?.path.edgeIds ?? []);
     this.applySimilar();
     cy.elements().removeClass("hl faded");
@@ -248,7 +251,7 @@ export class GraphView {
     // fit the path, but clamp zoom so labels stay readable and short paths don't blow up
     const bb = nodes.union(edges).boundingBox({});
     const pad = 60;
-    const z = Math.max(0.35, Math.min((cy.width() - 2 * pad) / Math.max(bb.w, 1), (cy.height() - 2 * pad) / Math.max(bb.h, 1), 1.35));
+    const z = Math.max(0.15, Math.min((cy.width() - 2 * pad) / Math.max(bb.w, 1), (cy.height() - 2 * pad) / Math.max(bb.h, 1), 1.35));
     const pan = { x: cy.width() / 2 - z * (bb.x1 + bb.w / 2), y: cy.height() / 2 - z * (bb.y1 + bb.h / 2) };
     cy.animate({ zoom: z, pan, duration: 450, easing: "ease-in-out-cubic" } as any);
     this.animateDash(edges);
@@ -269,6 +272,7 @@ export class GraphView {
 
   resize() {
     this.cy.resize();
+    if (this.selected) this.highlight(this.selected);
   }
 }
 
