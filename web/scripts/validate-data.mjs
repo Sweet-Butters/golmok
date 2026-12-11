@@ -34,6 +34,29 @@ try {
   const manifest = JSON.parse(readFileSync(join(STORE, "manifest.json"), "utf8"));
   if (manifest.codec !== "json" || manifest.checkpoint_lsn !== lock.checkpoint_lsn) err("browser clone codec/LSN mismatch");
 } catch (e) { err(`browser store validation failed: ${e.message}; run scripts/export_browser_store.sh (or .ps1)`); }
+// The opt-in Seoul subset is self-contained; deployment never needs the uncommitted 100 MB source.
+try {
+  const subset = join(DIR, "seoul");
+  const manifest = JSON.parse(readFileSync(join(subset, "subset.manifest.json"), "utf8"));
+  const lock = JSON.parse(readFileSync(join(subset, "store.lock.json"), "utf8"));
+  let total = readFileSync(join(subset, "subset.manifest.json")).length;
+  for (const f of manifest.files) {
+    if (!/^(manifest\.json|graph\.json|wal\/[\w.-]+\.log|queries\.json|store\.lock\.json)$/.test(f.path)) throw new Error("unexpected Seoul subset path");
+    const path = join(subset, f.path);
+    const bytes = readFileSync(path);
+    if (sha(path) !== f.sha256 || bytes.length !== f.bytes) err(`Seoul subset file mismatch: ${f.path}`);
+    total += bytes.length;
+  }
+  if (total > 15 * 1024 * 1024) err("Seoul subset exceeds 15 MB uncompressed");
+  if (manifest.counts.byLabel.Event !== 294 || manifest.counts.byLabel.Verification) err("Seoul subset must contain all 294 events and no re-check receipts");
+  if (lock.nodes !== manifest.counts.nodes || lock.relationships !== manifest.counts.relationships || lock.rl_sha256 !== manifest.subset.sha256) err("Seoul subset lock/count mismatch");
+  const native = JSON.parse(readFileSync(join(subset, "manifest.json"), "utf8"));
+  if (native.codec !== "json" || native.checkpoint_lsn !== lock.checkpoint_lsn || lock.relate_version !== "1.6.0") err("Seoul clone codec/version/LSN mismatch");
+  for (const f of [...lock.files, lock.query_export]) {
+    if (!manifest.files.some(x => x.path === f.path && x.sha256 === f.sha256)) err(`Seoul lock checksum missing from manifest: ${f.path}`);
+  }
+  if (!manifest.tonightParity.every(p => p.identical)) err("Seoul Tonight parity failed");
+} catch (e) { err(`Seoul subset validation failed: ${e.message}; run scripts/build_scale_web_subset.py`); }
 const isScalar = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const isStr = (v) => typeof v === "string" && v.length > 0;

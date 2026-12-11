@@ -8,6 +8,7 @@ import { GraphView } from "./graph";
 import { MapView } from "./map";
 import { runRelate } from "./engine";
 import { mountConsole } from "./console";
+import { mountDatasets } from "./seoul";
 import { mountStoreUi, modeText, storeWording } from "./store-ui";
 import { changedWarning, receiptCards, exclusionNotice, excludedReceipts, latestReceipts } from "./receipts";
 
@@ -249,6 +250,13 @@ function shell() {
       <a href="#explore">Explore</a><a href="#console">Try your own Cypher</a>${D.bench ? `<a href="#bench">With vs without</a>` : ""}<a href="#sources">Sources</a><a href="#session">Agent session</a>${D.verifySession ? `<a href="#recheck">Re-check receipts</a>` : ""}<a href="#relate">How it uses Relate</a>
     </div>
   </nav>
+  <div class="dataset-switch" role="group" aria-label="Dataset">
+    <span>Dataset</span>
+    <button class="btn" data-dataset="demo" aria-pressed="true">Demo (with receipts)</button>
+    <button class="btn" data-dataset="seoul" aria-pressed="false">All of Seoul</button>
+  </div>
+  <section id="seoul-dataset" class="panel" aria-label="All of Seoul" hidden></section>
+  <div id="demo-dataset">
   <header class="hero" id="top">
     <div class="hero-main">
       <h1>${esc(TAGLINE)}</h1>
@@ -372,7 +380,7 @@ function shell() {
       </div>
     </section>
   </main>
-  <footer>Golmok · Relate by Neo4j Hackathon entry · <a href="${REPO}" target="_blank" rel="noopener noreferrer">source on GitHub</a> · Event data: Seoul Open Data Plaza (KOGL Type 1) · Map data &copy; OpenStreetMap contributors · Graph file built ${esc(fmtTime(m.builtAt))}</footer>`;
+  <footer>Golmok · Relate by Neo4j Hackathon entry · <a href="${REPO}" target="_blank" rel="noopener noreferrer">source on GitHub</a> · Event data: Seoul Open Data Plaza (KOGL Type 1) · Map data &copy; OpenStreetMap contributors · Graph file built ${esc(fmtTime(m.builtAt))}</footer></div>`;
 }
 
 /* ---------- with vs without (bench.json, core contract shape) ---------- */
@@ -1161,6 +1169,7 @@ async function main() {
   graph = new GraphView(document.getElementById("cy")!, D);
   map = new MapView(document.getElementById("map")!, D);
   wire();
+  mountDatasets(app, () => { cx?.resize(); graph.resize(); map.resize(); });
   selectQuestion(curQ.id);
   const sec = hp.get("section");
   if (sec) document.getElementById(sec)?.scrollIntoView();

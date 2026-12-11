@@ -47,6 +47,32 @@ section.panel > h2, .phead h2 { font-size: 24px; }
 }
 .btn:hover, .seg button:hover { border-color: var(--accent2); }
 .btn:disabled { opacity: 0.4; cursor: default; }
+.dataset-switch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 14px 32px 0; }
+.dataset-switch > span { font-size: 13px; color: var(--muted); }
+.dataset-switch [aria-pressed="true"], .seoul-controls [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#demo-dataset { display: contents; }
+[hidden], #demo-dataset[hidden], .topbar .tabs[hidden] { display: none !important; }
+#seoul-dataset { margin: 20px 32px 32px; overflow-wrap: anywhere; }
+#seoul-dataset h1 { font-size: 30px; }
+.seoul-banner { color: var(--accent); }
+.seoul-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.seoul-controls label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.seoul-date { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px; max-width: 100%; }
+.seoul-status, .seoul-verdict { margin: 12px 0; }
+[data-state="failed"] { color: var(--bad); }
+.seoul-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); padding: 0; gap: 16px; list-style: none; }
+.seoul-answer { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg2); min-width: 0; }
+.seoul-answer h2 { font-size: 20px; }
+.seoul-answer p { margin: 10px 0; }
+.seoul-pair { color: var(--accent); }
+.seoul-cypher { min-width: 0; }
+.seoul-cypher summary { cursor: pointer; }
+.seoul-params { overflow-x: auto; }
+@media (max-width: 600px) {
+  .dataset-switch { padding: 12px 14px 0; gap: 7px; }
+  .dataset-switch .btn { padding: 7px 9px; font-size: 13px; }
+  #seoul-dataset { margin: 14px; padding: 16px; }
+}
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); }
 .seg button.on { background: #1e3a5f; color: #fff; }

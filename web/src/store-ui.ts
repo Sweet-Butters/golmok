@@ -1,5 +1,5 @@
 import { type Data, esc } from "./data";
-import { runRelate, type RunResult } from "./engine";
+import { runRelate, STORE_DIR, type Dataset, type RunResult } from "./engine";
 import type { StoreLock, StoreMode } from "./relate-worker";
 
 export const storeWording = "The browser opens a Relate-native clone of data/golmok.rl (made by relate clone, same checkpoint LSN, sha256-locked to the committed file) from OPFS with RelateDb.open.";
@@ -9,11 +9,13 @@ export const modeText = (s: StoreMode) => s.opened === "opfs"
 export const canonical = (v: unknown): string => JSON.stringify(v, (_k, x) => x && typeof x === "object" && !Array.isArray(x)
   ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x);
 export interface QueryExport { file: string; cypher: string; params: Record<string, unknown>; columns: string[]; rows: Record<string, unknown>[] }
-export async function queryExports(): Promise<QueryExport[]> {
-  const lockRes = await fetch("./store/golmok/store.lock.json");
+export async function queryExports(dataset: Dataset = "demo"): Promise<QueryExport[]> {
+  const dir = STORE_DIR[dataset];
+  const lockRes = await fetch(`./${dir}/store.lock.json`);
   if (!lockRes.ok) throw new Error("Store lock unavailable");
   const lock: StoreLock = await lockRes.json();
-  const res = await fetch(`./store/golmok/${lock.query_export.path}`);
+  if (lock.query_export.path !== "queries.json") throw new Error("Unexpected query export path");
+  const res = await fetch(`./${dir}/${lock.query_export.path}`);
   if (!res.ok) throw new Error("Query export unavailable");
   const buffer = await res.arrayBuffer();
   const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buffer))].map(x => x.toString(16).padStart(2, "0")).join("");

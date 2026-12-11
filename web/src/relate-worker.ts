@@ -9,7 +9,7 @@ export interface StoreLock {
   files: { path: string; bytes: number; sha256: string }[];
   query_export: { path: string; sha256: string };
 }
-export type StoreMode = { rl_sha256: string; checkpoint_lsn: number; opened: "opfs" | "fallback"; reason?: string };
+export type StoreMode = { dataset: "demo" | "seoul"; rl_sha256: string; checkpoint_lsn: number; opened: "opfs" | "fallback"; reason?: string };
 
 export type WorkerIn = {
   type: "run"; id: number; storeUrl: string;
@@ -36,7 +36,8 @@ interface Ready {
   gidOf: Map<number, string>; vectors: { loaded: number; indexes: string[] } | null;
   store: StoreMode;
 }
-let ready: Promise<Ready> | null = null;
+const stores = new Map<string, Promise<Ready>>();
+let engineReady: Promise<unknown> | null = null;
 const post = (m: WorkerOut) => (self as unknown as Worker).postMessage(m);
 
 async function json(url: string) {
@@ -61,17 +62,21 @@ function execute(db: RelateDb, query: string) {
   return env;
 }
 function boot(id: number, storeUrl: string) {
-  ready ??= (async () => {
+  const cached = stores.get(storeUrl);
+  if (cached) return cached;
+  const ready = (async () => {
     post({ type: "progress", id, text: "Loading the Relate WASM engine…" });
     let t = performance.now();
-    await init({ module_or_path: wasmUrl });
+    engineReady ??= init({ module_or_path: wasmUrl });
+    await engineReady;
     const initMs = performance.now() - t;
     t = performance.now();
     const lock: StoreLock = await json(new URL("store.lock.json", storeUrl).href);
     if (lock.relate_version !== "1.6.0") throw new Error("Native OPFS store requires Relate 1.6.0");
     let db: RelateDb;
     let vectors: Ready["vectors"] = null;
-    const store: StoreMode = { rl_sha256: lock.rl_sha256, checkpoint_lsn: lock.checkpoint_lsn, opened: "opfs" };
+    const dataset = new URL(storeUrl).pathname.endsWith("/data/seoul/") ? "seoul" : "demo";
+    const store: StoreMode = { dataset, rl_sha256: lock.rl_sha256, checkpoint_lsn: lock.checkpoint_lsn, opened: "opfs" };
     try {
       post({ type: "progress", id, text: "Seeding the checksum-verified Relate clone into OPFS…" });
       const files = await storeFiles(storeUrl, lock);
@@ -83,6 +88,7 @@ function boot(id: number, storeUrl: string) {
       }
     } catch (e) {
       if (!(e instanceof OpfsUnavailable)) throw e;
+      if (dataset === "seoul") throw new Error("All of Seoul requires browser storage (OPFS). Enable storage or use Demo (with receipts).");
       store.opened = "fallback";
       store.reason = e.message;
       post({ type: "progress", id, text: "fallback: rebuilt from export (OPFS unavailable)…" });
@@ -101,7 +107,8 @@ function boot(id: number, storeUrl: string) {
     const gidOf = new Map<number, string>((env.rows ?? []).map((r: { i: number; g: string }) => [r.i, r.g]));
     return { db, initMs, loadMs, counts, gidOf, vectors, store };
   })();
-  ready.catch(() => (ready = null));
+  stores.set(storeUrl, ready);
+  ready.catch(() => stores.delete(storeUrl));
   return ready;
 }
 
