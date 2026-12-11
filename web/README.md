@@ -23,7 +23,7 @@ npm run preview    # serves dist/ on http://localhost:4173
 
 - **Hero**: "Seoul tonight, with receipts.", who it is for (visitors and their AI agents), what it answers and why receipts matter, links to the answer, the console and GitHub, and chips for the data snapshot date (`meta.snapshotDate`, else the latest event-listing `retrievedOn`), the demo date (`meta.demoDate` / `asOfDate`, a query parameter), counts and the store. A MOCK badge appears only if a file carries `"mock": true`, which the committed real data does not.
 - **What's in the graph / what isn't**: Seoul only, counts, covered neighbourhoods (`meta.coverage`, else `Area` nodes), the longest `NEAR` walk; no hours, menus, prices or reservations.
-- **Question cards** (`tonight`, `extend_course`, `trust_audit`): the question in English and Korean, query time and ranked answers. Each answer card shows:
+- **Question cards** (`tonight`, `extend_course`, `trust_audit`, `walk_chain`): the question in English and Korean, query time and ranked answers. Each answer card shows:
   - the kind in English and the English name (MT badge when machine-translated, dotted underline when romanized), with the Korean original next to it;
   - walk time and "open since YYYY (city business licence)";
   - for `extend_course`, the course stop and the route, either "same district as a stop" or "similar to an event once held next to a stop";
@@ -34,12 +34,12 @@ npm run preview    # serves dist/ on http://localhost:4173
 - **Cypher**: the exact query text, highlighted, with its params and elapsed time. A Copy button copies the query.
   - **▶ Run live in your browser** rebuilds `graph.json` in an in-memory Relate database (`@relate/relate-wasm` 1.6.0, in a Web Worker) and runs the same Cypher with the question's `params`. It shows the live row count and timing next to the exported ones, as measured rather than promised: load time depends on the machine and grows with the graph. The WASM bundle (about 9.5 MB) downloads only on the first click.
 - **Try your own Cypher**: an editor over the whole graph on the same WASM store. Example chips: every fixed question (with its own `params`), a multi-hop quantified path, a full-text keyword search, "what's near X?", and vector SEARCH when `vectors.json` is present. `$date` comes from a date input; the other params of the selected example are bound too. Read-only: statements with write clauses are refused before they run, and the engine runs every statement in read mode. At most 200 rows are shown, a statement stops after 10 s, and errors show Relate's message. Nodes, relationships and paths in the rows are drawn as a graph. The WASM store adds the core's full-text indexes (`event_text`, `place_text`) and a `location` point on every node with lat/lon.
-- **Does it help an agent?** (`bench.json`, below Explore): arms left to right are Claude alone (no MCP, no web), **flat files** (same data as plain files, no graph) and With Golmok. Average score, pass counts per check, per-arm cost, tool calls and turns when present, one example answer per arm, and footnotes: the core's `notes`, plus that the checks favour arms holding the data and that flat files come close on accuracy.
+- **Does it help an agent?** (`bench.json`, below Explore): arms left to right are Claude alone (no MCP, no web), **flat files** (same data as plain files, no graph) and With Golmok. A headline that says accuracy is about the same for flat files and the graph (0.875 vs 0.9), how cost, time and turns differ (`summary.perArm`; one run per question, arms run at different times), and what only the graph gives: receipts on every hop, multi-hop walk chains in one Cypher pattern, the same file in CLI, MCP and browser, a model-free agent path. Then average scores, pass counts per check, per-question cost/time/turns/tool calls, one example answer per arm, and footnotes from the core's structured `notes` (unanswerable questions, abstention credit, over-answering).
 - **Sources & trust audit**: one row per (answer, source) pair, with the facts that source supplied, its URL, publisher, `retrievedOn`, age and status.
 - **Agent session**: `mcp_session.json` rendered as a chat, with MCP tool calls and results. **▶ Replay** reveals the steps one by one, for filming.
 - **How it uses Relate**: the pipeline in six steps, plus facts from `meta.json`.
 
-Keys: `1` `2` `3` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
+Keys: `1`–`4` pick a question, `↑` `↓` step through the answers. A deep link such as `#q=trust_audit` opens a question directly.
 
 ## Data
 

@@ -360,22 +360,35 @@ function renderBench() {
     const xs = qs.map((q) => (arm(q, k) as Record<string, unknown> | undefined)?.[f]).filter((x): x is number => typeof x === "number");
     return xs.length ? xs.reduce((t, x) => t + x, 0) / xs.length : null;
   };
+  // summary.perArm {costUsdPerAnswer, secondsPerAnswer, turnsPerAnswer} wins; else the mean of the per-question fields
+  const per = (k: ArmKey, f: string) => {
+    const v = ((b.summary?.perArm as Record<string, Record<string, unknown>> | undefined)?.[k] ?? {})[f];
+    return typeof v === "number" ? v : null;
+  };
+  const costOf = (k: ArmKey) => per(k, "costUsdPerAnswer") ?? mean(k, "costUsd");
+  const secOf = (k: ArmKey) => per(k, "secondsPerAnswer") ?? mean(k, "seconds");
+  const turnsOf = (k: ArmKey) => per(k, "turnsPerAnswer") ?? mean(k, "turns");
   const effort = (k: ArmKey) => {
-    const c = mean(k, "costUsd"), sec = mean(k, "seconds"), calls = mean(k, "mcpCalls") ?? mean(k, "toolCalls"), turns = mean(k, "turns") ?? mean(k, "numTurns");
-    const bits = [c != null ? `$${c.toFixed(2)}` : "", sec != null ? `${sec.toFixed(0)} s` : "", calls != null ? `${calls.toFixed(1)} tool calls` : "", turns != null ? `${turns.toFixed(1)} turns` : ""].filter(Boolean);
+    const c = costOf(k), sec = secOf(k), calls = mean(k, "mcpCalls") ?? mean(k, "toolCalls"), turns = turnsOf(k);
+    const bits = [c != null ? `$${c.toFixed(2)}` : "", sec != null ? `${sec.toFixed(1)} s` : "", turns != null ? `${turns.toFixed(1)} turns` : "", calls != null && k !== "without" ? `${calls.toFixed(1)} tool calls` : ""].filter(Boolean);
     return bits.length ? `<div class="bm-cell ${k} effort">${bits.join(" · ")}</div>` : `<div class="bm-cell ${k} effort muted">—</div>`;
   };
-  const hasEffort = arms.some((a) => mean(a.key, "costUsd") != null || mean(a.key, "seconds") != null);
-  // the honest headline: how close flat files come to the graph
+  const hasEffort = arms.some((a) => costOf(a.key) != null || secOf(a.key) != null);
+  // the honest headline: accuracy is about the same with flat files; say what only the graph gives
   let verdict = "";
   if (hasFlat) {
     const fa = avg("flat"), wa = avg("with"), na = avg("without");
-    if (fa != null && wa != null) {
-      const diffs = checks.map((c) => ({ c, f: count("flat", c), w: count("with", c) })).filter((x) => x.f.pass !== x.w.pass);
-      const dtxt = diffs.map((x) => `${esc((CHECK_LABELS[x.c] ?? x.c).replace(/ \(.*\)$/, "").toLowerCase())}: flat ${x.f.pass}, graph ${x.w.pass}`).join("; ");
-      const fc = mean("flat", "costUsd"), wc = mean("with", "costUsd");
-      verdict = `<p class="bench-verdict"><b>Flat files nearly match the graph on these checks</b> (${fa.toFixed(2)} vs ${wa.toFixed(2)}): the same public records as plain files, searched with Read/Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? na.toFixed(2) : "—"}), which only scores by declining.${dtxt ? ` Where they differ: ${dtxt}.` : ""}${fc != null && wc != null ? ` The graph arm cost $${wc.toFixed(2)} a question, flat files $${fc.toFixed(2)}.` : ""} With n = ${qs.length} and one run each, the gap between flat files and the graph is within noise.</p>`;
-    }
+    const cmp = (g: number | null, f: number | null, more: string, less: string, fmtv: (x: number) => string) =>
+      g == null || f == null ? "" : `${g < f ? less : g > f ? more : "the same"} (${fmtv(g)} vs ${fmtv(f)})`;
+    const effortBits = [
+      cmp(costOf("with"), costOf("flat"), "cost more", "cost less", (x) => `$${x.toFixed(2)}`),
+      cmp(secOf("with"), secOf("flat"), "took more time", "took less time", (x) => `${x.toFixed(0)} s`),
+      cmp(turnsOf("with"), turnsOf("flat"), "used more turns", "used fewer turns", (x) => x.toFixed(1)),
+    ].filter(Boolean);
+    verdict = `<div class="bench-verdict">
+      <p><b>Accuracy is about the same with flat files and with the graph</b>${fa != null && wa != null ? ` (${fa.toFixed(2)} vs ${wa.toFixed(2)})` : ""}: the same public records as plain files, searched with Read and Grep, get almost the same answers. Both are far ahead of no tools (${na != null ? na.toFixed(2) : "—"}), which scores only by declining.${effortBits.length ? ` Per question, the graph arm ${effortBits.join(", ")} than flat files.` : ""} One run per question, and the arms ran at different times, so read these as indications, not a ranking.</p>
+      <p><b>What only the graph gives:</b> a receipt on every hop of the answer path (<code>SOURCED_FROM</code> with the retrieval date); multi-hop walk chains in one Cypher pattern (<a href="#q=walk_chain" class="to-walk">Evening walk</a>); the same file in the CLI, over MCP and in this browser; and a model-free path for agents (stored <code>SIMILAR_TO</code> links and embeddings, no model call).</p>
+    </div>`;
   }
   const avgHtml = (k: ArmKey) => { const v = avg(k); return `<div class="bm-cell ${k} big"><span class="bm-num big">${v == null ? "—" : v.toFixed(2)}</span></div>`; };
   box.innerHTML = `
@@ -387,7 +400,7 @@ function renderBench() {
       <div class="bm bench-head" ${cols}><div class="bm-label"></div>${arms.map((a) => `<div class="side ${a.key}"><div class="side-title">${esc(a.title)}</div><div class="side-sub">${esc(a.sub)}</div></div>`).join("")}</div>
       <div class="bm avg" ${cols}><div class="bm-label"><b>Average score</b> (share of checks passed, 0–1)</div>${arms.map((a) => avgHtml(a.key)).join("")}</div>
       ${rows}
-      ${hasEffort ? `<div class="bm effort-row" ${cols}><div class="bm-label">Per question, on average <span class="muted">(cost · time · tool calls)</span></div>${arms.map((a) => effort(a.key)).join("")}</div>` : ""}
+      ${hasEffort ? `<div class="bm effort-row" ${cols}><div class="bm-label">Per question, on average <span class="muted">(cost · time · turns · tool calls)</span></div>${arms.map((a) => effort(a.key)).join("")}</div>` : ""}
     </div>
     ${
       ex
@@ -866,6 +879,13 @@ function wire() {
   });
   app.querySelector(".liveout")!.addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest(".to-console")) cx?.load(curQ.id);
+  });
+  window.addEventListener("hashchange", () => {
+    const id = new URLSearchParams(location.hash.slice(1)).get("q");
+    if (id && D.questions.questions.some((q) => q.id === id) && id !== curQ.id) {
+      selectQuestion(id);
+      document.getElementById("explore")?.scrollIntoView();
+    }
   });
   window.addEventListener("resize", () => {
     cx?.resize();
