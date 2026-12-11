@@ -8,3 +8,7 @@ __pycache__/
 .env
 .env.*
 scratch/
+
+# Seoul-wide scale store (docs/scale.md): large, rebuilt by scripts/build_scale_store.py
+data/scale/raw/
+data/scale/*.rl

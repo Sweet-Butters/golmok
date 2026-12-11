@@ -1,0 +1,1139 @@
+{
+ "store": "data\\scale\\golmok_seoul.rl",
+ "bytes": 100257792,
+ "runs": 5,
+ "tonight": [
+  {
+   "date": "2026-12-11",
+   "rows": 10,
+   "medianMs": 296.3,
+   "ms": [
+    296.3,
+    238.2,
+    278.2,
+    316.7,
+    317.6
+   ],
+   "sample": [
+    {
+     "event": "[청소년극 단막극 연작] 동물X사람X공룡",
+     "kind": "theatre",
+     "runsUntil": "19:30",
+     "venue": "아르코꿈밭극장",
+     "restaurantKo": "유가네닭갈비 대학로점",
+     "licensedSince": "1990-03-03",
+     "years": 36,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "[청소년극 단막극 연작] 동물X사람X공룡",
+     "kind": "theatre",
+     "runsUntil": "19:30",
+     "venue": "아르코꿈밭극장",
+     "restaurantKo": "대학로빈대떡",
+     "licensedSince": "1989-12-28",
+     "years": 36,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "관훈맨션",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "rows": 10,
+   "medianMs": 302.3,
+   "ms": [
+    337.3,
+    361.1,
+    299.3,
+    302.3,
+    289.8
+   ],
+   "sample": [
+    {
+     "event": "[청소년극 단막극 연작] 동물X사람X공룡",
+     "kind": "theatre",
+     "runsUntil": "19:00",
+     "venue": "아르코꿈밭극장",
+     "restaurantKo": "유가네닭갈비 대학로점",
+     "licensedSince": "1990-03-03",
+     "years": 36,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "[청소년극 단막극 연작] 동물X사람X공룡",
+     "kind": "theatre",
+     "runsUntil": "19:00",
+     "venue": "아르코꿈밭극장",
+     "restaurantKo": "대학로빈대떡",
+     "licensedSince": "1989-12-28",
+     "years": 36,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "관훈맨션",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "rows": 10,
+   "medianMs": 325.2,
+   "ms": [
+    342.0,
+    296.9,
+    356.7,
+    287.0,
+    325.2
+   ],
+   "sample": [
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "관훈맨션",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "도마",
+     "licensedSince": "1992-04-15",
+     "years": 34,
+     "meters": 23,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
+     "kind": "education / experience",
+     "runsUntil": "?",
+     "venue": "송파 청년아티스트센터 1층",
+     "restaurantKo": "찜사랑",
+     "licensedSince": "1996-07-05",
+     "years": 30,
+     "meters": 18,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-24",
+   "rows": 10,
+   "medianMs": 236.8,
+   "ms": [
+    236.8,
+    260.5,
+    241.8,
+    231.9,
+    218.2
+   ],
+   "sample": [
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "관훈맨션",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "restaurantKo": "도마",
+     "licensedSince": "1992-04-15",
+     "years": 34,
+     "meters": 23,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "event": "[송파 청년아티스트센터] 예술가와 함께하는 풍납 탐구 생활 12월 프로그램",
+     "kind": "education / experience",
+     "runsUntil": "?",
+     "venue": "송파 청년아티스트센터 1층",
+     "restaurantKo": "찜사랑",
+     "licensedSince": "1996-07-05",
+     "years": 30,
+     "meters": 18,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  }
+ ],
+ "tonightByArea": [
+  {
+   "area": "Hongdae",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 2,
+   "medianMs": 12.8,
+   "ms": [
+    12.8,
+    12.2,
+    12.0,
+    17.1,
+    20.3
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160428",
+     "event": "장보윤 개인전 [나를 찾아가는 여행]",
+     "kind": "exhibition",
+     "schedule": "12:00~19:00",
+     "runsUntil": "19:00",
+     "venue": "갤러리 지하",
+     "metersFromArea": 832,
+     "restaurantKo": "장가네 감자탕",
+     "categoryKo": "한식",
+     "licensedSince": "1994-11-28",
+     "years": 32,
+     "meters": 171,
+     "walkMin": 3,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160318",
+     "event": "[마포구립서강도서관] 12월 문화프로그램",
+     "kind": "education / experience",
+     "schedule": "프로그램별 상이",
+     "runsUntil": "?",
+     "venue": "마포구립서강도서관",
+     "metersFromArea": 1247,
+     "restaurantKo": "마포칼국수",
+     "categoryKo": "한식",
+     "licensedSince": "1983-02-05",
+     "years": 43,
+     "meters": 92,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Hongdae",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 2,
+   "medianMs": 13.9,
+   "ms": [
+    18.8,
+    20.3,
+    13.3,
+    12.8,
+    13.9
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160428",
+     "event": "장보윤 개인전 [나를 찾아가는 여행]",
+     "kind": "exhibition",
+     "schedule": "12:00~19:00",
+     "runsUntil": "19:00",
+     "venue": "갤러리 지하",
+     "metersFromArea": 832,
+     "restaurantKo": "장가네 감자탕",
+     "categoryKo": "한식",
+     "licensedSince": "1994-11-28",
+     "years": 32,
+     "meters": 171,
+     "walkMin": 3,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160318",
+     "event": "[마포구립서강도서관] 12월 문화프로그램",
+     "kind": "education / experience",
+     "schedule": "프로그램별 상이",
+     "runsUntil": "?",
+     "venue": "마포구립서강도서관",
+     "metersFromArea": 1247,
+     "restaurantKo": "마포칼국수",
+     "categoryKo": "한식",
+     "licensedSince": "1983-02-05",
+     "years": 43,
+     "meters": 92,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Itaewon",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 0,
+   "medianMs": 1.9,
+   "ms": [
+    2.0,
+    1.7,
+    1.7,
+    1.9,
+    1.9
+   ],
+   "sample": []
+  },
+  {
+   "area": "Itaewon",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 1,
+   "medianMs": 2.9,
+   "ms": [
+    2.6,
+    2.9,
+    2.5,
+    3.1,
+    3.3
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-156378",
+     "event": "[국립중앙박물관] 그리스가 로마에게, 로마가 그리스에게",
+     "kind": "exhibition",
+     "schedule": "월, 화, 목, 금, 일요일 10:00~18:00 수, 토요일 10:00~21:00",
+     "runsUntil": "21:00",
+     "venue": "국립중앙박물관 상설전시관 고대 그리스?로마실",
+     "metersFromArea": 1737,
+     "restaurantKo": "치킨주막",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1996-08-19",
+     "years": 30,
+     "meters": 565,
+     "walkMin": 9,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Seongsu",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 1,
+   "medianMs": 3.2,
+   "ms": [
+    3.7,
+    5.5,
+    3.2,
+    3.1,
+    3.1
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160394",
+     "event": "국민대학교 회화전공 전시 《되-됨》",
+     "kind": "exhibition",
+     "schedule": "화-목 10:00~19:00 금-토 10:00~22:00 일 10:00~20:00 (월요일 정기휴무)",
+     "runsUntil": "22:00",
+     "venue": "뚝섬한강공원 한강플플",
+     "metersFromArea": 1776,
+     "restaurantKo": "김밥천국",
+     "categoryKo": "김밥(도시락)",
+     "licensedSince": "1994-06-24",
+     "years": 32,
+     "meters": 375,
+     "walkMin": 6,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Seongsu",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 1,
+   "medianMs": 3.3,
+   "ms": [
+    3.5,
+    3.3,
+    3.0,
+    3.1,
+    3.4
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160394",
+     "event": "국민대학교 회화전공 전시 《되-됨》",
+     "kind": "exhibition",
+     "schedule": "화-목 10:00~19:00 금-토 10:00~22:00 일 10:00~20:00 (월요일 정기휴무)",
+     "runsUntil": "22:00",
+     "venue": "뚝섬한강공원 한강플플",
+     "metersFromArea": 1776,
+     "restaurantKo": "김밥천국",
+     "categoryKo": "김밥(도시락)",
+     "licensedSince": "1994-06-24",
+     "years": 32,
+     "meters": 375,
+     "walkMin": 6,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Jamsil",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 3,
+   "medianMs": 14.0,
+   "ms": [
+    12.7,
+    13.7,
+    18.5,
+    14.0,
+    14.7
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160206",
+     "event": "[문화실험공간 호수] 12월 월간 호수랩: 호수의 연말선물",
+     "kind": "education / experience",
+     "schedule": "프로그램별 상이",
+     "runsUntil": "?",
+     "venue": "문화실험공간 호수",
+     "metersFromArea": 343,
+     "restaurantKo": "만리향",
+     "categoryKo": "중국식",
+     "licensedSince": "1988-11-19",
+     "years": 38,
+     "meters": 299,
+     "walkMin": 5,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160298",
+     "event": "한국 근현대 미술거장 특별전 [100년의 울림]",
+     "kind": "exhibition",
+     "schedule": "화-일요일 10:00~19:00",
+     "runsUntil": "19:00",
+     "venue": "더 갤러리 호수",
+     "metersFromArea": 673,
+     "restaurantKo": "류화(방이본점)",
+     "categoryKo": "일식",
+     "licensedSince": "1988-12-28",
+     "years": 37,
+     "meters": 136,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-156322",
+     "event": "[송파문화재단] 온라인 전시 [사적 게임 아카이브]",
+     "kind": "exhibition",
+     "schedule": "제한 없음",
+     "runsUntil": "?",
+     "venue": "송파문화예술회관",
+     "metersFromArea": 1350,
+     "restaurantKo": "옛날통닭",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1986-05-15",
+     "years": 40,
+     "meters": 129,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Jamsil",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 3,
+   "medianMs": 17.2,
+   "ms": [
+    18.7,
+    19.6,
+    17.2,
+    16.0,
+    14.7
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160206",
+     "event": "[문화실험공간 호수] 12월 월간 호수랩: 호수의 연말선물",
+     "kind": "education / experience",
+     "schedule": "프로그램별 상이",
+     "runsUntil": "?",
+     "venue": "문화실험공간 호수",
+     "metersFromArea": 343,
+     "restaurantKo": "만리향",
+     "categoryKo": "중국식",
+     "licensedSince": "1988-11-19",
+     "years": 38,
+     "meters": 299,
+     "walkMin": 5,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160298",
+     "event": "한국 근현대 미술거장 특별전 [100년의 울림]",
+     "kind": "exhibition",
+     "schedule": "화-일요일 10:00~19:00",
+     "runsUntil": "19:00",
+     "venue": "더 갤러리 호수",
+     "metersFromArea": 673,
+     "restaurantKo": "류화(방이본점)",
+     "categoryKo": "일식",
+     "licensedSince": "1988-12-28",
+     "years": 37,
+     "meters": 136,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-156322",
+     "event": "[송파문화재단] 온라인 전시 [사적 게임 아카이브]",
+     "kind": "exhibition",
+     "schedule": "제한 없음",
+     "runsUntil": "?",
+     "venue": "송파문화예술회관",
+     "metersFromArea": 1350,
+     "restaurantKo": "옛날통닭",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1986-05-15",
+     "years": 40,
+     "meters": 129,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Gangnam",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 0,
+   "medianMs": 2.2,
+   "ms": [
+    2.2,
+    2.2,
+    2.2,
+    2.0,
+    2.0
+   ],
+   "sample": []
+  },
+  {
+   "area": "Gangnam",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 1,
+   "medianMs": 7.7,
+   "ms": [
+    7.3,
+    8.9,
+    7.7,
+    8.6,
+    7.5
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160238",
+     "event": "[2026공연봄날 공식선정작] 연희 판타지아",
+     "kind": "Korean traditional music",
+     "schedule": "12.10.(목) - 12.12.(토) 10:30 | 14:00 | 19:30",
+     "runsUntil": "19:30",
+     "venue": "예림당 아트홀",
+     "metersFromArea": 1475,
+     "restaurantKo": "목포세발낙지",
+     "categoryKo": "한식",
+     "licensedSince": "1994-07-06",
+     "years": 32,
+     "meters": 96,
+     "walkMin": 2,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Euljiro",
+   "date": "2026-12-11",
+   "radiusM": 2000,
+   "rows": 5,
+   "medianMs": 254.6,
+   "ms": [
+    269.7,
+    267.5,
+    242.4,
+    220.1,
+    254.6
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160460",
+     "event": "와이아트갤러리 기획전 [Latent]",
+     "kind": "exhibition",
+     "schedule": "평일 11:00~19:00 / 토요일 12:00~18:00 / 일요일 휴무",
+     "runsUntil": "19:00",
+     "venue": "와이아트 갤러리",
+     "metersFromArea": 406,
+     "restaurantKo": "부산복집",
+     "categoryKo": "한식",
+     "licensedSince": "1988-04-21",
+     "years": 38,
+     "meters": 30,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160359",
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "schedule": "화요일-토요일, 10:30~18:30 ｜ 일요일 12:00~17:00",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "metersFromArea": 955,
+     "restaurantKo": "관훈맨션",
+     "categoryKo": "한식",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160477",
+     "event": "두산갤러리 기획전 《월트와 더그》",
+     "kind": "exhibition",
+     "schedule": "화-토 11:00~19:00 / 12.31.(목)-1.2.(토), 매주 일, 월 휴관",
+     "runsUntil": "19:00",
+     "venue": "두산갤러리, 서울 종로구 종로33길 15 두산아트센터 1층",
+     "metersFromArea": 1094,
+     "restaurantKo": "눈치닭발",
+     "categoryKo": "한식",
+     "licensedSince": "1987-07-20",
+     "years": 39,
+     "meters": 38,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  },
+  {
+   "area": "Euljiro",
+   "date": "2026-12-12",
+   "radiusM": 2000,
+   "rows": 5,
+   "medianMs": 193.1,
+   "ms": [
+    182.1,
+    159.9,
+    193.1,
+    212.4,
+    198.2
+   ],
+   "sample": [
+    {
+     "eventId": "seoul-160359",
+     "event": "민경숙 초대 개인전",
+     "kind": "exhibition",
+     "schedule": "화요일-토요일, 10:30~18:30 ｜ 일요일 12:00~17:00",
+     "runsUntil": "18:30",
+     "venue": "서울특별시 종로구 인사동길 32 (관훈동) 통인화랑 3F, 5F갤러리",
+     "metersFromArea": 955,
+     "restaurantKo": "관훈맨션",
+     "categoryKo": "한식",
+     "licensedSince": "1987-10-26",
+     "years": 39,
+     "meters": 16,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-156277",
+     "event": "[서울시] 2026년 서울청년문화패스 신청자 모집",
+     "kind": "other",
+     "schedule": "상시모집 ※ 단, 예산 소진시 마감",
+     "runsUntil": "?",
+     "venue": "내 친구 서울 서울갤러리 (서울시청 지하 1?2층)",
+     "metersFromArea": 1155,
+     "restaurantKo": "휴게실",
+     "categoryKo": "분식",
+     "licensedSince": "1986-11-08",
+     "years": 40,
+     "meters": 35,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    },
+    {
+     "eventId": "seoul-160249",
+     "event": "[서울갤러리] 내친구서울관 기획전시 《서울탐험대》",
+     "kind": "exhibition",
+     "schedule": "월-목 9:00~19:00, 금-토 9:00~21:00",
+     "runsUntil": "21:00",
+     "venue": "내 친구 서울 서울갤러리 (서울시청 지하 1?2층)",
+     "metersFromArea": 1155,
+     "restaurantKo": "휴게실",
+     "categoryKo": "분식",
+     "licensedSince": "1986-11-08",
+     "years": 40,
+     "meters": 35,
+     "walkMin": 1,
+     "eventSource": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+     "eventRetrievedOn": "2026-12-12",
+     "placeSource": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+     "placeRetrievedOn": "2026-12-12"
+    }
+   ]
+  }
+ ],
+ "walkChain": [
+  {
+   "start": "seoul-160314",
+   "date": "2026-12-11",
+   "legs": "1,1",
+   "query": "queries/05_walk_chain.cypher with {1,1} instead of {1,3}",
+   "rows": 5,
+   "medianMs": 47.7,
+   "ms": [
+    46.2,
+    47.7,
+    54.0,
+    45.8,
+    50.2
+   ],
+   "sample": [
+    {
+     "event": "[서울문화재단] 2026 서울문화예술교육 프로그램 [모아, 담아] 2차",
+     "legs": 1,
+     "walkMin": 4,
+     "path": [
+      "[청소년극 단막극 연작] 동물X사람X공룡",
+      "핏제리아 오",
+      "[서울문화재단] 2026 서울문화예술교육 프로그램 [모아, 담아] 2차"
+     ]
+    },
+    {
+     "event": "신명준 개인전 《HOME & HOME》",
+     "legs": 1,
+     "walkMin": 4,
+     "path": [
+      "[청소년극 단막극 연작] 동물X사람X공룡",
+      "교토스시",
+      "신명준 개인전 《HOME & HOME》"
+     ]
+    },
+    {
+     "event": "연극 [카즈오カズオ]",
+     "legs": 1,
+     "walkMin": 9,
+     "path": [
+      "[청소년극 단막극 연작] 동물X사람X공룡",
+      "금문",
+      "연극 [카즈오カズオ]"
+     ]
+    }
+   ]
+  },
+  {
+   "start": "seoul-160314",
+   "date": "2026-12-11",
+   "legs": "1,2",
+   "error": "relate.exceptions.DataError: This statement tried to build a single value of 256 MB. This is a safety limit protecting against memory exhaustion (not a database limit) — build the value in smaller pieces, or raise it with --expression-memory-limit.",
+   "secondsUntilError": 25.0
+  },
+  {
+   "start": "seoul-160314",
+   "date": "2026-12-11",
+   "legs": "1,3",
+   "killed": "stopped after 61 s at 4 MB",
+   "limits": {
+    "seconds": 60,
+    "memoryMB": 1500
+   }
+  },
+  {
+   "start": "seoul-160359",
+   "date": "2026-12-11",
+   "legs": "1,1",
+   "query": "queries/05_walk_chain.cypher with {1,1} instead of {1,3}",
+   "rows": 8,
+   "medianMs": 278.6,
+   "ms": [
+    277.3,
+    261.1,
+    278.6,
+    307.1,
+    297.9
+   ],
+   "sample": [
+    {
+     "event": "[서울공예박물관] 공예협력전시 [안동별궁, 시간의 겹]",
+     "legs": 1,
+     "walkMin": 6,
+     "path": [
+      "민경숙 초대 개인전",
+      "둘레골",
+      "[서울공예박물관] 공예협력전시 [안동별궁, 시간의 겹]"
+     ]
+    },
+    {
+     "event": "[서울공예박물관] 현대공예 기증특별전 [에퀴녹스 : 추분_춘분]",
+     "legs": 1,
+     "walkMin": 6,
+     "path": [
+      "민경숙 초대 개인전",
+      "둘레골",
+      "[서울공예박물관] 현대공예 기증특별전 [에퀴녹스 : 추분_춘분]"
+     ]
+    },
+    {
+     "event": "[서울우리소리박물관] 2026 자율학습 프로그램 [우리소리 친구들]",
+     "legs": 1,
+     "walkMin": 8,
+     "path": [
+      "민경숙 초대 개인전",
+      "인사동6842 고기밥상",
+      "[서울우리소리박물관] 2026 자율학습 프로그램 [우리소리 친구들]"
+     ]
+    }
+   ]
+  },
+  {
+   "start": "seoul-160242",
+   "date": "2026-12-11",
+   "legs": "1,1",
+   "query": "queries/05_walk_chain.cypher with {1,1} instead of {1,3}",
+   "rows": 0,
+   "medianMs": 3.5,
+   "ms": [
+    4.9,
+    3.8,
+    3.5,
+    2.9,
+    2.8
+   ],
+   "sample": []
+  }
+ ],
+ "distance": [
+  {
+   "area": "Hongdae",
+   "rows": 5,
+   "medianMs": 105.9,
+   "ms": [
+    358.0,
+    95.6,
+    91.0,
+    105.9,
+    112.2
+   ],
+   "sample": [
+    {
+     "restaurantKo": "니뽕내뽕홍대점",
+     "categoryKo": "중국식",
+     "licensedSince": "1996-11-18",
+     "meters": 83
+    },
+    {
+     "restaurantKo": "홍대우동",
+     "categoryKo": "한식",
+     "licensedSince": "1993-12-20",
+     "meters": 87
+    },
+    {
+     "restaurantKo": "태능감자탕 홍대점",
+     "categoryKo": "까페",
+     "licensedSince": "1993-12-16",
+     "meters": 105
+    }
+   ]
+  },
+  {
+   "area": "Itaewon",
+   "rows": 5,
+   "medianMs": 127.0,
+   "ms": [
+    102.4,
+    127.0,
+    125.9,
+    151.8,
+    145.7
+   ],
+   "sample": [
+    {
+     "restaurantKo": "도파민(Dopamin)",
+     "categoryKo": "감성주점",
+     "licensedSince": "1993-09-18",
+     "meters": 45
+    },
+    {
+     "restaurantKo": "아지트",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1985-10-14",
+     "meters": 57
+    },
+    {
+     "restaurantKo": "이태원대흥정육식당",
+     "categoryKo": "한식",
+     "licensedSince": "1994-03-09",
+     "meters": 57
+    }
+   ]
+  },
+  {
+   "area": "Seongsu",
+   "rows": 5,
+   "medianMs": 100.6,
+   "ms": [
+    126.3,
+    104.2,
+    100.6,
+    100.2,
+    95.9
+   ],
+   "sample": [
+    {
+     "restaurantKo": "성수노루",
+     "categoryKo": "한식",
+     "licensedSince": "1990-10-06",
+     "meters": 62
+    },
+    {
+     "restaurantKo": "행운",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1983-06-11",
+     "meters": 90
+    },
+    {
+     "restaurantKo": "우야꼬",
+     "categoryKo": "통닭(치킨)",
+     "licensedSince": "1988-10-10",
+     "meters": 105
+    }
+   ]
+  },
+  {
+   "area": "Jamsil",
+   "rows": 5,
+   "medianMs": 98.6,
+   "ms": [
+    100.2,
+    96.1,
+    98.1,
+    99.1,
+    98.6
+   ],
+   "sample": [
+    {
+     "restaurantKo": "제일맛있는집",
+     "categoryKo": "분식",
+     "licensedSince": "1982-11-20",
+     "meters": 192
+    },
+    {
+     "restaurantKo": "두레박한우촌",
+     "categoryKo": "한식",
+     "licensedSince": "1996-11-14",
+     "meters": 203
+    },
+    {
+     "restaurantKo": "클럽투",
+     "categoryKo": "경양식",
+     "licensedSince": "1996-04-02",
+     "meters": 203
+    }
+   ]
+  },
+  {
+   "area": "Gangnam",
+   "rows": 5,
+   "medianMs": 97.5,
+   "ms": [
+    102.8,
+    94.2,
+    97.5,
+    100.3,
+    92.6
+   ],
+   "sample": [
+    {
+     "restaurantKo": "알프스호프",
+     "categoryKo": "뷔페식",
+     "licensedSince": "1993-12-14",
+     "meters": 117
+    },
+    {
+     "restaurantKo": "자담치킨 강남역점",
+     "categoryKo": "호프/통닭",
+     "licensedSince": "1994-02-03",
+     "meters": 143
+    },
+    {
+     "restaurantKo": "심이자카야&잉화츠탕리",
+     "categoryKo": "한식",
+     "licensedSince": "1990-12-21",
+     "meters": 143
+    }
+   ]
+  },
+  {
+   "area": "Euljiro",
+   "rows": 5,
+   "medianMs": 82.6,
+   "ms": [
+    89.1,
+    71.0,
+    82.6,
+    77.9,
+    83.0
+   ],
+   "sample": [
+    {
+     "restaurantKo": "안동장",
+     "categoryKo": "중국식",
+     "licensedSince": "1967-10-10",
+     "meters": 52
+    },
+    {
+     "restaurantKo": "양평해장국",
+     "categoryKo": "한식",
+     "licensedSince": "1984-12-21",
+     "meters": 90
+    },
+    {
+     "restaurantKo": "풍남",
+     "categoryKo": "한식",
+     "licensedSince": "1995-09-30",
+     "meters": 96
+    }
+   ]
+  }
+ ],
+ "restaurants30y": 8973
+}

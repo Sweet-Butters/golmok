@@ -1,0 +1,54 @@
+{
+ "nodes": 110213,
+ "relationships": 572971,
+ "byLabel": {
+  "Area": 459,
+  "District": 25,
+  "Event": 294,
+  "Kind": 12,
+  "Place": 109260,
+  "Restaurant": 109260,
+  "Source": 2,
+  "Venue": 161
+ },
+ "byType": {
+  "HELD_AT": 294,
+  "IN_AREA": 109240,
+  "IN_DISTRICT": 161,
+  "NEAR": 352087,
+  "OF_KIND": 294,
+  "PART_OF": 459,
+  "SIMILAR_TO": 882,
+  "SOURCED_FROM": 109554
+ },
+ "prepare": {
+  "eventRows": 19861,
+  "eventsCurrent": 294,
+  "restaurantRows": 540388,
+  "restaurantsOpen": 120148,
+  "restaurantsOpenNoCoords": 10888,
+  "restaurantsKept": 109260,
+  "restaurants30y": 8973,
+  "events": 294,
+  "nearCandidates": 366423
+ },
+ "asOf": "2026-12-11",
+ "retrievedOn": {
+  "restaurants": "2026-12-12",
+  "events": "2026-12-12"
+ },
+ "timings": {
+  "prepare": 11.1,
+  "embedEvents": 8.6,
+  "eventsVenues": 0.2,
+  "places": 7.8,
+  "inArea": 5.1,
+  "sourcedFrom": 6.5,
+  "near": 19.5,
+  "fulltext": 0.6,
+  "vector": 0.4
+ },
+ "seconds": 63.8,
+ "bytes": 100257792,
+ "embeddings": "events only (local fastembed); places not embedded"
+}

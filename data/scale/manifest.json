@@ -1,0 +1,46 @@
+{
+ "files": {
+  "restaurants": {
+   "file": "OA-16094_seoul_general_restaurants.csv",
+   "dataset": "OA-16094",
+   "title": "서울시 일반음식점 인허가 정보 (LOCALDATA general-restaurant licences, Seoul)",
+   "page": "https://data.seoul.go.kr/dataList/OA-16094/S/1/datasetView.do",
+   "downloadUrl": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+   "method": "POST",
+   "form": {
+    "srvType": "S",
+    "infId": "OA-16094",
+    "serviceKind": "1",
+    "pageNo": "1",
+    "strOrderby": "",
+    "filterCol": "필터선택",
+    "txtFilter": ""
+   },
+   "encoding": "cp949",
+   "retrievedOn": "2026-12-12",
+   "bytes": 224625117,
+   "sha256": "a5876b7c46ef70c90fbd6c58d6d138f1676338025a6d5cbb588c91bbc50b38b4"
+  },
+  "events": {
+   "file": "OA-23041_seoul_cultural_events.csv",
+   "dataset": "OA-23041",
+   "title": "서울시 문화행사 정보 (Seoul cultural events)",
+   "page": "https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do",
+   "downloadUrl": "https://datafile.seoul.go.kr/bigfile/iot/sheet/csv/download.do",
+   "method": "POST",
+   "form": {
+    "srvType": "S",
+    "infId": "OA-23041",
+    "serviceKind": "1",
+    "pageNo": "1",
+    "strOrderby": "",
+    "filterCol": "필터선택",
+    "txtFilter": ""
+   },
+   "encoding": "cp949",
+   "retrievedOn": "2026-12-12",
+   "bytes": 13535484,
+   "sha256": "617ef5fc722c6342ea277e2f904ab10f6af2be6c97ac9e7226740d152209c331"
+  }
+ }
+}

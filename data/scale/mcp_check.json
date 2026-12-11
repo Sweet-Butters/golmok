@@ -1,0 +1,37 @@
+{
+ "command": "relate serve --mcp stdio --database data/scale/golmok_seoul.rl --read-only --safe",
+ "calls": [
+  {
+   "name": "counts",
+   "error": false,
+   "rows": 1,
+   "roundTripMs": 149.8,
+   "text": "{\"columns\":[\"restaurants\",\"events\"],\"columnTypes\":[\"INTEGER\",\"INTEGER\"],\"rows\":[{\"restaurants\":109260,\"events\":294}],\"stats\":{\"nodes_created\":0,\"nodes_deleted\":0,\"relationships_created\":0,\"relationships_deleted\":0,\"properties_set\":0,\"labels_added\":0,\"labels_removed\":0,\"indexes_added\":0,\"indexes_removed\":0,\"constraints_added\":0,\"constraints_removed\":0},\"notifications\":[{\"code\":\"Relate.Notification."
+  },
+  {
+   "name": "tonight",
+   "error": false,
+   "rows": 10,
+   "roundTripMs": 453.8,
+   "text": null
+  },
+  {
+   "name": "tonightNearItaewon",
+   "error": false,
+   "rows": 0,
+   "roundTripMs": 7.4,
+   "text": null
+  },
+  {
+   "name": "unboundedRefused",
+   "error": true,
+   "rows": null,
+   "roundTripMs": 1.6,
+   "text": "Error: syntax error: SafeModeViolation: This statement is not allowed in safe mode: an unbounded read (`MATCH … RETURN` or `MATCH … WITH` without `LIMIT`). Safe mode refuses shapes an agent commonly gets wrong — add `LIMIT <n>`, or return an aggregate such as `count(*)`, so the read has a bounded result. This is a policy, not a database limit; reopen without --safe to allow it."
+  }
+ ],
+ "tools": [
+  "read_cypher",
+  "get_schema"
+ ]
+}
