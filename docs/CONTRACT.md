@@ -69,7 +69,7 @@ Node props added in round 2 (2026-12-11 afternoon):
     {
       "id": "tonight",
       "title": "Tonight",
-      "questionEn": "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 7-minute walk, with sources",
+      "questionEn": "Free traditional music or exhibitions tonight, plus a 30+ year-old restaurant within a 10-minute walk, with sources",
       "questionKo": "오늘 무료 전통음악/전시 + 걸어서 7분 안의 30년 넘은 식당, 출처 포함",
       "cypher": "<exact text of queries/01_tonight.cypher>",
       "params": {"date": "2026-12-11"},
