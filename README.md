@@ -33,7 +33,7 @@
 
 We built it because visitors in TripPups, our meetup community of foreign travellers in Seoul, kept telling us about Korean-only booking pages and language barriers. On 2026-12-12, five TripPups members tried the live site and gave **4.6 / 5** (three 5s, two 4s) to **“Would you use this when travelling in Seoul?”**
 
-Contacts at Mapo Police Station encouraged active promotion, and we are in discussions with the Seoul Metropolitan Government about visitor pilots. Separately, an AI agent ran [100 simulations](#what-we-learned-from-100-travel-scenarios) based on the travellers we met.
+Contacts at Mapo Police Station encouraged active promotion, and we are in discussions with the Seoul Metropolitan Government about visitor pilots. Separately, we ran [100 AI-run simulations](#what-we-learned-from-100-travel-scenarios) based on the travellers we met.
 
 ![Live site graph view for the Demo answer: the SeMA Seosomun exhibition (Event) is HELD_AT Seoul Museum of Art Seosomun and NEAR Cheongsongok restaurant at a 2-minute estimated walk; the event is SOURCED_FROM Seoul Open Data Plaza and the restaurant from LOCALDATA. Below the graph, a receipt card from the same page with an added label: the Verification that VERIFIES the event's title and dates](docs/img/graph-answer-path.png)
 
