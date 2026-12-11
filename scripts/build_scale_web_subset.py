@@ -200,7 +200,7 @@ def main() -> int:
             queries.append({**x, "columns": env["columns"], "rows": env["rows"]})
             print(f"export {x['file']}: {len(env['rows'])} rows", flush=True)
         (staging / "queries.json").write_text(json.dumps({"queries": queries}, ensure_ascii=False, indent=1) + "\n",
-                                              encoding="utf-8")
+                                              encoding="utf-8", newline="\n")
         SUBSET_RL.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(work, SUBSET_RL)
         sub_sha = sha(SUBSET_RL)
@@ -210,10 +210,10 @@ def main() -> int:
                 "checkpoint_lsn": info["checkpoint_lsn"], "nodes": info["node_count"],
                 "relationships": info["rel_count"], "files": files,
                 "query_export": {"path": "queries.json", "sha256": sha(staging / "queries.json")}}
-        (staging / "store.lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
+        (staging / "store.lock.json").write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8", newline="\n")
         (staging / ".gitignore").write_text(
             "# The empty native WAL is required even though global Git rules ignore logs.\n!wal/\n!wal/*.log\n",
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
         served = [staging / f["path"] for f in files] + [staging / "queries.json", staging / "store.lock.json"]
         raw = sum(p.stat().st_size for p in served)
         gz = sum(len(gzip.compress(p.read_bytes(), 9)) for p in served)
@@ -236,7 +236,7 @@ def main() -> int:
             "seconds": round(time.time() - t0, 1),
         }
         (staging / "subset.manifest.json").write_text(json.dumps(sub_manifest, ensure_ascii=False, indent=1) + "\n",
-                                                      encoding="utf-8")
+                                                      encoding="utf-8", newline="\n")
         if raw + (staging / "subset.manifest.json").stat().st_size > MAX_BYTES:
             raise SystemExit("Subset including its manifest exceeds the 15 MB budget")
         if sha(SRC) != src_sha:
