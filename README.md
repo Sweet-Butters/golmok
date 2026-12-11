@@ -22,6 +22,11 @@ walking distances, and the source of every field into one committed Relate file.
   and 1.5 times the time.
 - **One `.rl` file, same answers everywhere:** the relate CLI, Relate's MCP server in `--read-only --safe` mode,
   and the browser (Relate WASM) return the same rows for the same query.
+- **Re-check with receipts.** `python -m golmok recheck` (or a verifier agent over MCP) fetches the official page
+  behind stale facts and adds a `Verification` node per fact in its own transaction, never touching the fact. On
+  2026-12-11 it found that the Seoul Plaza concert's page now ends on 2026-10-21 while our snapshot says 12-31; that
+  receipt now rides along with "Tonight". Every reader of the same file sees it. [Details](#re-check-with-receipts-an-agent-write-back-loop),
+  and [why Relate](#why-relate-not-flat-files-not-a-neo4j-server).
 - **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
   over MCP can still follow "more like this".
 - **The same accuracy as the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
@@ -97,6 +102,68 @@ coverage, not the query: the restaurants come from licence records for five area
 Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae), while the events are spread over all of Seoul and the
 listing is a 2026-11-04 snapshot. The pattern would find more with more areas; this snapshot has one cluster
 around City Hall.
+
+## Re-check with receipts (an agent write-back loop)
+
+Our bench says flat files answer as accurately as the graph. What a flat folder cannot do well is take **writes from
+an agent while other agents read**, with a record of who checked what. Golmok now does that, in the same file:
+
+```bash
+python -m golmok audit                  # before: 209 of 209 event facts are past their 14-day re-check
+python -m golmok recheck --limit 3      # fetch the official page of the 3 stalest facts, write one receipt each
+python -m golmok receipts               # any read-only opener sees them at once (also queries/07_receipts.cypher)
+python -m golmok facts-check --against 052f5bc   # facts before == facts now; only receipts were added
+```
+
+- **The model.** A re-check never edits a fact. It adds
+  `(:Verification {checkedAt, method, httpStatus, outcome, checker, note, url})-[:VERIFIES]->(fact)` and
+  `-[:USED_SOURCE {url}]->(:Source)`, with `outcome` `confirmed`, `changed` or `unreachable`. The trust audit
+  (`03_trust_audit.cypher`), "Tonight" (`01`) and the evening walk (`05`) read the **latest** receipt of each fact:
+  only `confirmed` makes a fact fresh again; `changed` stays due and is counted on its own.
+- **The writer** (`golmok/recheck.py`): fetches each fact's official page with the store closed (robots.txt with
+  RFC 9309 longest-match rules, one request per 2 s per host, 15 s timeout, no API key), then opens `data/golmok.rl`
+  as the single writer and commits **one transaction per fact** (the commit returns Relate's bookmark, e.g.
+  `relate:33`; an error rolls the receipt back). It fingerprints every non-receipt node and relationship before and
+  after and stops if they differ.
+- **What it found on 2026-12-11** (real run, `culture.seoul.go.kr`): 4 of 5 checked events confirmed (title and
+  dates on the official page). One **changed**: the page for "2026 Culture Flows at Seoul Plaza" now lists
+  2026-05-06 ~ 2026-10-21, while our 2026-11-04 snapshot says it runs to 2026-12-31. The fact is left as published;
+  its receipt says the official page disagrees, and "Tonight" now carries that receipt next to the event
+  (`eventCheck`), so an agent can warn instead of sending someone to a finished concert.
+- **Single writer, honestly.** Relate's single-file store is **one writer or many readers**. With the default
+  per-fact commit the store is locked for about 50 ms per receipt, and 9 of 9 `relate query --read-only` reads made
+  during a 3-fact run succeeded. With `--hold-lock` (writer open for the whole run) a second writer gets
+  `storage locked` and exit code 5 (the relate CLI's code for a lock conflict; `python -m golmok recheck` returns 5
+  too), and so does a read-only opener until the writer closes. Python readers (`golmok.db.open_read_only`) wait up
+  to 10 s for a commit to finish.
+- **A verifier agent.** `.mcp.verifier.json` opens the store **without** `--read-only` but with `--safe`.
+  `VERIFIER_NOTES.md` allows only `CREATE` of receipts. Relate's `--safe` does not refuse `SET` or `DELETE`
+  (measured on 1.6.0), so a Claude Code PreToolUse hook (`scripts/verifier_guard.py`) refuses any `write_cypher`
+  with `SET`, `DELETE`, `REMOVE`, `MERGE` or a `CREATE` of another label, and `facts-check` proves afterwards that no
+  fact changed. One real session (`scripts/record_verifier_session.sh`, `claude -p`, Claude Sonnet 5.5, **$0.23**,
+  31 s, 8 turns) found 3 stale events, fetched each page with `python -m golmok probe`, and wrote 3 `confirmed`
+  receipts in 3 `write_cypher` calls. The transcript is `web/public/data/verify_session.json`. Right after it exited,
+  the read-only MCP server (`scripts/check_mcp.py`) returned all 8 receipts from `07_receipts.cypher`. The agent never
+  tried a forbidden write, so the hook did not fire in that session; `tests/test_recheck.py` tests the hook itself.
+- **Limits.** Only event listings are re-checked (they are the only facts past their re-check period), against the
+  title and date range on the event's official page; a page that rewords the title shows as `changed`. While the
+  verifier session runs it holds the writer lock, so the read-only MCP server cannot start until it exits. A rebuild
+  from `data/source` copies the receipts into the new store (`build` → `copy_receipts`).
+
+## Why Relate (not flat files, not a Neo4j server)
+
+The bench shows the graph is not more accurate than flat files on these questions. The reasons we use Relate are
+about how the data is kept, shared and updated. Only what we ran is claimed:
+
+| | Golmok on Relate (what we ran) | Same data as flat files | A Neo4j server or Aura |
+|---|---|---|---|
+| **One file in git** | `data/golmok.rl`, 2.0 MB, committed; clone and query, no server, no build step | Yes, files in git | A running server; a dump can be committed but must be loaded into a server to query |
+| **Same Cypher in CLI, MCP and browser** | The `queries/*.cypher` files run unchanged in the `relate` CLI, the MCP server and `@relate/relate-wasm` 1.6.0; rows identical for 01–06, and for 01, 03, 05 and 07 with the receipts loaded (checked in Node) | No query language; each consumer reads and joins the files itself | Same Cypher, but every reader connects to the server |
+| **Read-only, safe MCP built in** | `relate serve --mcp stdio --read-only --safe`: no write tool is offered; unbounded reads are refused | An agent gets Read/Grep on the files; nothing bounds a read | A separate MCP server to install and point at the database |
+| **Transactional write-back, single-writer lock** | One transaction per receipt, rollback on error (tested); a second writer gets `storage locked`, exit 5 (shown above). Readers are refused while a writer is open, so we commit in ~50 ms slices | Appending to a JSON file has no transaction or lock unless you build one | Transactions too, and readers are not blocked by a writer: a server does this part better |
+| **Vector `SEARCH` + traversal in one query** | `04_more_like_this.cypher` and `golmok ask`: vector search with filters inside `SEARCH`, then a walk to restaurants and sources, one statement | No index; the agent compares text itself | Vector indexes exist; on the server |
+| **Provenance as graph structure** | `SOURCED_FROM {retrievedOn, fields}` per fact, and receipts as `Verification` nodes linked to fact and source; one statement audits both | A receipts log beside the data, joined by hand | Same model, on the server |
+| **Push to Neo4j / Aura** | `relate push` ("Copy a database subgraph into Neo4j/Aura") is in relate 1.6.0: **possible, not used**; we did not test it | — | — |
 
 ## Why we built this
 
@@ -224,8 +291,10 @@ is right (including declining on the DDP question).
   - `point()` and `point.distance` to build `NEAR` edges and, at query time, the walk from a course stop to a venue;
   - full-text `SEARCH … FULLTEXT INDEX event_text` as a keyword entry point (`06_keyword.cypher`);
   - query parameters (`$date`, …), unique constraints, `date`/`duration` arithmetic, `date.dayOfWeek`;
-  - the built-in MCP server (`relate serve --mcp stdio --read-only --safe`);
-  - the Python client `relate-db` 1.6.0 (build writes, everything else opens read-only).
+  - the built-in MCP server (`relate serve --mcp stdio --read-only --safe`), and the same server without
+    `--read-only` for the verifier agent (`.mcp.verifier.json`, `write_cypher` limited by a hook);
+  - the Python client `relate-db` 1.6.0: `build` and `recheck` write (explicit transactions, `commit()` bookmarks,
+    `rollback()`), everything else opens read-only; the store's single-writer lock (`storage locked`, exit 5).
 - **Design choice:** kNN results are materialised as `SIMILAR_TO` relationships at build time.
   The MCP server takes Cypher only, so an agent cannot embed a new question. With `SIMILAR_TO`
   it can still follow semantic similarity in plain Cypher.
@@ -261,6 +330,9 @@ graph LR
 | **Total** | **503** | | SIMILAR_TO (top 3) | 897 |
 | | | | **Total** | **2,797** |
 
+On top of these facts the store holds re-check receipts: 8 `Verification` nodes with 8 `VERIFIES` and 8
+`USED_SOURCE` relationships as of 2026-12-11 (so `python -m golmok stats` prints 511 nodes and 2,813 relationships).
+
 Of the 209 listings, 44 run on 2026-12-11 by date range; the rest have ended or not started (it is a snapshot).
 Events carry `latestTimeByDay`, parsed by Golmok from the listing's free-text schedule (weekday and latest time);
 queries use it so a Wednesday-only show is not offered on a Friday. The raw `schedule` text stays on the node.
@@ -281,7 +353,7 @@ pip install -r requirements.txt   # relate-db only; no model download
 python -m golmok stats            # opens data/golmok.rl read-only
 python -m golmok query queries/01_tonight.cypher                       # $date defaults to 2026-12-11
 python -m golmok query queries/01_tonight.cypher --param date=2026-12-12
-python -m unittest -v             # smoke tests
+python -m unittest -v             # smoke tests and re-check tests (offline; the fetch is mocked)
 ```
 
 With the `relate` CLI:
@@ -303,8 +375,8 @@ rows[8]{eventId,eventName,event,kind,schedule,runsUntil,venueId,venueName,venue,
 
 The other queries: `02_extend_course.cypher`, `03_trust_audit.cypher`, `04_more_like_this.cypher` (vector `SEARCH`
 from a stored embedding, filtered by date inside the search), `05_walk_chain.cypher` (quantified path pattern) and
-`06_keyword.cypher` (full-text `SEARCH`). `python scripts/check_mcp.py` runs all six through the MCP server in
-`--safe` mode.
+`06_keyword.cypher` (full-text `SEARCH`) and `07_receipts.cypher` (re-check receipts). `python scripts/check_mcp.py`
+runs all seven through the MCP server in `--safe` mode.
 
 ### Natural-language questions (downloads a 0.22 GB model once)
 
@@ -370,8 +442,8 @@ python -m golmok build     # data/source/*.json -> data/golmok.rl (about 5 s aft
 python -m golmok export    # web/public/data/{graph,questions,meta,vectors}.json for the web view
 ```
 
-The build writes to a temporary store, checks that `SEARCH` finds every vector, closes the writer,
-then moves the file into place. Readers never share the store with a writer.
+The build writes to a temporary store, checks that `SEARCH` finds every vector, copies any re-check receipts from
+the old store, closes the writer, then moves the file into place. Readers never share the store with a writer.
 
 ## Where the data lives
 
