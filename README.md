@@ -203,12 +203,15 @@ We run TripPups, small in-person meetups for foreign visitors in Seoul. In Novem
 | Golmok user test (earlier version): TripPups meetup with foreign visitors, MMCA Seoul (2026-11-22) | TripPups field work: street booth, Hongdae (2026-11-01) |
 | ![A long-running restaurant owner in Sindang reading the TripPups one-pager](docs/real_world/trippups_sindang_restaurant_owner.jpg) | ![GolmokCall concept demo (fictional shops)](docs/real_world/golmokcall_concept_demo.jpg) |
 | Golmok user test (earlier version): a restaurant owner in Sindang reviewing our one-pager (2026-11-25) | Our earlier GolmokCall concept (fictional shops); Golmok is a new implementation |
+| ![Campaign with local police for foreign visitors, Sinchon Station, 2026-11-28](docs/real_world/trippups_police_campaign_sinchon_20261128.jpg) | |
+| Campaign with local police for foreign visitors, Sinchon Station (2026-11-28) | |
 
 At MMCA Seoul (2026-11-22) and in Sindang (2026-11-25) we ran in-person user tests of an earlier version of Golmok. The records of those tests were lost, so we make no claims from them. In their place, an AI agent ran three user scenarios on the current build: [docs/user-scenarios.md](docs/user-scenarios.md). These are agent-run walkthroughs, not measured visitor data. The Hongdae booth (2026-11-01) was TripPups field work, where we first saw the problem; it was not a Golmok test. Photos are our own and are used with the consent of the people shown.
 
 **What's next**
 
 - Run the "Seoul tonight" task with foreign visitors at our TripPups meetups and record which sources they open, following the [user validation protocol](docs/user-validation.md).
+- We are in discussions with the Seoul Metropolitan Government to use Golmok at Seoul night-economy programs, and with Mapo Police Station to pilot it with foreign visitors in Hongdae at night, so visitors get source-backed event and late-open restaurant information at help points and campaigns.
 - Bring Golmok as the shared data layer for GolmokCall at the next Seoul night-economy hackathon (a follow-up to Dopamine Seoul 24), so other teams' agents can query the same receipts.
 
 ## Use case
