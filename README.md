@@ -185,7 +185,7 @@ Tools: `get_schema`, `read_cypher` (no write tool in read-only mode).
 `--safe` refuses any `MATCH … RETURN` without `LIMIT` or an aggregate, even from a known node.
 `CLAUDE.md` tells agents this, and to use `date('2026-12-11')` as today.
 
-A real recorded session (Claude Code → `get_schema` → `read_cypher` ×2 → answer with citations) is in
+A real recorded session (Claude Code → `get_schema` → `read_cypher` ×2 → answer with citations, and "Opening time: unknown" because the graph holds no hours) is in
 `web/public/data/mcp_session.json`. To record your own: `scripts/record_mcp_session.sh`.
 
 ### Rebuild the graph from source
