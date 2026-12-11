@@ -51,8 +51,9 @@ no graph) tests how much that matters; see the bench.
 
 Our bench shows the graph is not more *accurate* than the same records as flat files. What it changes is the shape
 of the work. The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
-foot through decades-old restaurants to other events that are on that day (by weekday schedule), 1 to 3 legs, each walk at most
-10 minutes, and return every hop's source:
+foot through restaurants licensed 30+ years ago to other events that are still on that evening (their own schedule
+lists that weekday until after 18:00, the same rule as "tonight"), 1 to 3 legs, each walk at most 10 minutes, and
+return every hop's source:
 
 ```cypher
 MATCH p = (start)
@@ -60,9 +61,12 @@ MATCH p = (start)
          WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin
            AND duration.between(r.licensedSince, day).years >= 30
            AND b.startDate <= day AND day <= b.endDate
-           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'){1,3}
+           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'
+           AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'
+                OR split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00') …){1,3}
       (end:Event)
 ...
+ORDER BY length(p), total, ids   // ties broken by node ids: CLI, MCP and WASM pick the same path
 RETURN [x IN nodes(p) | {id: x.id, receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source) RETURN … }}] AS hops
 ```
 
@@ -74,8 +78,8 @@ flat files and no code, an agent would have to do it by hand. In the graph the l
 you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
 two legs from the Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot); no
 single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
-`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (4 rows
-each; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
+`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (3 rows
+each, same paths in the same order; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
 1–2 hops, and `NEAR` is a precomputed straight-line join (up to 1,000 m) that a SQL table could hold just as well.
 
 ## Why we built this
@@ -105,7 +109,7 @@ Four fixed questions show it in the web view (all in `queries/`, all run without
 | Question | Graph path |
 |---|---|
 | **Tonight:** free events on that evening (by each event's own weekly schedule), plus restaurants licensed 30+ years earlier within a 10-minute walk, at most two per event, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
-| **Extend a course:** what is on this week within a 1,200 m walk of a stop on one of the two walking courses? | `Course -HAS_STOP-> Place`, `point.distance(stop, venue) <= 1200`, `Venue <-HELD_AT- Event`, optionally `stop <-NEAR- past Event -SIMILAR_TO-> Event` |
+| **Extend a course:** what is on this week within a 1,200 m walk of a stop on one of the two walking courses? | `Course -HAS_STOP-> Place`, `point.distance(stop, venue) <= 1200`, `Venue <-HELD_AT- Event` |
 | **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180, course curation 365)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
 | **Evening walk (multi-hop):** from one event, which other events on that evening can I reach on foot through decades-old restaurants (1–3 legs)? | quantified path `((Event)-[:NEAR]->(Restaurant)<-[:NEAR]-(Event)){1,3}`, with `SOURCED_FROM` receipts for every hop |
 

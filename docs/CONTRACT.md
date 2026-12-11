@@ -115,13 +115,18 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 - `extend_course` (round 2): the route is now walking distance from a course stop to the event's venue
   (`point.distance <= 1,200 m`), computed at query time, so it is not an edge. `walk {fromNodeId, toNodeId, meters,
   walkMin, computed}` gives it; draw it as a dashed line between the stop and the venue. Path:
-  `Course -HAS_STOP-> Place(stop)`, `Event -HELD_AT-> Venue`, `Event -SOURCED_FROM-> Source`, and when an event once
-  held next to the stop is similar, also `past Event -NEAR-> Place(stop)` and `past Event -SIMILAR_TO-> Event`.
-  `nodeIds` order: Course, stop Place, [past Event], Venue, Event, Source.
+  `Course -HAS_STOP-> Place(stop)`, `Event -HELD_AT-> Venue`, `Event -SOURCED_FROM-> Source`.
+  `nodeIds` order: Course, stop Place, Venue, Event, Source. (Round 3: the optional "similar to an event once held
+  next to the stop" branch is gone. It never matched in this data, so the column was always null; `route` is
+  always `"within a walk of a stop"` now.)
 - `walk_chain` (new): `legs` (1-3), `legMinutes` (walk minutes per relationship, in path order). `path.nodeIds`
   alternate Event, Place, Event, … (start event first). `path.edgeIds` are the `NEAR` edges: for each Place,
   `NEAR:<event before>-><place>` then `NEAR:<event after>-><place>` (NEAR always points Event -> Place).
   `sources[]` has one entry per (hop, source) with `forNode` = that hop: the path-level receipts.
+  Round 3: every event reached on the way (not the start) must be on in the evening of `$date`, by the same rule
+  as `tonight` (the weekday's latest listed time is after 18:00, or `"?"`). `schedule {text, runsUntil}` is set on
+  each answer. Ties are broken by the node ids on the path, so CLI, MCP and WASM return the same rows in the same
+  order (3 rows on 2026-12-11; the 18:00-closing museum is gone).
 - Staleness is per source: `Source.props.recheckDays` in `graph.json` (event listings 14, licence records 365,
   tourism data and official pages 180). A fact is stale when `retrievedOn` is older than that before the date.
 
