@@ -6,7 +6,7 @@
     <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
   </defs>
   <rect width="1000" height="560" rx="20" fill="#0f172a"/>
-  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#e2e8f0">
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" letter-spacing="0" fill="#e2e8f0">
     <text x="32" y="44" font-size="24" font-weight="700">One Relate file, four readers, one receipt loop</text>
     <text x="32" y="70" font-size="14" fill="#94a3b8">Same schema and same Cypher everywhere; receipts are added beside facts, never over them</text>
 
@@ -44,7 +44,7 @@
     <g font-size="10.5" fill="#cbd5e1" font-family="Consolas, Menlo, monospace">
       <text x="489" y="190" text-anchor="middle">NEAR</text>
       <text x="486" y="236" text-anchor="middle">SOURCED_FROM</text>
-      <text x="402" y="244" text-anchor="start">VERIFIES</text>
+      <text x="391" y="244" text-anchor="end">VERIFIES</text>
     </g>
 
     <!-- readers -->
@@ -89,8 +89,8 @@
 
       <rect x="782" y="386" width="186" height="92" rx="12" fill="#422006" stroke="#facc15" stroke-width="2"/>
       <text x="798" y="412" font-weight="700">4 · Route changes</text>
-      <text x="798" y="434" font-size="13" fill="#fde68a">SeMA → Gwanghwamun Mkt</text>
-      <text x="798" y="464" font-size="22" font-weight="700" fill="#facc15"><tspan text-decoration="line-through" fill="#94a3b8" font-size="18">23</tspan> → 28 min</text>
+      <text x="798" y="434" font-size="12" fill="#fde68a">SeMA → Gwanghwamun</text><text x="798" y="450" font-size="12" fill="#fde68a">Market walk</text>
+      <text x="798" y="472" font-size="20" font-weight="700" fill="#facc15"><tspan text-decoration="line-through" fill="#94a3b8" font-size="18">23</tspan> → 28 min</text>
     </g>
     <g stroke="#facc15" stroke-width="2.2" fill="none">
       <path d="M248 432 L 278 432" marker-end="url(#y)"/>
