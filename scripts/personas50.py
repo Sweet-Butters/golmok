@@ -179,14 +179,15 @@ def run(args):
             if proc.returncode:
                 raise RuntimeError(f"{p['persona_id']}: CLI failed ({proc.returncode}): {proc.stderr[-1200:]}")
             res = json.loads(proc.stdout)
-            if "closest_options" not in res:
-                raise RuntimeError("Expected c12 closest_options JSON field is missing")
+            if "semantic_fallback" not in res:
+                raise RuntimeError("Expected c12 JSON contract (fallback options and semantic_fallback) is missing")
             # Area support reported by check_area is event-level; do not mistake
             # it for proof that the selected restaurant itself is in that area.
             area_answers = [a for a in res["answers"] if p["area"] in a.get("areas", [])]
             core = [a for a in area_answers if a["walkMin"] <= p["walk_tolerance_min"]]
             strict = [a for a in core if kind_fits(p, a)]
-            options = res["closest_options"]
+            options = res["fallback"]
+            assert all(o.get("rule_broken") and o.get("option") for o in options)
             if strict:
                 reason = "none"
             elif not area_answers:
@@ -202,7 +203,7 @@ def run(args):
             scale_rows = rows(conn, TONIGHT_NEAR, {"date": p["date"], "lat": lat, "lon": lon, "radius": 2000})
             scale_ms = round((time.perf_counter() - t0) * 1000, 3)
             scale_fit = [a for a in scale_rows if a["walkMin"] <= p["walk_tolerance_min"] and kind_fits(p, a)]
-            shown = res["answers"] + res["fallback"] + options
+            shown = res["answers"] + res["semantic_fallback"] + options
             sources = sorted({a[k] for a in shown for k in ("eventSource", "placeSource") if a.get(k)})
             # Accessibility audit is separately dated; an HTTP error gives no
             # evidence of the source document's language.
