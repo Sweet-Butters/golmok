@@ -63,6 +63,16 @@ The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and bro
 
 ![Architecture: Seoul Open Data events and LOCALDATA licensed restaurants build one Relate file, data/golmok.rl, read by Python, the relate CLI, read-only --safe MCP and browser WASM; an agent re-check writes a Verification node and the next query reroutes the walk from 23 to 28 estimated minutes](docs/img/architecture.svg)
 
+**Relate features used** (each in this repository's code):
+
+- [x] **One `.rl` file** holds facts, sources and receipts: [`data/golmok.rl`](data/golmok.rl)
+- [x] **Cypher 25 quantified path pattern** for 1–3-leg evening walks: [`queries/05_walk_chain.cypher`](queries/05_walk_chain.cypher)
+- [x] **Vector `SEARCH`** over stored event embeddings: [`queries/04_more_like_this.cypher`](queries/04_more_like_this.cypher)
+- [x] **Full-text `SEARCH`**: [`queries/06_keyword.cypher`](queries/06_keyword.cypher)
+- [x] **`point.distance`** for NEAR edges and walk legs: [`golmok/build.py`](golmok/build.py), [`queries/05_walk_chain.cypher`](queries/05_walk_chain.cypher)
+- [x] **MCP with `--read-only --safe`**: [`.mcp.json`](.mcp.json)
+- [x] **Relate WASM in the browser** (`@relate/relate-wasm` 1.6.0): [`web/src/relate-worker.ts`](web/src/relate-worker.ts)
+
 A flat-file agent can answer these small questions too. Our benchmarks do not establish an overall accuracy advantage: one-hop scores were 0.925 for flat files and 0.9 for graph; multi-hop scores were 1.0 for both, with lower measured cost and latency for graph in that run. Relate's value here is the connected query, evidence and portable execution. [Graph patterns](docs/submission-evidence.md#why-a-graph-not-sql-or-flat-files) · [Bench methods and results](docs/submission-evidence.md#does-it-help-two-small-benches) · [Relate implementation](docs/submission-evidence.md#how-it-uses-relate).
 
 ## Built from the field
