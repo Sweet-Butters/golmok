@@ -172,7 +172,7 @@ def main() -> int:
     bench = {"contractVersion": 1, "ranAt": max(r for r in ran if r), "model": model, "date": day,
              "client": "Claude Code (claude -p)", "checks": CHECKS, "questions": out_q, "summary": summary}
     (ROOT / "web" / "public" / "data" / "bench.json").write_text(
-        json.dumps(bench, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        json.dumps(bench, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     write_md(bench)
     print(json.dumps(summary, indent=1))
     return 0
@@ -215,8 +215,11 @@ def write_md(b: dict) -> None:
               "cannot answer either, where declining is scored as correct.",
               "- \"Fits in graph\" is how many event–restaurant pairs in the graph satisfy the question. When it is 0, "
               "declining to recommend is scored as correct.",
-              "- One run per question per arm; answers vary between runs.", ""]
-    (ROOT / "bench" / "results.md").write_text("\n".join(lines), encoding="utf-8")
+              "- One run per question per arm; answers vary between runs.",
+              "- Both arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level "
+              "skills and instructions). Some without-arm answers mention a browser skill they could not start; "
+              "with no shell or web tools allowed, it could not run in either arm.", ""]
+    (ROOT / "bench" / "results.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

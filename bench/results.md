@@ -34,3 +34,4 @@
 - Without Golmok, Claude declined to recommend in 10/10 questions (no web access). That is honest; its passes come only from questions the graph cannot answer either, where declining is scored as correct.
 - "Fits in graph" is how many event–restaurant pairs in the graph satisfy the question. When it is 0, declining to recommend is scored as correct.
 - One run per question per arm; answers vary between runs.
+- Both arms ran under the author's normal Claude Code user settings (`claude -p` loads user-level skills and instructions). Some without-arm answers mention a browser skill they could not start; with no shell or web tools allowed, it could not run in either arm.
