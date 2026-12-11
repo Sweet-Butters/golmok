@@ -61,6 +61,63 @@ OPTIONAL CALL (e, day) {""" + _PLACE + "}" + _RETURN
 
 FREE_WORDS = re.compile(r"\bfree\b|무료", re.IGNORECASE)
 
+# Area names in a question. Area nodes are the source of truth; these add Korean names and common aliases.
+AREA_ALIASES = {"hongdae": ["홍대", "Hongik", "홍익"], "myeongdong": ["명동"], "euljiro": ["을지로"],
+                "namdaemun": ["남대문"], "sinchon": ["신촌"]}
+# Places visitors ask about that have no Area node in this store (no restaurants collected there).
+OTHER_AREAS = {"Itaewon": ["이태원"], "Gangnam": ["강남"], "Seongsu": ["성수"], "Jamsil": ["잠실"],
+               "Insadong": ["인사동"], "DDP": ["Dongdaemun", "동대문"]}
+
+AREAS_CYPHER = "MATCH (a:Area) RETURN a.id AS id, a.name AS name ORDER BY a.name"
+# An answer is in or near an area when a restaurant IN_AREA of it is within the walk limit of the event.
+EVENT_AREAS_CYPHER = """
+MATCH (e:Event)-[n:NEAR]->(:Restaurant)-[:IN_AREA]->(a:Area)
+WHERE e.id IN $ids AND n.walkMin <= $walk
+RETURN e.id AS eventId, collect(DISTINCT a.id) AS areaIds
+"""
+
+
+def _alias_hit(alias: str, question: str) -> int:
+    """Position of alias in question, or -1. Latin aliases need word starts/ends; Korean ones match as substrings."""
+    if alias.isascii():
+        m = re.search(r"(?<![A-Za-z])" + re.escape(alias) + r"(?![a-z])", question, re.IGNORECASE)
+        return m.start() if m else -1
+    return question.find(alias)
+
+
+def find_area(question: str, areas: list[dict]) -> dict | None:
+    """First area named in the question: {"id", "name", "inGraph"}; None when no area is named."""
+    names = [({"id": a["id"], "name": a["name"], "inGraph": True},
+              [a["id"], a["name"]] + AREA_ALIASES.get(a["id"], [])) for a in areas]
+    graph_names = {a["name"].lower() for a in areas} | {a["id"].lower() for a in areas}
+    names += [({"id": None, "name": n, "inGraph": False}, [n] + al)
+              for n, al in OTHER_AREAS.items() if n.lower() not in graph_names]
+    hits = [(pos, area) for area, aliases in names for pos in [_alias_hit(x, question) for x in aliases] if pos >= 0]
+    return min(hits, key=lambda h: h[0])[1] if hits else None
+
+
+def check_area(question: str, res: dict, db=None) -> dict:
+    """Post-check only: if the question names an area, say whether any shown answer is in or near it.
+
+    Adds area_requested / area_matched / area_covered / areas_covered to res (unchanged when no area is named).
+    """
+    kw = {"path": db} if db else {}
+    shown = res["answers"] or res["fallback"]
+    with open_read_only(**kw) as conn:
+        areas = rows(conn, AREAS_CYPHER)
+        area = find_area(question, areas)
+        if area is None:
+            return res
+        near = {r["eventId"]: r["areaIds"] for r in rows(
+            conn, EVENT_AREAS_CYPHER, {"ids": [a["eventId"] for a in shown], "walk": res["rules"]["walkMin"]})}
+    names = {a["id"]: a["name"] for a in areas}
+    for a in shown:
+        a["areas"] = [names[i] for i in near.get(a["eventId"], [])]
+    res.update({"area_requested": area["name"], "area_covered": area["inGraph"],
+                "area_matched": bool(area["inGraph"] and any(area["id"] in near.get(a["eventId"], []) for a in shown)),
+                "areas_covered": [a["name"] for a in areas]})
+    return res
+
 
 def ask_vector(q: list[float], date: str = AS_OF, k: int = 5, free: bool = False, years: int = YEARS,
                walk: int = WALK_MIN, after: str = EVENING_AFTER, db=None) -> dict:
@@ -81,11 +138,13 @@ def ask(question: str, date: str = AS_OF, k: int = 5, free: bool | None = None, 
     from .embed import embed
     if free is None:
         free = bool(FREE_WORDS.search(question))
-    return ask_vector(embed([question])[0], date=date, k=k, free=free, years=years, walk=walk)
+    return check_area(question, ask_vector(embed([question])[0], date=date, k=k, free=free, years=years, walk=walk))
 
 
-def _lines(i: int, a: dict, walk: int, years: int) -> list[str]:
-    out = [f"{i}. {a['nameKo']}  [{a['kind']}, {'free' if a['free'] else 'paid'}, score {a['score']}]",
+def _lines(i: int, a: dict, walk: int, years: int, elsewhere: str | None = None) -> list[str]:
+    out = [f"{i}. {a['nameKo']}  [{a['kind']}, {'free' if a['free'] else 'paid'}, score {a['score']}]"
+           + (f"  (other area: near {', '.join(a['areas']) or 'none of the covered areas'}, not {elsewhere})"
+              if elsewhere else ""),
            f"   {a['startDate']} .. {a['endDate']}  {a['schedule'] or ''}".rstrip(),
            f"   runs until {a['runsUntil']} that day" if a["runsUntil"] not in (None, "-")
            else "   not listed on that weekday",
@@ -106,10 +165,20 @@ def format_answers(question: str, date: str, res: dict) -> str:
     r = res["rules"]
     rules = (f"{'free, ' if r['free'] else ''}open on {date}, runs past {r['eveningAfter']} that weekday, "
              f"restaurant licensed {r['licensedYears']}+ years within {r['walkMin']} min walk, receipt exclusion")
-    out = [f'Q: "{question}"  (date {date})', f"Rules (same as queries/01_tonight): {rules}",
-           "Ranked by vector SEARCH similarity inside those rules.", ""]
+    out, elsewhere = [], None
+    if "area_requested" in res and not res["area_matched"]:
+        elsewhere = res["area_requested"]
+        covers = ", ".join(res["areas_covered"])
+        if res["area_covered"]:
+            out.append(f"No answer in {elsewhere} under tonight's rules (data covers: {covers}). "
+                       "Showing the best matches from other areas:")
+        else:
+            out.append(f"{elsewhere} is outside this demo store's coverage (data covers: {covers}). "
+                       "Showing the best matches from other areas:")
+    out += [f'Q: "{question}"  (date {date})', f"Rules (same as queries/01_tonight): {rules}",
+            "Ranked by vector SEARCH similarity inside those rules.", ""]
     for i, a in enumerate(res["answers"], 1):
-        out += _lines(i, a, r["walkMin"], r["licensedYears"])
+        out += _lines(i, a, r["walkMin"], r["licensedYears"], elsewhere)
     if res["answers"]:
         return "\n".join(out)
     out.append("No event matched tonight's rules on that date.")
@@ -119,5 +188,5 @@ def format_answers(question: str, date: str, res: dict) -> str:
     out += ["", "FALLBACK (not tonight's answer): semantic matches open on that date, receipt exclusion applied,",
             "evening and walking distance NOT checked.", ""]
     for i, a in enumerate(res["fallback"], 1):
-        out += _lines(i, a, r["walkMin"], r["licensedYears"])
+        out += _lines(i, a, r["walkMin"], r["licensedYears"], elsewhere)
     return "\n".join(out)

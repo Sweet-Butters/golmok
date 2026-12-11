@@ -6,7 +6,10 @@ from __future__ import annotations
 
 import unittest
 
-from golmok.ask import ask_vector, format_answers
+import copy
+import json
+
+from golmok.ask import ask_vector, check_area, find_area, format_answers
 from golmok.db import open_read_only, read_query, rows, statement
 
 DATE = "2026-12-11"
@@ -64,6 +67,53 @@ class AskTests(unittest.TestCase):
         res = ask_vector(stored_vector("seoul-159756"), date="2031-01-01")
         self.assertEqual((res["answers"], res["fallback"]), ([], []))
         self.assertIn("No event open on that date", format_answers("q", "2031-01-01", res))
+
+
+class AreaCheckTests(unittest.TestCase):
+    """Post-check only: a named area changes the labels, never the answers or their order."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = ask_vector(stored_vector("seoul-159756"), k=50)
+
+    def checked(self, question):
+        res = check_area(question, copy.deepcopy(self.base))
+        self.assertEqual([a["eventId"] for a in res["answers"]], [a["eventId"] for a in self.base["answers"]])
+        return res, format_answers(question, DATE, res)
+
+    def test_area_named_without_match_warns_and_labels(self):
+        res, text = self.checked("Hongdae tonight")
+        self.assertEqual((res["area_requested"], res["area_matched"], res["area_covered"]), ("Hongdae", False, True))
+        first = text.splitlines()[0]
+        self.assertTrue(first.startswith("No answer in Hongdae under tonight's rules (data covers: "), first)
+        self.assertEqual(text.count("(other area: "), len(res["answers"]))
+        self.assertIn('"area_matched": false', json.dumps(res))
+
+    def test_area_outside_store_says_so(self):
+        res, text = self.checked("이태원 tonight")
+        self.assertEqual((res["area_requested"], res["area_matched"], res["area_covered"]), ("Itaewon", False, False))
+        self.assertTrue(text.startswith("Itaewon is outside this demo store's coverage"), text)
+
+    def test_area_named_with_match_has_no_warning(self):
+        res, text = self.checked("Euljiro tonight")
+        self.assertEqual((res["area_requested"], res["area_matched"]), ("Euljiro", True))
+        self.assertTrue(text.startswith('Q: "Euljiro tonight"'), text)
+        self.assertNotIn("other area", text)
+
+    def test_no_area_named_is_unchanged(self):
+        q = "quiet free traditional music tonight"
+        res = check_area(q, copy.deepcopy(self.base))
+        self.assertEqual(res, self.base)
+        self.assertEqual(format_answers(q, DATE, res), format_answers(q, DATE, self.base))
+
+    def test_area_aliases(self):
+        areas = [{"id": "hongdae", "name": "Hongdae"}, {"id": "euljiro", "name": "Euljiro"}]
+        for q in ("홍대 오늘 밤", "near Hongik University", "HONGDAE tonight"):
+            self.assertEqual(find_area(q, areas)["name"], "Hongdae", q)
+        self.assertEqual(find_area("을지로 then DDP", areas)["name"], "Euljiro")
+        self.assertEqual(find_area("light show at DDP", areas), {"id": None, "name": "DDP", "inGraph": False})
+        self.assertIsNone(find_area("Hongdaemun", areas))
+        self.assertIsNone(find_area("quiet music tonight", areas))
 
 
 if __name__ == "__main__":
