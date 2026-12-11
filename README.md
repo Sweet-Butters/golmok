@@ -61,7 +61,9 @@ then a second pass that unnests the path array and joins `sourced_from` per hop.
 Postgres), not impossible. What the graph buys is that the leg is written once, as the shape you mean, and the
 receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is two legs from the
 Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot) and no single leg
-reaches it. Honest limits: the graph is small (503 nodes), most questions here are 1–2 hops, and `NEAR` is a
+reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in `--safe` mode
+(`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (4 rows each; about
+0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are 1–2 hops, and `NEAR` is a
 precomputed straight-line join (up to 1,000 m), which a SQL table could hold just as well.
 
 ## Why we built this
