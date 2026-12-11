@@ -133,6 +133,16 @@ class QueryTests(unittest.TestCase):
             for h in r["hops"]:
                 self.assertTrue(h["receipts"], f"hop {h['id']} has no source")
 
+    def test_walk_chain_is_evening_and_matches_export(self):
+        res = self.run_query("05_walk_chain.cypher")
+        for r in res:  # same rule as 01_tonight: listed that weekday until after 18:00, or "?"
+            self.assertTrue(r["runsUntil"] == "?" or r["runsUntil"] > "18:00", r["schedule"])
+        exported = next(q for q in json.loads((ROOT / "web" / "public" / "data" / "questions.json")
+                                              .read_text(encoding="utf-8"))["questions"] if q["id"] == "walk_chain")
+        self.assertEqual([r["nodeIds"] for r in res],
+                         [[n.split(":", 1)[1] for n in a["path"]["nodeIds"]] for a in exported["answers"]],
+                         "CLI rows differ from the exported rows (tie-break?)")
+
     @unittest.skipUnless(RELATE, "relate CLI not on PATH")
     def test_relate_cli_runs_query_files(self):
         for q in QUERIES:

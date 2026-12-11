@@ -3,37 +3,37 @@
  "arm": "with",
  "question": "On 2026-12-11, what free exhibition can I see in Jung-gu, Seoul, and which restaurant in business for 30+ years is a short walk from it? Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). On 2026-12-11, what free exhibition can I see in Jung-gu, Seoul, and which restaurant in business for 30+ years is a short walk from it? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "I'd go to **[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들**, an exhibition whose English label in the data is \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\". It's free and runs 2026-10-21 to 2027-02-21 at 서울시립미술관 서소문본관 (the Seoul Museum of Art's main building at Seosomun) in Jung-gu. The listed Friday hours are 10:00–21:00; the listing says to check the homepage for exact times. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nAbout 89 m away (roughly a 2-minute walk, measured in a straight line) is **Cheongsongok (청송옥)**, a Korean restaurant at 서울특별시 중구 서소문로11길 14. It has been licensed since 1973-03-03, which the data counts as 53 years in business. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe data doesn't include the restaurant's hours, menu, prices, reservations or English menu, so check those yourself. For the exhibition, check the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nThe only other free exhibition in Jung-gu that day is the outdoor \"[DDP] Dream in Light\", which runs until 2026-12-31. The data lists no 30-year-old restaurant near it.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"Exhibition at Seoulsiripmisulgwan Seosomunbongwan\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"서울시립미술관 서소문본관 (Seoulsiripmisulgwan Seosomunbongwan)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"English menu availability\", \"exact exhibition hours on 2026-12-11 (listing says to check the homepage)\", \"actual walking route time (distance is straight-line)\"]}\n```",
+ "answerText": "On Friday 2026-12-11 you can see the free exhibition **\"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\"** (machine-translated: \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\"). It runs 2026-10-21 to 2027-02-21 at the Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관) in Jung-gu. The listing marks it free, and its schedule says \"금 10:00~21:00\" (Fridays until 21:00). Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (OA-23041, retrieved 2026-11-04).\n\nThe closest restaurant in business for 30+ years is **Cheongsongok (청송옥)**; the English name is machine-translated. It is about 89 m from the museum in a straight line, roughly a 2-minute walk. Its licence record says \"open since\" 1973-03-03, which is 53 years as of today. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000 (retrieved 2026-09-12).\n\nThe graph has no opening hours, menus or prices for restaurants, so I can't confirm Cheongsongok is open tonight. Check the LOCALDATA link above or ask the restaurant before you go. For the exhibition's details, see https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009.\n\nThere is one other free Jung-gu exhibition today: **[DDP] Dream in Light** at Dongdaemun Design Plaza, 18:00–22:00 (same OA-23041 source). Its nearest 30+ year restaurant, Ojangdong Heungnamjip (오장동흥남집, since 1968-03-02), is about 882 m away, roughly 13 minutes on foot, so it isn't a short walk.\n\n```json\n{\"event\": {\"titleKo\": \"[서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들\", \"titleEn\": \"[SeMA Seosomun] Lynn Hershman Leeson: My [I]s\", \"startDate\": \"2026-10-21\", \"endDate\": \"2027-02-21\", \"venue\": \"Seoul Museum of Art Seosomun Main Building (서울시립미술관 서소문본관)\"}, \"restaurant\": {\"name\": \"Cheongsongok\", \"nameKo\": \"청송옥\", \"licensedSince\": \"1973-03-03\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159756&menuNo=200009\"], \"unknown\": [\"Cheongsongok's opening hours on 2026-12-11\", \"Cheongsongok's menu and prices\", \"whether the exhibition schedule changed after the listing was retrieved on 2026-11-04\"]}\n```",
  "toolCalls": [
   {
-   "tool": "get_schema",
-   "query": null
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event)-[:IN_DISTRICT]->(d:District) RETURN keys(e) AS k, d.name AS dn, d.nameKo AS dk LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "WITH date('2026-12-11') AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District)\nWHERE (d.name CONTAINS 'Jung' OR d.nameKo = '중구') AND e.startDate <= day AND day <= e.endDate\nOPTIONAL MATCH (e)-[:OF_KIND]->(k:Kind)\nRETURN e.id, e.nameKo, e.name, e.kind, e.free, e.startDate, e.endDate, v.name, v.nameKo, d.name, d.nameKo, k.name, e.officialUrl LIMIT 50"
+   "query": "MATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District) RETURN keys(e) AS k, keys(v) AS vk, d.name AS dn, d.nameKo AS dk LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (e:Event)-[n:NEAR]->(r:Restaurant)\nWHERE e.id IN ['seoul-159756','seoul-156491'] AND r.yearsInBusiness >= 30\nRETURN e.id, r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, r.category, r.addressKo, r.lastCheckedOn, n.meters, n.walkMin ORDER BY n.meters LIMIT 20"
+   "query": "WITH date($date) AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)-[:IN_DISTRICT]->(d:District {nameKo:'중구'})\nWHERE e.startDate <= day AND e.endDate >= day AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\nRETURN e.id, e.nameKo, e.nameEn, e.nameEnSource, e.kind, e.kindKo, e.free, e.startDate, e.endDate, v.name, v.nameKo, e.schedule, e.latestTimeByDay, e.officialUrl LIMIT 50"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (e:Event)-[s:SOURCED_FROM]->(src:Source)\nWHERE e.id IN ['seoul-159756','seoul-156491']\nRETURN e.id, src.id, src.name, src.url, s.retrievedOn, s.fields LIMIT 20"
+   "query": "WITH date($date) AS day\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.id IN ['seoul-159756','seoul-156491']\nOPTIONAL MATCH (v)-[n:NEAR]-(r:Restaurant)\nWHERE r.yearsInBusiness >= 30\nRETURN day.dayOfWeek AS dow, e.id, v.nameKo, r.id, r.name, r.nameKo, r.nameEnSource, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin ORDER BY e.id, n.meters LIMIT 30"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (r:Restaurant {id: 'cheongsongok-namdaemun'})-[s:SOURCED_FROM]->(src:Source)\nRETURN src.id, src.name, src.publisher, src.url, s.retrievedOn, s.fields, src.recheckDays LIMIT 10"
+   "query": "MATCH (e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.id IN ['seoul-159756','seoul-156491']\nMATCH (r:Restaurant) WHERE r.location IS NOT NULL\nWITH e, v, r, point.distance(v.location, r.location) AS m\nWHERE m <= 1500\nOPTIONAL MATCH (e)-[n1:NEAR]-(r)\nOPTIONAL MATCH (v)-[n2:NEAR]-(r)\nRETURN e.id, r.id, r.name, r.nameKo, r.nameEnSource, r.licensedSince, r.yearsInBusiness, round(m) AS meters, n1.walkMin, n2.walkMin ORDER BY e.id, meters LIMIT 40"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (e:Event {id: 'seoul-159756'}) RETURN e.schedule, e.venueKo, e.nameRomanized LIMIT 1"
+   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source)\nWHERE x.id IN ['seoul-159756','cheongsongok-namdaemun']\nRETURN x.id, src.url, src.name, s.retrievedOn, s.fields LIMIT 20"
   }
  ],
  "model": "claude-opus-5-5",
  "numTurns": 8,
- "costUsd": 0.28453880000000004,
- "seconds": 24.9,
+ "costUsd": 0.38412099999999993,
+ "seconds": 35.8,
  "exitCode": 0,
- "ranAt": "2026-12-11T11:57:30+0900"
+ "ranAt": "2026-12-11T14:47:47+0900"
 }

@@ -1,3 +1,5 @@
+**`get_schema`: pass `{"sample_size": 0}` (counts only) or `{"sample_size": 5}` (with properties). Never `-1`: it is refused under `--safe`. You can also skip it; the schema is in "Tools and `--safe`" below.**
+
 # Using the golmok MCP server (notes for AI agents)
 
 `data/golmok.rl` is a Relate graph of Seoul events, long-running restaurants, attractions, and the public record
@@ -15,8 +17,8 @@ behind each fact. The `golmok` MCP server (`.mcp.json`) serves it read-only with
 
 ## Tools and `--safe`
 
-1. Call `get_schema` **with no arguments** (or a small `sample_size` such as 50). `get_schema` with
-   `sample_size: -1` is refused under `--safe`. The schema is also below, so you can skip it.
+1. `get_schema`: pass `sample_size` 0 or 5 (see the first line). `sample_size: -1` is refused under `--safe`.
+   The schema is also below, so you can skip it.
    Labels: Event, Venue, District, Kind, Place (also `:Restaurant` / `:Attraction`), Area, Heritage, Course,
    Source. Relationships: HELD_AT, IN_DISTRICT, OF_KIND, NEAR {meters, walkMin}, IN_AREA, PART_OF,
    HAS_HERITAGE, HAS_STOP {order}, SOURCED_FROM {retrievedOn, fields}, SIMILAR_TO {score}.

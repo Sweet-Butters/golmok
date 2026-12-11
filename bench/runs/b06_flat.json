@@ -3,25 +3,29 @@
  "arm": "flat",
  "question": "I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). I'm staying in Hongdae (Mapo-gu, Seoul). What event is on during 2026-12-11, and is there a restaurant or cafe open for 30+ years near it? Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "I found one event in Mapo-gu that runs on Friday 2026-12-11 with fixed hours: **[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]**. It's a free exhibition in the 4th-floor children's reading room (어린이자료실) of Mapo-gu Seogang Library. It runs from 2026-10-01 to 2026-12-31, and its schedule says 9:00 ~ 18:00 with no weekdays excluded. (Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.)\n\nThe Mapo M Classic Festival also covers that date (2026-06-04 to 12-23). Its schedule only says \"프로그램별 상이\" (varies by program), so the files don't show whether anything is on that day.\n\nThe closest place with a licence over 30 years old is **사랑채 (Sarangchae)**, at 서울특별시 마포구 신촌로12가길 36 (노고산동). It has been licensed since 1977-10-13 and is about 870 m from the library, roughly a 12-minute walk. Closer to where you're staying, **홍대우동 (Hongdae Udon)** at 양화로 178-8 has been licensed since 1993-12-20. (Source: LOCALDATA general restaurant licences, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000, retrieved 2026-09-13.)\n\nA licence date doesn't prove the restaurant has been open continuously. The files also don't have its opening hours, menu, prices or reservation details, or an official page for it. You can check the event's details at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": null, \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 4층 어린이자료실\"}, \"restaurant\": {\"name\": \"Sarangchae\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\"], \"unknown\": [\"English title of the event\", \"whether the library or exhibition is closed on any specific day such as holidays\", \"Sarangchae's cuisine type, menu, prices, opening hours and reservations\", \"whether Sarangchae has operated continuously since its 1977 licence\", \"whether any Mapo M Classic Festival program is held on 2026-12-11\"]}\n```",
+ "answerText": "In Mapo-gu, the event I'd pick for Friday 2026-12-11 is **[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]**. It's a free children's gallery exhibition in the 4th-floor children's reading room of 마포구립서강도서관 (Mapo-gu Seogang Library), running 2026-10-01 to 2026-12-31. Its listed hours are \"9:00 ~ 18:00\" with no weekdays named, so under the data's rules it counts as open every day, including Friday. Source: Seoul Open Data Plaza OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do (retrieved 2026-11-04). For the event's current details, check the official page: https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009.\n\nThe closest place with a licence over 30 years old is **사랑채** at 서울특별시 마포구 신촌로12가길 36 (노고산동). It was licensed on 1977-10-13, which makes 49 years as of 2026-12-11. It's about 870 m in a straight line from the library, roughly a 13-minute walk at 70 m per minute. Source: https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000 (retrieved 2026-09-13).\n\nIf you'd rather stay in Hongdae proper, **홍대우동** at 서울특별시 마포구 양화로 178-8 (동교동) was licensed on 1993-12-20 (32 years). It's about 18 minutes' walk from the library. Source: the same licence file (retrieved 2026-09-13).\n\nSome things the files can't tell you:\n- **Restaurant or cafe:** the category field is blank for both places.\n- **Still trading:** the licence record shows when they were licensed, not that they're open now.\n- **Hours, menus and prices:** these aren't in the data, so check the licence source above.\n\nAnother option is **[마포문화재단] 제11회 마포 M 클래식 축제** (2026-06-04 to 2026-12-23). Its schedule says \"프로그램별 상이\" (varies by programme), so the data doesn't show which programme, if any, is on that Friday.\n\n```json\n{\"event\": {\"titleKo\": \"[마포구립서강도서관] 4분기/어린이갤러리 [단어수집가]\", \"titleEn\": null, \"startDate\": \"2026-10-01\", \"endDate\": \"2026-12-31\", \"venue\": \"마포구립서강도서관 4층 어린이자료실\"}, \"restaurant\": {\"name\": \"Sarangchae\", \"nameKo\": \"사랑채\", \"licensedSince\": \"1977-10-13\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159701&menuNo=200009\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3130000\"], \"unknown\": [\"English title of the event\", \"Whether 사랑채 is a restaurant or a cafe (category blank)\", \"Whether 사랑채 is still trading and its opening hours on 2026-12-11\", \"Menus and prices\", \"Which M 클래식 축제 programme, if any, runs on 2026-12-11\"]}\n```",
  "toolCalls": [
   {
    "tool": "Grep",
-   "query": "마포|Mapo"
+   "query": "마포구"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\events.csv"
+  },
+  {
+   "tool": "Read",
+   "query": ".\\places.csv"
   },
   {
    "tool": "Grep",
-   "query": "마포|Mapo"
-  },
-  {
-   "tool": "Grep",
-   "query": "159701"
+   "query": "seoul-159701"
   }
  ],
  "model": "claude-opus-5-5",
- "numTurns": 4,
- "costUsd": 0.205455,
- "seconds": 22.1,
+ "numTurns": 5,
+ "costUsd": 0.34281340000000005,
+ "seconds": 27.5,
  "exitCode": 0,
- "ranAt": "2026-12-11T14:07:14+0900"
+ "ranAt": "2026-12-11T14:53:40+0900"
 }

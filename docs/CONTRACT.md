@@ -115,13 +115,18 @@ Optional answer fields (contractVersion stays 1; the UI hides what is missing):
 - `extend_course` (round 2): the route is now walking distance from a course stop to the event's venue
   (`point.distance <= 1,200 m`), computed at query time, so it is not an edge. `walk {fromNodeId, toNodeId, meters,
   walkMin, computed}` gives it; draw it as a dashed line between the stop and the venue. Path:
-  `Course -HAS_STOP-> Place(stop)`, `Event -HELD_AT-> Venue`, `Event -SOURCED_FROM-> Source`, and when an event once
-  held next to the stop is similar, also `past Event -NEAR-> Place(stop)` and `past Event -SIMILAR_TO-> Event`.
-  `nodeIds` order: Course, stop Place, [past Event], Venue, Event, Source.
+  `Course -HAS_STOP-> Place(stop)`, `Event -HELD_AT-> Venue`, `Event -SOURCED_FROM-> Source`.
+  `nodeIds` order: Course, stop Place, Venue, Event, Source. (Round 3: the optional "similar to an event once held
+  next to the stop" branch is gone. It never matched in this data, so the column was always null; `route` is
+  always `"within a walk of a stop"` now.)
 - `walk_chain` (new): `legs` (1-3), `legMinutes` (walk minutes per relationship, in path order). `path.nodeIds`
   alternate Event, Place, Event, … (start event first). `path.edgeIds` are the `NEAR` edges: for each Place,
   `NEAR:<event before>-><place>` then `NEAR:<event after>-><place>` (NEAR always points Event -> Place).
   `sources[]` has one entry per (hop, source) with `forNode` = that hop: the path-level receipts.
+  Round 3: every event reached on the way (not the start) must be on in the evening of `$date`, by the same rule
+  as `tonight` (the weekday's latest listed time is after 18:00, or `"?"`). `schedule {text, runsUntil}` is set on
+  each answer. Ties are broken by the node ids on the path, so CLI, MCP and WASM return the same rows in the same
+  order (3 rows on 2026-12-11; the 18:00-closing museum is gone).
 - Staleness is per source: `Source.props.recheckDays` in `graph.json` (event listings 14, licence records 365,
   tourism data and official pages 180). A fact is stale when `retrievedOn` is older than that before the date.
 
@@ -199,6 +204,49 @@ Optional `summary.perArm` (efficiency, totals over all questions, from `bench/ru
 ```
 Each arm entry in `questions[]` also carries `turns`. Caveats to show with it: one run per question, the arms ran at
 different times, the with arm took more turns.
+
+Round 3 adds to each arm entry in `questions[]`: `ranAt` (ISO time of that run); and to `summary.perArm.<arm>`:
+`ranFrom`, `ranTo` (ISO times) and `notesVersion` (string: which agent notes that arm ran under). The with arm was
+re-run in round 3 under the current `AGENT_NOTES.md`; `bench.json` holds only the new run.
+
+### bench.json `multihop` (optional, round 3)
+A second, separate mini-bench: questions whose answer is one or more walking chains (event → restaurant → event,
+repeated). Two arms only, keyed **`graph`** and **`flat`** (not `with`/`flat`). Absent when it has not been run.
+```json
+"multihop": {
+  "date": "2026-12-11", "checks": ["hopsReal", "legsOk", "everyHopSourced", "answerCorrect"],
+  "arms": ["graph", "flat"],
+  "armNames": {"graph": "Graph (Golmok over MCP)", "flat": "Flat files (same data, Read/Grep)"},
+  "ranFrom": "2026-12-11T15:00:00+0900", "ranAt": "2026-12-11T15:20:00+0900", "models": ["claude-opus-5-5"],
+  "questions": [
+    {"id": "b11", "questionEn": "...", "kind": "route",          // route | reach | shared
+     "truth": 2,                                                  // route: fewest legs; reach: [eventId,...];
+                                                                  // shared: [[eventId, eventId], ...]; [] / null = nothing fits
+     "feasibleInGraph": true,
+     "graph": {"score": 1.0, "nRuns": 2, "checks": {"hopsReal": 2, "legsOk": 2, "everyHopSourced": 2, "answerCorrect": 2},
+               "answerText": "<first run's answer>",
+               "runs": [{"answerText": "...", "score": 1.0,
+                         "checks": {"hopsReal": true, "legsOk": true, "everyHopSourced": true, "answerCorrect": true},
+                         "chains": [["seoul-159756", "yurim-myeon-namdaemun", "seoul-157652", "daewonjip-euljiro", "seoul-159960"]],
+                         "problems": [], "truth": 2, "feasibleInGraph": true, "toolCalls": 7,
+                         "costUsd": 0.47, "seconds": 43.6, "turns": 9, "ranAt": "...", "model": "claude-opus-5-5"}]},
+     "flat": {...same shape...}}
+  ],
+  "summary": {"graphAvg": 1.0, "flatAvg": 1.0, "n": 4,
+              "perArm": {"graph": {"avg": 1.0, "nRuns": 8, "passCounts": {"hopsReal": 8, ...},
+                                   "costUsd": 3.1, "seconds": 270.0, "turns": 54,
+                                   "costUsdPerAnswer": 0.39, "secondsPerAnswer": 34.1, "turnsPerAnswer": 6.8},
+                         "flat": {...}}}
+}
+```
+In `questions[].<arm>`, `score` is the mean over runs and `checks` counts passing runs (integers, out of `nRuns`);
+inside `runs[]`, `checks` are booleans. `chains` are the stops the scorer matched, as source ids (prefix
+`Event:` / `Place:` to get `graph.json` node ids: even positions are events, odd positions restaurants).
+`problems` lists, in plain English, why a check failed (empty when all pass). Checks: `hopsReal` every stop is a real
+record and stops alternate event/restaurant; `legsOk` every walk is within the question's limit by the graph's
+`NEAR.walkMin` (stated minutes within 1), every restaurant is old enough, every event is on (that evening, where
+asked); `everyHopSourced` every stop cites a source URL of that record; `answerCorrect` the route has the fewest legs /
+all reachable events are listed / the pair is right / the agent declines when nothing fits.
 
 ## mcp_session.json (optional)
 ```json

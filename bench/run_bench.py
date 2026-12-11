@@ -1,6 +1,7 @@
 """Run the 10 bench questions through Claude Code: without Golmok, with the Golmok MCP server, and "flat".
 
     python bench/run_bench.py [--only b01,b02] [--arms without,with,flat] [--workers 4]
+    python bench/run_bench.py --set multihop --arms with,flat --runs 1 --model claude-opus-5-5
 
 Needs the `claude` CLI (signed in) and the `relate` CLI on PATH. Writes bench/runs/<id>_<arm>.json
 (answer text, MCP tool calls, timing). No web search, no file or shell tools in either arm:
@@ -63,11 +64,14 @@ def prompt_for(q: dict, spec: dict) -> str:
     return f"Today is {spec['date']} (Friday). {q['questionEn']}\n\n{spec['answerFormat']}"
 
 
-def run_one(q: dict, arm: str, spec: dict, empty_dir: str, flat_dir: str) -> dict:
+def run_one(q: dict, arm: str, spec: dict, empty_dir: str, flat_dir: str, out_file: Path | None = None,
+            model_arg: str | None = None) -> dict:
     claude = shutil.which("claude")
     deny = [t for t in DENY if arm != "flat" or t not in FLAT_TOOLS]
     cmd = [claude, "-p", prompt_for(q, spec), "--output-format", "stream-json", "--verbose",
            "--strict-mcp-config", "--disallowedTools", *deny]
+    if model_arg:
+        cmd += ["--model", model_arg]
     if arm == "flat":
         cmd += ["--allowedTools", *FLAT_TOOLS]
         cwd = flat_dir
@@ -105,8 +109,9 @@ def run_one(q: dict, arm: str, spec: dict, empty_dir: str, flat_dir: str) -> dic
            "answerText": answer, "toolCalls": calls, "model": model, "numTurns": turns, "costUsd": cost,
            "seconds": round(time.time() - t0, 1), "exitCode": p.returncode,
            "ranAt": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-    (RUNS / f"{q['id']}_{arm}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
-                                                     newline="\n")
+    out_file = out_file or RUNS / f"{q['id']}_{arm}.json"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{q['id']} {arm}: exit {p.returncode}, {out['seconds']} s, {len(calls)} tool calls, ${cost}", flush=True)
     return out
 
@@ -116,16 +121,28 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--arms", default="without,with")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--set", default="main", choices=["main", "multihop"],
+                    help="main: bench/questions.json -> bench/runs/<id>_<arm>.json; multihop: "
+                         "bench/questions_multihop.json -> bench/runs/multihop/<id>_<arm>_r<k>.json")
+    ap.add_argument("--runs", type=int, default=1, help="runs per question per arm (multihop set)")
+    ap.add_argument("--first-run", type=int, default=1, help="number of the first run (multihop set)")
+    ap.add_argument("--model", default=None, help="pass --model to claude (default: the CLI's default model)")
     a = ap.parse_args()
-    spec = json.loads((ROOT / "bench" / "questions.json").read_text(encoding="utf-8"))
+    qfile = "questions_multihop.json" if a.set == "multihop" else "questions.json"
+    spec = json.loads((ROOT / "bench" / qfile).read_text(encoding="utf-8"))
     qs = [q for q in spec["questions"] if not a.only or q["id"] in a.only.split(",")]
     RUNS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="golmok-bench-empty-") as empty, \
             tempfile.TemporaryDirectory(prefix="golmok-bench-flat-") as flat:
         make_flat_dir(Path(flat))
-        jobs = [(q, arm) for q in qs for arm in a.arms.split(",")]
+        if a.set == "multihop":
+            # interleave arms so both run at the same time under the same load
+            jobs = [(q, arm, RUNS / "multihop" / f"{q['id']}_{arm}_r{k}.json")
+                    for k in range(a.first_run, a.first_run + a.runs) for q in qs for arm in a.arms.split(",")]
+        else:
+            jobs = [(q, arm, None) for q in qs for arm in a.arms.split(",")]
         with ThreadPoolExecutor(a.workers) as ex:
-            list(ex.map(lambda j: run_one(j[0], j[1], spec, empty, flat), jobs))
+            list(ex.map(lambda j: run_one(j[0], j[1], spec, empty, flat, j[2], a.model), jobs))
     return 0
 
 

@@ -3,7 +3,8 @@
 **Golmok: Seoul tonight, with receipts.**
 
 **Live demo:** https://golmok-seoul.vercel.app (no install; "Run live in your browser" rebuilds the exported graph in
-Relate WASM and runs the same Cypher). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
+Relate WASM and runs the same Cypher; "Try your own Cypher" is a read-only console over the same in-browser store,
+with examples for a multi-hop path, vector `SEARCH` and full-text `SEARCH`). If the site is down: `cd web && npm ci && npm run build && npm run preview`.
 
 > **Data date.** The event listings are a snapshot of Seoul Open Data (OA-23041) **retrieved 2026-11-04**. The demo
 > date is **2026-12-11** (a Friday). Every query takes the date as a `$date` parameter (defaults in
@@ -16,14 +17,17 @@ walking distances, and the source of every field into one committed Relate file.
 - **A path with a public source on every hop.** Event → venue → a restaurant licensed in 1973, two minutes' walk
   away → the government file each fact came from (`SOURCED_FROM {retrievedOn, fields}`).
 - **Multi-hop walks in one Cypher pattern.** "From this exhibition, which other events tonight can I reach on
-  foot through decades-old restaurants?" is one quantified path pattern; with flat files it needs hand-written
-  recursion.
+  foot through decades-old restaurants?" is one quantified path pattern. With flat files an agent has to read every
+  record and work out the distances itself. In our multi-hop bench it did that correctly, at about 1.6 times the cost
+  and 1.5 times the time.
 - **One `.rl` file, same answers everywhere:** the relate CLI, Relate's MCP server in `--read-only --safe` mode,
   and the browser (Relate WASM) return the same rows for the same query.
 - **A model-free agent path.** Similarity is precomputed as `SIMILAR_TO` edges, so an agent with only Cypher
   over MCP can still follow "more like this".
-- **About the same accuracy as the same data in flat files, at lower cost in our runs** (0.9 vs 0.875 on 10
-  questions; $2.95 vs $3.68 in total). We do not claim the graph is more accurate.
+- **The same accuracy as the same data in flat files.** 0.9 (graph) vs 0.925 (flat) on 10 one-hop questions,
+  and 1.0 vs 1.0 on 4 multi-hop questions (2 runs each). We do not claim the graph is more accurate. On the multi-hop questions
+  the graph arm was cheaper and faster ($0.37 vs $0.61 and 35 s vs 52 s per answer, both arms run side by side);
+  on the 10 one-hop questions it was not ($3.86 vs $3.69 in total).
 
 If a fact has no open source, it is not in the graph and the agent says it doesn't know.
 
@@ -43,16 +47,19 @@ The first answer to "tonight" joins four relationships around one event, all rea
 (Event)-[:SOURCED_FROM {retrievedOn: 2026-11-04}]-> (Source Seoul Open Data Plaza, OA-23041)
 ```
 
-A flat search can find the exhibition or the restaurant. Only the joins tell you they are 89 m apart, that the
-restaurant has a 53-year-old licence, and which government file says so. Our flat-file bench arm (same records,
-no graph) tests how much that matters; see the bench.
+A flat search can find the exhibition or the restaurant. The joins tell you they are 89 m apart, that the
+restaurant has a 53-year-old licence, and which government file says so. In the graph they are stored edges; with
+flat files the agent has to make each join itself. Our flat-file bench arm (same records, no graph) shows that a
+strong model can do that on data this small, with the same accuracy, so the graph's gain here is the shape and
+cost of the work, not correctness; see the bench.
 
 ### Why a graph, not SQL (or flat files)
 
 Our bench shows the graph is not more *accurate* than the same records as flat files. What it changes is the shape
 of the work. The clearest case is an **evening walk** (`queries/05_walk_chain.cypher`): from one event, hop on
-foot through decades-old restaurants to other events that are on that day (by weekday schedule), 1 to 3 legs, each walk at most
-10 minutes, and return every hop's source:
+foot through restaurants licensed 30+ years ago to other events that are still on that evening (their own schedule
+lists that weekday until after 18:00, the same rule as "tonight"), 1 to 3 legs, each walk at most 10 minutes, and
+return every hop's source:
 
 ```cypher
 MATCH p = (start)
@@ -60,9 +67,12 @@ MATCH p = (start)
          WHERE n1.walkMin <= $maxWalkMin AND n2.walkMin <= $maxWalkMin
            AND duration.between(r.licensedSince, day).years >= 30
            AND b.startDate <= day AND day <= b.endDate
-           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'){1,3}
+           AND split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'
+           AND (split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] = '?'
+                OR split(b.latestTimeByDay, ',')[day.dayOfWeek - 1] > '18:00') …){1,3}
       (end:Event)
 ...
+ORDER BY length(p), total, ids   // ties broken by node ids: CLI, MCP and WASM pick the same path
 RETURN [x IN nodes(p) | {id: x.id, receipts: COLLECT { MATCH (x)-[sf:SOURCED_FROM]->(s:Source) RETURN … }}] AS hops
 ```
 
@@ -74,9 +84,19 @@ flat files and no code, an agent would have to do it by hand. In the graph the l
 you mean, and the receipts come along with the path. On the demo date it finds that the 2026 Gwanghwamun Market is
 two legs from the Seoul Museum of Art exhibition (via 유림면 → Seoul Plaza concert → 대원집, 23 minutes on foot); no
 single leg reaches it. The same query text runs unchanged on the relate CLI 1.6.0, through the MCP server in
-`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (4 rows
-each; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
+`--safe` mode (`scripts/check_mcp.py`), and on `@relate/relate-wasm` 1.6.0 over the exported `graph.json` (3 rows
+each, same paths in the same order; about 0.2 s natively, 0.5 s in WASM). Honest limits: the graph is small (503 nodes), most questions here are
 1–2 hops, and `NEAR` is a precomputed straight-line join (up to 1,000 m) that a SQL table could hold just as well.
+
+**How much multi-hop is there, really? Very little.** On 2026-12-11, 44 of the 209 listed events are within their
+dates, 39 list that Friday in their schedule, and 22 are on in the evening. Only 5 of the 39 have a restaurant
+licensed 30+ years ago within a 10-minute walk, and those 5 are the only events with any walk chain (SeMA
+Seosomun, Seoul Plaza, the Lantern Festival, Gwanghwamun Market, and the Seoul Museum of History, which closes at
+18:00 and so can start a chain but is never a stop on one). Exactly one pair needs two legs (SeMA ↔ Gwanghwamun Market) and no chain needs three. The reason is
+coverage, not the query: the restaurants come from licence records for five areas only (51 restaurants in
+Euljiro, Myeongdong, Namdaemun, Sinchon and Hongdae), while the events are spread over all of Seoul and the
+listing is a 2026-11-04 snapshot. The pattern would find more with more areas; this snapshot has one cluster
+around City Hall.
 
 ## Why we built this
 
@@ -95,8 +115,10 @@ Photos are our own and are used with the consent of the people shown. Next, we w
 
 - **Who:** travel-planning agents and the independent travelers they serve.
 - **Problem:** "What's on tonight, and where do locals eat nearby?" needs events, places,
-  walking distance and provenance joined together. Flat search loses the joins, and an agent
-  that cannot say where a fact came from cannot be trusted with it.
+  walking distance and provenance joined together. Search finds each record; the joins and the source of each
+  hop are what the graph returns in one query. (With all the records as files, our bench agent made the joins by
+  hand with the same accuracy, at higher cost on multi-hop questions.) An agent that cannot say where a fact came
+  from cannot be trusted with it.
 - **Relationships that matter:** `HELD_AT`, `NEAR {meters, walkMin}`, `IN_DISTRICT`, `HAS_STOP`,
   `SOURCED_FROM {retrievedOn, fields}`, `SIMILAR_TO {score}`.
 
@@ -105,7 +127,7 @@ Four fixed questions show it in the web view (all in `queries/`, all run without
 | Question | Graph path |
 |---|---|
 | **Tonight:** free events on that evening (by each event's own weekly schedule), plus restaurants licensed 30+ years earlier within a 10-minute walk, at most two per event, with sources | `Kind <-OF_KIND- Event -HELD_AT-> Venue`, `Event -NEAR-> Restaurant`, both `-SOURCED_FROM-> Source` |
-| **Extend a course:** what is on this week within a 1,200 m walk of a stop on one of the two walking courses? | `Course -HAS_STOP-> Place`, `point.distance(stop, venue) <= 1200`, `Venue <-HELD_AT- Event`, optionally `stop <-NEAR- past Event -SIMILAR_TO-> Event` |
+| **Extend a course:** what is on this week within a 1,200 m walk of a stop on one of the two walking courses? | `Course -HAS_STOP-> Place`, `point.distance(stop, venue) <= 1200`, `Venue <-HELD_AT- Event` |
 | **Trust audit:** how old is each fact, and which are due for a re-check (per source: event listings 14 days, licence records 365, tourism data 180, course curation 365)? | aggregate over `-[:SOURCED_FROM {retrievedOn}]->(Source {recheckDays})` |
 | **Evening walk (multi-hop):** from one event, which other events on that evening can I reach on foot through decades-old restaurants (1–3 legs)? | quantified path `((Event)-[:NEAR]->(Restaurant)<-[:NEAR]-(Event)){1,3}`, with `SOURCED_FROM` receipts for every hop |
 
@@ -115,7 +137,12 @@ returns 3 rows (2 distinct events), all in Mapo-gu, 980–1,150 m from a Sinchon
 within a walk of those stops that week. Two more queries: `04_more_like_this.cypher` (vector `SEARCH` from a stored
 embedding) and `06_keyword.cypher` (full-text `SEARCH` on `event_text`, e.g. `$keyword = "축제"`).
 
-## Does it help? A 10-question bench
+## Does it help? Two small benches
+
+**Headline: with the same records, the graph is not more accurate than flat files, on one-hop or multi-hop
+questions. Its measured gains are cost and time on multi-hop questions, and the shape of the work.**
+
+### 10 one-hop questions, three arms
 
 `bench/` runs the same 10 questions through Claude Code (`claude -p`, Claude Opus 5.5) in three arms, one run each:
 **without** any tools, **with** the `golmok` MCP server, and **flat**: the same records the graph is built from,
@@ -128,29 +155,58 @@ against `data/golmok.rl`. Full table and caveats in [bench/results.md](bench/res
 | Event is on that day (date range and weekday in its schedule) | 3/10 | 10/10 | 9/10 |
 | Restaurant licence date meets the cut-off (in the licence records) | 3/10 | 9/10 | 9/10 |
 | Cites a public-sector URL | 0/10 | 10/10 | 10/10 |
-| Every claim checks out against the graph | 3/10 | 6/10 | 8/10 |
-| Average score (0–1) | 0.225 | 0.875 | 0.9 |
-| Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.68 / 281 s / 59 | $2.95 / 253 s / 72 |
+| Every claim checks out against the graph | 3/10 | 8/10 | 8/10 |
+| Average score (0–1) | 0.225 | 0.925 | 0.9 |
+| Total cost / time / turns (10 answers) | $1.99 / 158 s / 37 | $3.69 / 267 s / 54 | $3.86 / 339 s / 83 |
 
 What this shows:
-- **Accuracy is about the same with the same data.** Flat files 0.875, graph 0.9: within noise at n = 10 with one
-  run each. The public data is what turns "I can't check that" into a cited answer; the graph is not more accurate.
-  The flat arm's two extra misses: in b05 it paired a Myeongdong restaurant with an exhibition more than 10 minutes'
-  walk away (it estimated distance from coordinates by hand), and in b08 it declined correctly but also pointed to
-  the bare culture.seoul.go.kr home page, which the strict URL check counts as an uncheckable citation.
-- **Lower cost in our runs.** The graph arm cost $2.95 against $3.68 for the flat files and took 253 s against
-  281 s, although it used more turns (72 against 59: a schema lookup and several small `LIMIT`ed queries).
-  Caveats: one run per question, and the arms ran at different times (with and without in the morning, flat in
-  the afternoon), so treat this as indicative.
+- **Accuracy is about the same with the same data.** Flat files 0.925, graph 0.9: one check apart, within
+  noise at n = 10 with one run each. The public data is what turns "I can't check that" into a cited answer; the
+  graph is not more accurate. Both data arms ran in round 3 under notes with the same rules (`AGENT_NOTES.md` and
+  `bench/flat_notes.md`); the earlier flat run under round-2 notes scored 0.875 and is in git history.
+- **Why flat scores 10/10 and the graph 9/10 on "event is on that day".** It is one question, b07, which neither arm
+  can answer (no event within 10 minutes of a Sinchon restaurant). The graph arm said no Sinchon event fits but still
+  named a restaurant, and a half-answer fails the event check. The flat arm named an event that is on that day but
+  too far from its restaurant, so it passes the event check and fails "every claim checks out". Neither arm is
+  better at dates; on an unanswerable question this check rewards naming any event that is on.
+- **No cost advantage here.** The graph arm cost $3.86 against $3.69 for flat files and used more turns (83
+  against 54). It ran alongside the multi-hop runs, so its time includes that load; [bench/results.md](bench/results.md)
+  lists when each arm ran.
 - **The without arm's 0.225 is all abstention credit.** It declined all 10; its passes are the 3 questions
   (b06–b08) that the graph cannot answer either, where declining is scored as correct.
-- **Both data arms over-answered.** With Golmok, Claude declined only 1 of those 3 unanswerable questions (b08);
-  on b06 and b07 it recommended a restaurant outside the walk limit or without a fitting event. The flat arm did
-  the same on b06 and b07. `AGENT_NOTES.md` now tells the agent to stop when nothing fits (not re-run).
+- **Both data arms over-answered.** On b06 and b07, which nothing in the graph fits, both the graph arm and the flat
+  arm still recommended something, even with "stop when nothing fits" in their notes.
 - The checks measure whether a claim traces to a public record in this graph, so they favour the data arms by
-  design. The with and without runs were recorded on the first build (same records) and re-scored with the
-  weekday-aware check. Re-score: `python bench/score.py`. Re-run (paid Claude usage, about $3.70 for the flat arm):
+  design. Re-score: `python bench/score.py`. Re-run (paid Claude usage, about $4 per arm):
   `python bench/run_bench.py --arms without,with,flat`.
+
+### 4 multi-hop questions, graph vs flat (round 3)
+
+`bench/questions_multihop.json`: questions whose answer is a walking chain, event → restaurant licensed 30+ years
+ago → event, each walk within a limit: the fewest-legs route from SeMA Seosomun to Gwanghwamun Market (needs 2
+legs), every event reachable in one leg from the Lantern Festival (3), the two same-district events that share an old
+restaurant within 5 minutes of both (1 pair), and a route from the DDP light show (none: its nearest old restaurant
+is 13 minutes away). Graph and flat arms ran **side by side, same model (Claude Opus 5.5), 2 runs each**, under
+notes with the same coverage, date, evening and answer rules (`AGENT_NOTES.md` and `bench/flat_notes.md`). The
+scorer finds the true answer by brute force over `NEAR` and checks every stop is a real record, every walk is
+within the limit (stated minutes within 1 of the graph's), every stop cites a source of that record, and the answer
+is right (including declining on the DDP question).
+
+| Multi-hop (4 questions × 2 runs) | Flat files (same data) | Graph (Golmok, MCP) |
+|---|---:|---:|
+| Every stop real / every walk within limit / every stop sourced / right answer | 8/8 each | 8/8 each |
+| Average score (0–1) | 1.0 | 1.0 |
+| Per answer: cost / time / turns | $0.61 / 52 s / 4.8 | $0.37 / 35 s / 7.0 |
+
+- **Same accuracy: both arms got every question right in both runs.** We expected flat files to slip on the
+  recursion; Claude Opus 5.5 read all 209 events and 90 places and did the distance arithmetic by hand without an
+  error. "Flat files lose the joins" is not what we measured.
+- **The graph arm cost about 40% less and took about a third less time per answer**, with more but smaller turns
+  (a few `LIMIT`ed Cypher queries instead of reading whole files). Same time, same model, 2 runs: a firmer
+  comparison than the one-hop cost numbers, but still n = 4.
+- Small on purpose and small by necessity: these 4 questions cover most of the multi-hop space this snapshot holds
+  (see "How much multi-hop is there" above). On a graph this size, everything fits in a model's context; the cost
+  gap is what we would expect to grow with the data, but we did not measure that.
 
 ## How it uses Relate
 
@@ -273,26 +329,38 @@ Real output (trimmed):
 ### Use it from an agent (MCP)
 
 The repo ships `.mcp.json`, so Claude Code started in the repo folder offers the `golmok` server
-(the `relate` CLI must be on PATH):
+(the `relate` CLI must be on PATH; if it is not, the server silently fails to start):
 
 ```json
 {"mcpServers": {"golmok": {"command": "relate",
   "args": ["serve", "--mcp", "stdio", "--database", "data/golmok.rl", "--read-only", "--safe"]}}}
 ```
 
+**Windows:** the installer puts `relate.exe` in `%LOCALAPPDATA%\Programs\relate`, which a shell opened before the
+install does not have on PATH. Open a new terminal, or run `$env:Path += ";$env:LOCALAPPDATA\Programs\relate"`
+(PowerShell) before `claude`, or put the full path in `.mcp.json` (`"command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\relate\\relate.exe"`).
+The same applies to `python -m unittest`: the two CLI tests are skipped when `relate` is not on PATH.
+
 Or register it yourself: `claude mcp add golmok -- relate serve --mcp stdio --database "$(pwd)/data/golmok.rl" --read-only --safe`.
 Tools: `get_schema`, `read_cypher` (no write tool in read-only mode; `read_cypher` takes `parameters`).
 What `--safe` refuses, as measured on relate 1.6.0:
 - any read that returns rows without `LIMIT`, including grouped aggregates such as `RETURN s.kind, count(*)`;
   only a single whole-result aggregate (`RETURN count(*)`) passes without one;
-- `get_schema` with `sample_size: -1` (it reads the whole graph); call it with no arguments or a small sample.
+- `get_schema` with `sample_size: -1` (it reads the whole graph). Call it with `{"sample_size": 0}` (counts only)
+  or `{"sample_size": 5}`. The first line of `AGENT_NOTES.md` says exactly this, because in our test runs agents
+  tried `-1` first and lost a turn to the refusal.
 
 `CLAUDE.md` loads `AGENT_NOTES.md`, which tells agents these rules, the coverage (Seoul only; restaurants in five
 areas; event listings snapshot 2026-11-04; no opening hours, menus, prices or reservations in the graph), to pass
 `{"date": "2026-12-11"}` as a parameter, to use the full-text index for keywords, and to stop when nothing fits.
 
-A real recorded session (Claude Code → `get_schema` → `read_cypher` ×2 → answer with citations, and "Opening time: unknown" because the graph holds no hours) is in
-`web/public/data/mcp_session.json`. To record your own: `scripts/record_mcp_session.sh`.
+A real recorded session on the current graph is in `web/public/data/mcp_session.json` (`claude -p` with
+`.mcp.json`, Claude Sonnet 5.5, $0.21, trimmed only by the converter): asked for every event still on that evening
+within walking legs of SeMA Seosomun, the agent writes one quantified path pattern over `read_cypher`, hits an
+`apoc` function Relate does not have, drops it, and answers with the same three routes as `05_walk_chain.cypher`
+(including the two-leg one to Gwanghwamun Market via 대원집), the source and retrieval date for every stop, and
+"opening hours aren't in the graph". To record your own: `scripts/record_mcp_session.sh` (`MODEL=sonnet` to pick a
+model).
 
 ### Rebuild the graph from source
 

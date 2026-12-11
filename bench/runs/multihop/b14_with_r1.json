@@ -1,0 +1,31 @@
+{
+ "id": "b14",
+ "arm": "with",
+ "question": "Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.",
+ "prompt": "Today is 2026-12-11 (Friday). Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}, {\"type\": \"restaurant\", \"id\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD\", \"sourceUrl\": \"...\"}, {\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}], \"walkMinutes\": [4, 3]}], \"unknown\": [\"facts you could not confirm\"]}. A chain lists its stops in walking order, alternating event and restaurant, starting and ending with an event; walkMinutes has one number per walk between consecutive stops. Give the record id (as in the data) and the Korean name of every stop, and for every stop the URL of the source that record comes from. Use \"chains\": [] if nothing fits.",
+ "answerText": "No route fits: the graph has no long-running restaurant within a 10-minute walk of the starting event.\n\n- **The starting event, [DDP] Dream in Light (`seoul-156491`), is on tonight.** It runs 2026-01-09 to 2026-12-31, and its schedule says \"18:00 ~ 22:00, 매 정각마다\" (18:00 to 22:00, every hour on the hour), so it is on this Friday evening. Source: https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\n- **The first walk already fails.** Only four restaurants are within the graph's 1,000 m nearby range, and all are 13–14 minutes away, so they are outside your limit:\n  - 오장동흥남집 (`ojangdongheungnamjip-euljiro`, licensed 1968): 882 m, about 13 min\n  - 은주식당 (`eunjusikdang-euljiro`, licensed 1990): 897 m, about 13 min\n  - 오장갈비 (`ojanggalbi-euljiro`, licensed 1967): 912 m, about 14 min\n  - 함흥냉면 (`ojang-dong-hamheung-naengmyeon-euljiro`, licensed 1975): 935 m, about 14 min\n\n  No old restaurant is left out for lacking a location, so nothing closer is missing from the list.\n- **The second walk would fail too.** From these restaurants, the only event within 10 minutes that is still running on 2026-12-11 is none: the 10-minute ones ended in November. The one event still on that evening is the Wayne Thiebaud exhibition (until 20:00), 13–14 minutes away.\n\n```json\n{\"chains\": [], \"unknown\": [\"No restaurant licensed on or before 1996-12-11 is within a 10-minute walk of [DDP] Dream in Light (seoul-156491); the nearest is 오장동흥남집 at 882 m, about 13 min, outside the limit\", \"Walk times are straight-line estimates (70 m per minute), not measured walking routes\", \"retrievedOn date of the event's source was not queried; the Seoul events listing is documented as retrieved 2026-11-04\"]}\n```",
+ "toolCalls": [
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event) SEARCH e IN (FULLTEXT INDEX event_text FOR $kw LIMIT 20) SCORE AS score RETURN e.id, e.nameKo, e.title, e.startDate, e.endDate, e.latestTimeByDay, e.schedule, score LIMIT 20"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (a:Event {id:'seoul-156491'})-[r]-(x) RETURN type(r), labels(x), startNode(r)=a AS out, count(*) AS n LIMIT 50"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "WITH date($date) AS day\nMATCH (a:Event {id:'seoul-156491'})-[n1:NEAR]-(r:Restaurant)\nOPTIONAL MATCH (r)-[n2:NEAR]-(b:Event)\nRETURN r.id, r.nameKo, r.licensedSince, n1.walkMin, n1.meters, b.id, b.nameKo, b.startDate, b.endDate, b.latestTimeByDay, n2.walkMin, n2.meters LIMIT 50"
+  },
+  {
+   "tool": "read_cypher",
+   "query": "MATCH (a:Event {id:'seoul-156491'})-[:SOURCED_FROM]->(s:Source)\nOPTIONAL MATCH (r:Restaurant) WHERE r.location IS NULL AND r.licensedSince <= date('1996-12-11')\nRETURN a.location, s.url, count(r) AS noLoc LIMIT 5"
+  }
+ ],
+ "model": "claude-opus-5-5",
+ "numTurns": 6,
+ "costUsd": 0.3812904,
+ "seconds": 25.1,
+ "exitCode": 0,
+ "ranAt": "2026-12-11T14:45:56+0900"
+}

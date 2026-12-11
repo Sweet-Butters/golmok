@@ -1,8 +1,7 @@
 // queries/02_extend_course.cypher
 // Extend a course: events on between $date and $until whose venue is within a real walk of a stop on
 // one of the two walking courses: point.distance(stop, venue) <= 1,200 m (about 17 minutes on foot).
-// Sharing a district is not enough. Ongoing events first, then the nearest stop. If an event once held
-// next to that stop is SIMILAR_TO this one (materialised from vector search at build time), say so.
+// Sharing a district is not enough. Ongoing events first, then the nearest stop.
 WITH date($date) AS day, date($until) AS until
 MATCH (c:Course)-[st:HAS_STOP]->(stop:Place)
 WHERE stop.location IS NOT NULL
@@ -14,18 +13,13 @@ WITH day, c, now, v, d, st, stop, meters ORDER BY meters
 WITH day, c, now, v, d, collect({st: st, stop: stop, meters: meters})[0] AS best
 WITH day, c, now, v, d, best.st AS st, best.stop AS stop, best.meters AS meters,
      CASE WHEN now.startDate <= day THEN 'ongoing' ELSE 'upcoming' END AS status
-OPTIONAL CALL (stop, now) {
-  MATCH (stop)<-[:NEAR]-(past:Event)-[s:SIMILAR_TO]->(now)
-  RETURN past, s.score AS similarity ORDER BY similarity DESC LIMIT 1
-}
 MATCH (now)-[nsf:SOURCED_FROM]->(src:Source)
 RETURN c.id AS courseId, c.name AS course, st.order AS stopOrder, stop.id AS placeId, stop.name AS stopPlace,
        stop.nameKo AS stopPlaceKo, meters, toInteger(ceil(meters / 70.0)) AS walkMin, status,
-       past.id AS pastEventId, past.nameKo AS pastEvent, round(similarity, 3) AS similarity,
        now.id AS eventId, now.name AS eventName, now.nameKo AS event, now.kind AS kind, now.free AS free,
        now.schedule AS schedule, toString(now.startDate) AS startDate, toString(now.endDate) AS endDate,
        v.id AS venueId, v.name AS venueName, v.nameKo AS venue, d.name AS district,
        src.id AS sourceId, src.url AS source, src.publisher AS publisher,
        toString(nsf.retrievedOn) AS retrievedOn, nsf.fields AS fields
-ORDER BY CASE status WHEN 'ongoing' THEN 0 ELSE 1 END, meters
+ORDER BY CASE status WHEN 'ongoing' THEN 0 ELSE 1 END, meters, courseId, eventId
 LIMIT 8;

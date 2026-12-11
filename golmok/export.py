@@ -129,12 +129,6 @@ def q_extend(res: list[dict]) -> list[dict]:
         edges = [eid("HAS_STOP", c, p), eid("HELD_AT", now, v), eid("SOURCED_FROM", now, s)]
         summary = f"{r['course']}: {stop} -> {r['meters']} m, about {r['walkMin']} min on foot -> {event}"
         route = "within a walk of a stop"
-        if r["pastEventId"]:
-            past = nid("Event", r["pastEventId"])
-            nodes.insert(2, past)
-            edges += [eid("NEAR", past, p), eid("SIMILAR_TO", past, now)]
-            summary += f"; similar ({r['similarity']}) to \u201c{r['pastEvent']}\u201d, once held next to that stop"
-            route = "within a walk of a stop, and similar to an event once held next to it"
         out.append({"rank": i, "summaryEn": summary, "route": route, "status": r["status"],
                     "labelsEn": {"kind": r["kind"], "event": r["eventName"], "course": r["course"],
                                  "place": r["stopPlace"], "venue": r["venueName"]},
@@ -159,7 +153,7 @@ def q_walk(res: list[dict]) -> list[dict]:
                             for h in hops)
         out.append({"rank": i, "summaryEn": f"{r['legs']} leg(s), {r['walkMin']} min on foot in all: {names}",
                     "labelsEn": {"event": r["eventName"]}, "legs": r["legs"], "legMinutes": r["legMinutes"],
-                    "schedule": {"text": r["schedule"]},
+                    "schedule": {"text": r["schedule"], "runsUntil": r["runsUntil"]},
                     "score": round(1 / r["legs"], 3), "path": {"nodeIds": ids, "edgeIds": edges},
                     "sources": sources})
     return out
@@ -209,9 +203,11 @@ QUESTIONS = [
      "사실마다 몇 일 됐고, 재확인할 때가 된 것은? (출처별 기준: 행사 14일, 인허가 365일, 관광 data 180일, course 365일)",
      q_audit),
     ("walk_chain", "Evening walk (multi-hop)", "05_walk_chain.cypher",
-     "Starting from the SeMA Seosomun exhibition, which other events on that day can I reach on foot through decades-old "
-     "restaurants, one leg at a time (1-3 legs, each walk 10 minutes or less), with the source of every stop?",
-     "서울시립미술관 서소문본관 전시에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 10분 이하, 1~3구간) 갈 수 있는 그날의 행사, 경로 전체 출처 포함",
+     "Starting from the SeMA Seosomun exhibition, which other events still on that evening (their own schedule lists "
+     "that weekday until after 18:00) can I reach on foot through restaurants licensed 30+ years ago, one leg at a time "
+     "(1-3 legs, each walk 10 minutes or less), with the source of every stop?",
+     "서울시립미술관 서소문본관 전시에서 출발해, 30년 넘은 식당을 거쳐 걸어서(구간당 10분 이하, 1~3구간) 갈 수 있는 그날 저녁 행사"
+     "(행사 자체 일정상 그 요일 18시 이후까지), 경로 전체 출처 포함",
      q_walk),
 ]
 

@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-11",
+ "_note": "Multi-hop mini-bench (round 3). Every answer is one or more walking chains: event, restaurant, event, ... Each leg is event -> restaurant -> event. Scored by bench/score.py (score_multihop) against data/golmok.rl.",
+ "answerFormat": "Answer in a few sentences. Then end with a fenced ```json block exactly like {\"chains\": [{\"hops\": [{\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}, {\"type\": \"restaurant\", \"id\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD\", \"sourceUrl\": \"...\"}, {\"type\": \"event\", \"id\": \"...\", \"nameKo\": \"...\", \"sourceUrl\": \"...\"}], \"walkMinutes\": [4, 3]}], \"unknown\": [\"facts you could not confirm\"]}. A chain lists its stops in walking order, alternating event and restaurant, starting and ending with an event; walkMinutes has one number per walk between consecutive stops. Give the record id (as in the data) and the Korean name of every stop, and for every stop the URL of the source that record comes from. Use \"chains\": [] if nothing fits.",
+ "questions": [
+  {
+   "id": "b11",
+   "questionEn": "I'm at the SeMA Seosomun exhibition ([서울시립미술관 서소문본관] 린 허쉬만 리슨: 나의 [나]들) and want to end the evening at the 2026 Gwanghwamun Market (2026 광화문마켓). I walk in legs: from an event to a restaurant licensed at least 30 years ago (10 minutes' walk or less), then on to another event (10 minutes or less). Every event I stop at must still be on that evening (its own schedule lists that weekday until after 18:00). What is the route with the fewest legs? Give every stop, every walking time and a source for every stop.",
+   "multihop": {"kind": "route", "start": "seoul-159756", "end": "seoul-159960", "maxWalkMin": 10,
+                "licensedBefore": "1996-12-11", "evening": true}
+  },
+  {
+   "id": "b12",
+   "questionEn": "From the 2026 Seoul Lantern Festival (2026 서울빛초롱축제), which other events still on that evening (their own schedule lists that weekday until after 18:00) can I reach in exactly one leg: a walk of 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less from that restaurant to the other event? List every such event, each with one restaurant that connects them and both walking times, and a source for every stop.",
+   "multihop": {"kind": "reach", "start": "seoul-159958", "legs": 1, "maxWalkMin": 10,
+                "licensedBefore": "1996-12-11", "evening": true}
+  },
+  {
+   "id": "b13",
+   "questionEn": "Which two different events, both on that day (the weekday listed in their own schedules) and held in the same district (gu), share a restaurant licensed at least 30 years ago that is within a 5-minute walk of each of them? Name the two events and the restaurant as one chain (event, restaurant, event) with both walking times, and a source for every stop.",
+   "multihop": {"kind": "shared", "legs": 1, "maxWalkMin": 5, "licensedBefore": "1996-12-11",
+                "evening": false, "sameDistrict": true}
+  },
+  {
+   "id": "b14",
+   "questionEn": "Starting from the [DDP] Dream in Light show, I want to walk 10 minutes or less to a restaurant licensed at least 30 years ago, then 10 minutes or less on to another event that is still on that evening (its own schedule lists that weekday until after 18:00). Which routes are there? Give every stop, every walking time and a source for every stop.",
+   "multihop": {"kind": "reach", "start": "seoul-156491", "legs": 1, "maxWalkMin": 10,
+                "licensedBefore": "1996-12-11", "evening": true}
+  }
+ ]
+}

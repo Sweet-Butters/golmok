@@ -3,29 +3,29 @@
  "arm": "with",
  "question": "I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.",
  "prompt": "Today is 2026-12-11 (Friday). I'm near Seoul City Hall on Friday 2026-12-11. Recommend one free event that is on that day, and one restaurant licensed at least 30 years ago within about a 7-minute walk of it. Cite your sources.\n\nAnswer in a few sentences. Then end with a fenced ```json block exactly like {\"event\": {\"titleKo\": \"...\", \"titleEn\": \"...\", \"startDate\": \"YYYY-MM-DD\", \"endDate\": \"YYYY-MM-DD\", \"venue\": \"...\"}, \"restaurant\": {\"name\": \"...\", \"nameKo\": \"...\", \"licensedSince\": \"YYYY-MM-DD or YYYY\"}, \"sourceUrls\": [\"...\"], \"unknown\": [\"facts you could not confirm\"]}. Use null for an event or restaurant you cannot recommend. Give the Korean title or name when you know it.",
- "answerText": "Go to **2026 서울빛초롱축제** (English label in the data: \"Festival at Cheonggyecheon Ildae (cheonggyegwangjang ~ Samilgyo)\", kind: festival). It's free and runs 2026-12-11 to 2027-01-31 along 청계천 일대 (청계광장 ~ 삼일교), about 300 m from City Hall. Its Friday hours are listed as 18:00–23:00. Source: Seoul Open Data Plaza, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\nFor food, **Nampomyeonok (남포면옥)** at 서울특별시 중구 을지로3길 24 is a Korean restaurant licensed on 1968-07-06, so 58 years ago. It's about 410 m in a straight line from the festival's listed location, which the data rounds to a 6-minute walk. Source: LOCALDATA (Ministry of the Interior and Safety), https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe festival covers a long stretch of the stream, so your actual walk depends on which end you're at. The restaurant's opening hours, menu, prices, reservations and English menu aren't in the data. Its licence record above is the place to start checking. You can confirm the festival details at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010.\n\n```json\n{\"event\": {\"titleKo\": \"2026 서울빛초롱축제\", \"titleEn\": \"Festival at Cheonggyecheon Ildae(cheonggyegwangjang ~ Samilgyo)\", \"startDate\": \"2026-12-11\", \"endDate\": \"2027-01-31\", \"venue\": \"청계천 일대(청계광장 ~ 삼일교)\"}, \"restaurant\": {\"name\": \"Nampomyeonok\", \"nameKo\": \"남포면옥\", \"licensedSince\": \"1968-07-06\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=159958&menuNo=200010\"], \"unknown\": [\"restaurant opening hours\", \"restaurant menu and prices\", \"restaurant reservations\", \"English menu availability\", \"exact walking time (NEAR is straight-line 410 m, ~6 min estimate from one festival point)\"]}\n```",
+ "answerText": "**Event:** **2026 문화가 흐르는 서울광장** (\"2026 Culture Flows at Seoul Plaza\", machine-translated title). It is held at 서울광장 (Seoul Plaza), right by City Hall. It runs from 2026-05-06 to 2026-12-31, and its listed schedule is \"18:00 ~ 19:30\" every day, so Friday 12-11 is included. The listing marks it as free. Source: Seoul Open Data OA-23041, https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do, retrieved 2026-11-04.\n\n**Restaurant:** **주식회사 유림면** (Yurim Myeon, machine-translated name). It is at 서울특별시 중구 서소문로 139-1, about 186 m in a straight line from the event, which is roughly a 3-minute walk. Its licence date is 1973-12-10, so it has been in business about 53 years. Source: the LOCALDATA general-restaurants licence file, https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000, retrieved 2026-09-12.\n\nThe graph doesn't say what is on the programme at the plaza that evening. It also has no opening hours, menu or prices for Yurim Myeon. Check the event's page at https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008, and use the licence source above for the restaurant.\n\n```json\n{\"event\": {\"titleKo\": \"2026 문화가 흐르는 서울광장\", \"titleEn\": \"2026 Culture Flows at Seoul Plaza\", \"startDate\": \"2026-05-06\", \"endDate\": \"2026-12-31\", \"venue\": \"서울광장 (Seoul Plaza)\"}, \"restaurant\": {\"name\": \"Yurim Myeon\", \"nameKo\": \"주식회사 유림면\", \"licensedSince\": \"1973-12-10\"}, \"sourceUrls\": [\"https://data.seoul.go.kr/dataList/OA-23041/S/1/datasetView.do\", \"https://file.localdata.go.kr/file/download/general_restaurants/info?orgCode=3010000\", \"https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=157652&menuNo=200008\"], \"unknown\": [\"event programme/content on 2026-12-11\", \"restaurant opening hours\", \"restaurant menu and prices\", \"English names are machine-translated, not official\"]}\n```",
  "toolCalls": [
   {
-   "tool": "get_schema",
-   "query": null
+   "tool": "read_cypher",
+   "query": "MATCH (e:Event) RETURN keys(e) AS k LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "WITH date('2026-12-11') AS day, point({latitude: 37.5663, longitude: 126.9779}) AS cityHall\nMATCH (e:Event)-[:HELD_AT]->(v:Venue)\nWHERE e.free = true AND e.startDate <= day AND day <= e.endDate\nMATCH (e)-[n:NEAR]->(r:Restaurant)\nWHERE n.walkMin <= 7 AND r.licensedSince <= date('1996-12-11')\nRETURN e.id, e.nameKo, e.name, e.kind, e.startDate, e.endDate, e.schedule, e.officialUrl, v.name, v.nameKo, round(point.distance(e.location, cityHall)) AS mFromCityHall,\n r.id, r.name, r.nameKo, r.licensedSince, r.yearsInBusiness, n.meters, n.walkMin\nORDER BY mFromCityHall, n.walkMin LIMIT 15"
+   "query": "MATCH (p:Restaurant) RETURN keys(p) AS k LIMIT 1"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-157652','yurim-myeon-namdaemun']\nRETURN x.id, src.name, src.publisher, src.url, s.retrievedOn, s.fields, x.lastCheckedOn LIMIT 20"
+   "query": "WITH date($date) AS day, point({latitude: 37.5663, longitude: 126.9779}) AS ch\nMATCH (e:Event)\nWHERE e.free = true AND e.startDate <= day AND day <= e.endDate\n  AND split(e.latestTimeByDay, ',')[day.dayOfWeek - 1] <> '-'\nWITH e, day, point.distance(e.location, ch) AS dCH\nORDER BY dCH LIMIT 10\nOPTIONAL MATCH (e)-[n:NEAR]-(r:Restaurant)\nWHERE n.walkMin <= 7 AND r.licensedSince <= date('1996-12-11')\nRETURN e.id, e.nameKo, e.nameEn, e.nameEnSource, e.venueKo, e.startDate, e.endDate, e.schedule, e.latestTimeByDay, e.officialUrl, round(dCH) AS mFromCityHall,\n  collect({id: r.id, nameKo: r.nameKo, name: r.name, src: r.nameEnSource, lic: r.licensedSince, m: n.meters, w: n.walkMin}) AS rs\nLIMIT 10"
   },
   {
    "tool": "read_cypher",
-   "query": "MATCH (x)-[s:SOURCED_FROM]->(src:Source) WHERE x.id IN ['seoul-159958','nampo-myeonok-euljiro']\nRETURN x.id, x.free, x.category, x.addressKo, src.url, s.retrievedOn, s.fields LIMIT 20"
+   "query": "WITH date($date) AS day\nMATCH (x) WHERE x.id IN ['seoul-157652', 'yurim-myeon-namdaemun']\nOPTIONAL MATCH (x)-[s:SOURCED_FROM]->(src:Source)\nRETURN day.dayOfWeek AS dow, x.id, x.free, x.addressKo, x.yearsInBusiness, x.category, src.url, s.retrievedOn, s.fields LIMIT 20"
   }
  ],
  "model": "claude-opus-5-5",
  "numTurns": 6,
- "costUsd": 0.2842822,
- "seconds": 26.2,
+ "costUsd": 0.32618220000000003,
+ "seconds": 31.2,
  "exitCode": 0,
- "ranAt": "2026-12-11T11:57:32+0900"
+ "ranAt": "2026-12-11T14:47:42+0900"
 }
