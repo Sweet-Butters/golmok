@@ -189,3 +189,7 @@ No answer in Hongdae under tonight's rules (data covers: Euljiro, Hongdae, Myeon
 ```
 
 The earlier Hongdae cross-check command with `--date 2026-12-12` prints the same warning. In the curated demo store (demo date 2026-12-11), Hongdae still has no answer under these rules; the fix makes that limit explicit. The separate Seoul-wide store ([scale.md](scale.md)) does have a Hongdae answer.
+
+## Expanded simulation corpus
+
+We also generated [100 anonymized composite personas](personas_100.md) from the kinds of travellers we met at TripPups meetups, street events and our WhatsApp community, then ran their questions through Golmok. These are **AI-run simulations, not real users or measured visitor data**. The report separates strict demo matches, labelled closest options and the separate Seoul-wide Tonight query; the five original personas above and their CSV are unchanged.
