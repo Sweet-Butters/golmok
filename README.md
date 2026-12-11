@@ -57,6 +57,8 @@ The event, its venue, nearby restaurants, source records and verification receip
 
 The same Cypher runs in **Python, the Relate CLI, read-only `--safe` MCP and browser WASM**. The browser executes queries against a native store; it is not just displaying precomputed answers. This makes the graph both a traveller-facing tool and a data layer another agent can use.
 
+![Architecture: Seoul Open Data events and LOCALDATA licensed restaurants build one Relate file, data/golmok.rl, read by Python, the relate CLI, read-only --safe MCP and browser WASM; an agent re-check writes a Verification node and the next query reroutes the walk from 23 to 28 estimated minutes](docs/img/architecture.svg)
+
 A flat-file agent can answer these small questions too. Our benchmarks do not establish an overall accuracy advantage: one-hop scores were 0.925 for flat files and 0.9 for graph; multi-hop scores were 1.0 for both, with lower measured cost and latency for graph in that run. Relate's value here is the connected query, evidence and portable execution. [Graph patterns](docs/submission-evidence.md#why-a-graph-not-sql-or-flat-files) · [Bench methods and results](docs/submission-evidence.md#does-it-help-two-small-benches) · [Relate implementation](docs/submission-evidence.md#how-it-uses-relate).
 
 ## Built from the field

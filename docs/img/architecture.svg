@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="t d">
+  <title id="t">Golmok architecture: two public datasets, one Relate file, four ways to query it, and a receipt write-back loop</title>
+  <desc id="d">Seoul Open Data event listings and LOCALDATA licensed-restaurant records are built into one Relate file, data/golmok.rl, holding Event, Restaurant, Source and Verification nodes. The same Cypher runs from Python, the relate CLI, a read-only --safe MCP server and the browser via WASM. An agent re-check writes a Verification node; the next query follows the latest receipt and the SeMA to Gwanghwamun Market walk reroutes from 23 to 28 estimated minutes.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker>
+    <marker id="y" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#facc15"/></marker>
+  </defs>
+  <rect width="1000" height="560" rx="20" fill="#0f172a"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#e2e8f0">
+    <text x="32" y="44" font-size="24" font-weight="700">One Relate file, four readers, one receipt loop</text>
+    <text x="32" y="70" font-size="14" fill="#94a3b8">Same schema and same Cypher everywhere; receipts are added beside facts, never over them</text>
+
+    <!-- sources -->
+    <text x="32" y="112" font-size="12" font-weight="700" fill="#94a3b8" letter-spacing="1.5">PUBLIC DATA</text>
+    <rect x="32" y="124" width="220" height="78" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="48" y="153" font-size="16" font-weight="700">Seoul Open Data</text>
+    <text x="48" y="176" font-size="13" fill="#cbd5e1">culture event listings</text>
+    <text x="48" y="193" font-size="12" fill="#94a3b8">venues · dates · schedules</text>
+    <rect x="32" y="222" width="220" height="78" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <text x="48" y="251" font-size="16" font-weight="700">LOCALDATA</text>
+    <text x="48" y="274" font-size="13" fill="#cbd5e1">licensed restaurants</text>
+    <text x="48" y="291" font-size="12" fill="#94a3b8">licence dates · coordinates</text>
+    <path d="M256 163 C 300 163, 300 200, 336 205" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M256 261 C 300 261, 300 225, 336 221" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#a)"/>
+    <text x="262" y="214" font-size="11" fill="#94a3b8">build</text>
+
+    <!-- relate file -->
+    <rect x="340" y="104" width="300" height="214" rx="16" fill="#111c33" stroke="#facc15" stroke-width="2.5"/>
+    <text x="490" y="134" font-size="18" font-weight="700" text-anchor="middle">data/golmok.rl</text>
+    <text x="490" y="154" font-size="12" text-anchor="middle" fill="#fde68a">one portable Relate 1.6.0 file</text>
+    <!-- mini graph -->
+    <g font-size="12" font-weight="600" text-anchor="middle">
+      <rect x="360" y="182" width="82" height="30" rx="15" fill="#f59e0b"/><text x="401" y="202" fill="#0f172a">Event</text>
+      <rect x="538" y="182" width="88" height="30" rx="15" fill="#f87171"/><text x="582" y="202" fill="#0f172a">Restaurant</text>
+      <rect x="448" y="262" width="76" height="30" rx="8" fill="#38bdf8"/><text x="486" y="282" fill="#0f172a">Source</text>
+      <rect x="352" y="262" width="88" height="30" rx="8" fill="#34d399"/><text x="396" y="282" fill="#0f172a">Verification</text>
+    </g>
+    <g stroke="#cbd5e1" stroke-width="1.6" fill="none">
+      <path d="M444 197 L 534 197" marker-end="url(#a)"/>
+      <path d="M415 214 L 470 258" marker-end="url(#a)"/>
+      <path d="M565 214 L 506 258" marker-end="url(#a)"/>
+      <path d="M396 260 L 396 216" marker-end="url(#a)"/>
+    </g>
+    <g font-size="10.5" fill="#cbd5e1" font-family="Consolas, Menlo, monospace">
+      <text x="489" y="190" text-anchor="middle">NEAR</text>
+      <text x="486" y="236" text-anchor="middle">SOURCED_FROM</text>
+      <text x="402" y="244" text-anchor="start">VERIFIES</text>
+    </g>
+
+    <!-- readers -->
+    <text x="724" y="112" font-size="12" font-weight="700" fill="#94a3b8" letter-spacing="1.5">SAME CYPHER, FOUR READERS</text>
+    <g font-size="14">
+      <rect x="724" y="124" width="244" height="40" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="740" y="149"><tspan font-weight="700">Python</tspan><tspan fill="#94a3b8"> · python -m golmok</tspan></text>
+      <rect x="724" y="172" width="244" height="40" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="740" y="197"><tspan font-weight="700">relate CLI</tspan><tspan fill="#94a3b8"> · query the file</tspan></text>
+      <rect x="724" y="220" width="244" height="40" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="740" y="245"><tspan font-weight="700">MCP</tspan><tspan fill="#94a3b8"> · read-only --safe, for agents</tspan></text>
+      <rect x="724" y="268" width="244" height="40" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="740" y="293"><tspan font-weight="700">Browser</tspan><tspan fill="#94a3b8"> · Relate WASM over OPFS</tspan></text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="2" fill="none">
+      <path d="M644 200 C 690 200, 690 144, 720 144" marker-end="url(#a)"/>
+      <path d="M644 206 C 690 206, 690 192, 720 192" marker-end="url(#a)"/>
+      <path d="M644 214 C 690 214, 690 240, 720 240" marker-end="url(#a)"/>
+      <path d="M644 222 C 690 222, 690 288, 720 288" marker-end="url(#a)"/>
+    </g>
+
+    <!-- receipt loop -->
+    <text x="32" y="372" font-size="12" font-weight="700" fill="#facc15" letter-spacing="1.5">RECEIPT WRITE-BACK LOOP</text>
+    <g font-size="14">
+      <rect x="32" y="386" width="214" height="92" rx="12" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+      <text x="48" y="412" font-weight="700">1 · Agent re-check</text>
+      <text x="48" y="434" font-size="13" fill="#cbd5e1">fetches the official page</text>
+      <text x="48" y="453" font-size="13" fill="#cbd5e1">Seoul Plaza concert: dates</text>
+      <text x="48" y="470" font-size="13" fill="#cbd5e1">disagree with the listing</text>
+
+      <rect x="282" y="386" width="214" height="92" rx="12" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+      <text x="298" y="412" font-weight="700">2 · Verification node</text>
+      <text x="298" y="434" font-size="13" fill="#cbd5e1">guarded write to golmok.rl</text>
+      <text x="298" y="453" font-size="13" fill="#cbd5e1">(not through MCP)</text>
+      <text x="298" y="470" font-size="13" fill="#cbd5e1">original fact stays unchanged</text>
+
+      <rect x="532" y="386" width="214" height="92" rx="12" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+      <text x="548" y="412" font-weight="700">3 · Next query</text>
+      <text x="548" y="434" font-size="13" fill="#cbd5e1">follows the latest receipt,</text>
+      <text x="548" y="453" font-size="13" fill="#cbd5e1">drops the disputed concert</text>
+      <text x="548" y="470" font-size="13" fill="#cbd5e1">from recommendations</text>
+
+      <rect x="782" y="386" width="186" height="92" rx="12" fill="#422006" stroke="#facc15" stroke-width="2"/>
+      <text x="798" y="412" font-weight="700">4 · Route changes</text>
+      <text x="798" y="434" font-size="13" fill="#fde68a">SeMA → Gwanghwamun Mkt</text>
+      <text x="798" y="464" font-size="22" font-weight="700" fill="#facc15"><tspan text-decoration="line-through" fill="#94a3b8" font-size="18">23</tspan> → 28 min</text>
+    </g>
+    <g stroke="#facc15" stroke-width="2.2" fill="none">
+      <path d="M248 432 L 278 432" marker-end="url(#y)"/>
+      <path d="M498 432 L 528 432" marker-end="url(#y)"/>
+      <path d="M748 432 L 778 432" marker-end="url(#y)"/>
+      <path d="M389 384 L 389 340 L 420 322" marker-end="url(#y)"/>
+      <path d="M560 322 L 620 360 L 639 384" marker-end="url(#y)" stroke-dasharray="6 5"/>
+    </g>
+    <text x="398" y="352" font-size="12" fill="#fde68a">writes</text>
+    <text x="630" y="352" font-size="12" fill="#fde68a">reads</text>
+    <text x="32" y="520" font-size="13" fill="#94a3b8">Estimated walking minutes, curated Demo store. Replay: python -m unittest -v tests.test_recheck.CommittedStoreTests</text>
+  </g>
+</svg>
