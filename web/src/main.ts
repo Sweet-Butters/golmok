@@ -9,7 +9,7 @@ import { MapView } from "./map";
 import { runRelate } from "./engine";
 import { mountConsole } from "./console";
 import { mountStoreUi, modeText, storeWording } from "./store-ui";
-import { changedWarning, receiptCards, exclusionNotice, latestReceipts } from "./receipts";
+import { changedWarning, receiptCards, exclusionNotice, excludedReceipts, latestReceipts } from "./receipts";
 
 const app = document.getElementById("app")!;
 const fmt = new Intl.NumberFormat("en-US");
@@ -190,6 +190,53 @@ function renderAgentSays() {
   });
 }
 
+/* ---------- hero: the receipt changed the route ---------- */
+/** "After" is the exported walk-chain row (05, receipts applied). "Before" is the same leg rule over the exported NEAR
+ *  edges with the receipt-excluded event allowed as the middle stop. Nothing is shown if either cannot be derived. */
+function renderReroute() {
+  const box = app.querySelector<HTMLElement>(".reroute");
+  if (!box) return;
+  const q = D.questions.questions.find((x) => x.id === "walk_chain");
+  const date = String(q?.params?.date ?? demoDate());
+  const after = q?.answers.find((a) => a.path.nodeIds.filter((id) => D.nodeById.get(id)?.label === "Event").length === 3);
+  const A = after as unknown as Record<string, unknown> | undefined;
+  const afterMin = Array.isArray(A?.legMinutes) ? (A!.legMinutes as number[]).reduce((s, x) => s + x, 0) : null;
+  const ex = excludedReceipts(D, date)[0];
+  if (!q || !after || afterMin == null || !ex) { box.remove(); return; }
+  const ids = after.path.nodeIds, start = ids[0], end = ids[ids.length - 1], via = ids[2];
+  const maxWalk = Number(q.params?.maxWalkMin ?? 10), minYears = 30;
+  const near = new Map<string, number>();
+  for (const e of D.graph.edges) if (e.type === "NEAR" && typeof e.props?.walkMin === "number") near.set(`${e.source}>${e.target}`, e.props.walkMin as number);
+  const leg = (a: string, b: string) => {
+    let best: number | null = null;
+    for (const [k, w] of near) {
+      const [s, r] = k.split(">");
+      if (s !== a || w > maxWalk) continue;
+      const w2 = near.get(`${b}>${r}`);
+      const yrs = D.nodeById.get(r)?.props?.yearsInBusiness;
+      if (w2 == null || w2 > maxWalk || typeof yrs !== "number" || yrs < minYears) continue;
+      if (best == null || w + w2 < best) best = w + w2;
+    }
+    return best;
+  };
+  const l1 = leg(start, ex.factId), l2 = leg(ex.factId, end);
+  if (l1 == null || l2 == null || l1 + l2 >= afterMin) { box.remove(); return; }
+  const nm = (id: string) => { const n = D.nodeById.get(id); return n ? names(n).en : id; };
+  const short = (t: string) => t.match(/^\[([^\]]+)\]/)?.[1] ?? t.replace(/^2026 /, "");
+  box.innerHTML = `<b class="rr-k">A receipt changed the route</b>
+    <span class="rr-line">${esc(short(nm(start)))} → ${esc(short(nm(end)))}:
+      <s title="Snapshot route via the event whose official page now disagrees">${l1 + l2} min</s> → <b class="rr-new">${afterMin} min</b>
+      via ${esc(short(nm(via)))}</span>
+    <span class="rr-why">${esc(short(nm(ex.factId)))} excluded after re-check (official page: ${esc(ex.note.match(/\d{4}-\d{2}-\d{2}\s*~\s*\d{4}-\d{2}-\d{2}/)?.[0] ?? "disagrees")}); estimated walking minutes; facts kept.</span>
+    <a href="#q=walk_chain" class="rr-see">See the new route ▸</a>`;
+  box.querySelector(".rr-see")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (curQ.id !== q.id) selectQuestion(q.id);
+    selectAnswer(after);
+    document.getElementById("explore")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
 /* ---------- shell ---------- */
 function shell() {
   const m = D.meta;
@@ -206,6 +253,7 @@ function shell() {
     <div class="hero-main">
       <h1>${esc(TAGLINE)}</h1>
       <p class="hero-sub">Ask an AI agent <q>what's free tonight, and where can I eat nearby?</q> Golmok answers from one Relate graph of Seoul public records: an event, a restaurant licensed decades ago a few minutes' walk away, and the government source behind every fact.</p>
+      <div class="reroute" role="note"></div>
       <ul class="hero-why">
         <li><b>For</b> visitors in Seoul, and the AI agents they ask (Claude over MCP, or any MCP client).</li>
         <li><b>Answers</b> what's on, which long-running restaurant is a short walk away, and how they connect, as a path you can follow.</li>
@@ -1099,6 +1147,7 @@ async function main() {
   shell();
   renderCoverage();
   renderAgentSays();
+  renderReroute();
   renderBench();
   renderLegend();
   renderFacts();
